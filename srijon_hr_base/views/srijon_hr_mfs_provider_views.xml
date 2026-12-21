@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_hr_mfs_provider_view_list" model="ir.ui.view">
+        <field name="name">srijon.hr.mfs.provider.list</field>
+        <field name="model">srijon.hr.mfs.provider</field>
+        <field name="arch" type="xml">
+            <list string="MFS Providers" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_hr_mfs_provider_action" model="ir.actions.act_window">
+        <field name="name">MFS Providers</field>
+        <field name="res_model">srijon.hr.mfs.provider</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_hr_mfs_provider"
+        name="MFS Providers"
+        action="srijon_hr_mfs_provider_action"
+        parent="hr.menu_config_employee"
+        sequence="9"
+        groups="hr.group_hr_manager"/>
+</odoo>

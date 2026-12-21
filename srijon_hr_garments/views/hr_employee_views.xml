@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_srijon_garments" model="ir.ui.view">
+        <field name="name">hr.employee.form.srijon.garments</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="srijon_hr_base.view_employee_form_srijon_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='srijon_employment']" position="inside">
+                <group string="Garments Eligibility Flags">
+                    <group>
+                        <field name="is_attendance_bonus" widget="boolean_toggle"/>
+                        <field name="is_nightbill" widget="boolean_toggle"/>
+                        <field name="is_tiffinbill" widget="boolean_toggle"/>
+                    </group>
+                    <group>
+                        <field name="is_shiftallowance" widget="boolean_toggle"/>
+                        <field name="is_doublemachine" widget="boolean_toggle"/>
+                        <field name="is_pieceworker" widget="boolean_toggle"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

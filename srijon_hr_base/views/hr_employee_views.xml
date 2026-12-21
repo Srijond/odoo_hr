@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_srijon_base" model="ir.ui.view">
+        <field name="name">hr.employee.form.srijon.base</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='work_email']" position="before">
+                <field name="employee_code" placeholder="Auto-generated from Employee Type"/>
+            </xpath>
+            <xpath expr="//page[@name='personal_information']" position="after">
+                <page name="srijon_employment" string="Employment &amp; Pay" groups="hr.group_hr_user">
+                    <group>
+                        <group string="Employment Terms">
+                            <field name="employee_type_id"/>
+                            <field name="grade_id"/>
+                            <field name="gross_wage"/>
+                            <field name="confirmation_date"/>
+                            <field name="probation_end"/>
+                            <field name="notice_period"/>
+                        </group>
+                        <group string="Payroll Controls">
+                            <field name="is_ot_eligible" widget="boolean_toggle"/>
+                            <field name="salary_held_up" widget="boolean_toggle"/>
+                        </group>
+                    </group>
+                    <group string="Payment Details">
+                        <group>
+                            <field name="payment_method"/>
+                            <field name="mfs_provider_id" invisible="payment_method != 'mfs'" required="payment_method == 'mfs'"/>
+                            <field name="mfs_account_no" invisible="payment_method != 'mfs'" required="payment_method == 'mfs'" placeholder="01XXXXXXXXX"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_filter_srijon_base" model="ir.ui.view">
+        <field name="name">hr.employee.search.srijon.base</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='name']" position="attributes">
+                <attribute name="filter_domain">['|', '|', ('work_email', 'ilike', self), ('name', 'ilike', self), ('employee_code', 'ilike', self)]</attribute>
+            </xpath>
+            <xpath expr="//field[@name='job_id']" position="after">
+                <field name="employee_code"/>
+                <field name="grade_id"/>
+            </xpath>
+            <xpath expr="//filter[@name='inactive']" position="before">
+                <filter string="Salary Held Up" name="salary_held_up" domain="[('salary_held_up', '=', True)]"/>
+                <separator/>
+            </xpath>
+            <xpath expr="//filter[@name='group_employee_type']" position="after">
+                <filter name="group_grade" string="Pay Grade" domain="[]" context="{'group_by': 'grade_id'}"/>
+                <filter name="group_payment_method" string="Payment Method" domain="[]" context="{'group_by': 'payment_method'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

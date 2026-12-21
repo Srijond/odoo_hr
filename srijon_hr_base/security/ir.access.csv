@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_srijon_hr_grade_user,srijon.hr.grade.user,srijon.hr.grade,base.group_user,r,
+access_srijon_hr_grade_hr_user,srijon.hr.grade.hr_user,srijon.hr.grade,hr.group_hr_user,cru,
+access_srijon_hr_grade_hr_manager,srijon.hr.grade.hr_manager,srijon.hr.grade,hr.group_hr_manager,crud,
+access_srijon_hr_mfs_provider_user,srijon.hr.mfs.provider.user,srijon.hr.mfs.provider,base.group_user,r,
+access_srijon_hr_mfs_provider_hr_manager,srijon.hr.mfs.provider.hr_manager,srijon.hr.mfs.provider,hr.group_hr_manager,crud,

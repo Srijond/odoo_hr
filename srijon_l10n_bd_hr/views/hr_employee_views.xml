@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_srijon_bd" model="ir.ui.view">
+        <field name="name">hr.employee.form.srijon.bd</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='citizenship']" position="after">
+                <group name="srijon_bd_info" string="Bangladesh Details">
+                    <field name="name_bn"/>
+                    <field name="father_name"/>
+                    <field name="mother_name"/>
+                    <field name="religion"/>
+                    <field name="birth_certificate_no"/>
+                    <field name="birth_district"/>
+                    <field name="blood_group"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_employee_filter_srijon_bd" model="ir.ui.view">
+        <field name="name">hr.employee.search.srijon.bd</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='group_grade']" position="after">
+                <filter name="group_religion" string="Religion" domain="[]" context="{'group_by': 'religion'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_hr_grade_view_list" model="ir.ui.view">
+        <field name="name">srijon.hr.grade.list</field>
+        <field name="model">srijon.hr.grade</field>
+        <field name="arch" type="xml">
+            <list string="Pay Grades" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="min_wage"/>
+                <field name="max_wage"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_hr_grade_view_form" model="ir.ui.view">
+        <field name="name">srijon.hr.grade.form</field>
+        <field name="model">srijon.hr.grade</field>
+        <field name="arch" type="xml">
+            <form string="Pay Grade">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="sequence"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" groups="base.group_multi_currency"/>
+                            <field name="min_wage"/>
+                            <field name="max_wage"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Description">
+                        <field name="description" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="srijon_hr_grade_action" model="ir.actions.act_window">
+        <field name="name">Pay Grades</field>
+        <field name="res_model">srijon.hr.grade</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a pay grade
+            </p>
+        </field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_hr_grade"
+        name="Grades"
+        action="srijon_hr_grade_action"
+        parent="hr.menu_config_employee"
+        sequence="4"
+        groups="hr.group_hr_user"/>
+</odoo>

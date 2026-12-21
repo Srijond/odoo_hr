@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_srijon_employee_worker" model="ir.sequence">
+            <field name="name">Srijon Worker Code</field>
+            <field name="code">srijon.hr.employee.worker</field>
+            <field name="prefix">W-</field>
+            <field name="padding">5</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="seq_srijon_employee_staff" model="ir.sequence">
+            <field name="name">Srijon Staff Code</field>
+            <field name="code">srijon.hr.employee.staff</field>
+            <field name="prefix">S-</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <record id="employee_type_worker" model="hr.employee.type">
+            <field name="name">Worker</field>
+            <field name="code">WORKER</field>
+            <field name="code_prefix">W-</field>
+            <field name="sequence_id" ref="seq_srijon_employee_worker"/>
+            <field name="sequence">1</field>
+        </record>
+
+        <record id="employee_type_staff" model="hr.employee.type">
+            <field name="name">Staff</field>
+            <field name="code">STAFF</field>
+            <field name="code_prefix">S-</field>
+            <field name="sequence_id" ref="seq_srijon_employee_staff"/>
+            <field name="sequence">2</field>
+        </record>
+    </data>
+</odoo>

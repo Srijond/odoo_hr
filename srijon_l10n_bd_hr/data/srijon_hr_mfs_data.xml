@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="mfs_bkash" model="srijon.hr.mfs.provider">
+            <field name="name">bKash</field>
+            <field name="code">BKASH</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="mfs_nagad" model="srijon.hr.mfs.provider">
+            <field name="name">Nagad</field>
+            <field name="code">NAGAD</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="mfs_rocket" model="srijon.hr.mfs.provider">
+            <field name="name">Rocket</field>
+            <field name="code">ROCKET</field>
+            <field name="sequence">3</field>
+        </record>
+    </data>
+</odoo>

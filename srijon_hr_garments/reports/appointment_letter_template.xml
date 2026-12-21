@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_appointment_letter_bn">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center mb-4">নিয়োগপত্র (Appointment Letter)</h2>
+                        <p><strong>কোম্পানি:</strong> <span t-field="o.company_id.name"/></p>
+                        <p><strong>তারিখ:</strong> <span t-field="o.create_date" t-options='{"widget": "date"}'/></p>
+                        <hr/>
+                        <p>প্রিয় <strong><span t-esc="o.name_bn or o.name"/></strong>,</p>
+                        <p>আপনাকে আমাদের প্রতিষ্ঠানে নিম্নোক্ত শর্তে নিয়োগ প্রদান করা হলো:</p>
+                        <table class="table table-bordered mt-3">
+                            <tr>
+                                <th style="width: 35%;">কর্মী কোড</th>
+                                <td><span t-field="o.employee_code"/></td>
+                            </tr>
+                            <tr>
+                                <th>নাম (ইংরেজি / বাংলা)</th>
+                                <td><span t-field="o.name"/> / <span t-field="o.name_bn"/></td>
+                            </tr>
+                            <tr>
+                                <th>পিতা / মাতা</th>
+                                <td><span t-field="o.father_name"/> / <span t-field="o.mother_name"/></td>
+                            </tr>
+                            <tr>
+                                <th>জাতীয় পরিচয়পত্র (NID)</th>
+                                <td><span t-field="o.identification_id"/></td>
+                            </tr>
+                            <tr>
+                                <th>পদবি</th>
+                                <td><span t-field="o.job_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <th>ডিপার্টমেন্ট / লাইন</th>
+                                <td><span t-field="o.department_id.complete_name"/></td>
+                            </tr>
+                            <tr>
+                                <th>গ্রেড</th>
+                                <td><span t-field="o.grade_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <th>মোট বেতন (Gross)</th>
+                                <td><span t-field="o.gross_wage"/></td>
+                            </tr>
+                            <tr>
+                                <th>শিক্ষানবিশ কাল শেষ</th>
+                                <td><span t-field="o.probation_end"/></td>
+                            </tr>
+                        </table>
+                        <p class="mt-4">আপনি প্রতিষ্ঠানের প্রচলিত বিধি-বিধান ও বাংলাদেশ শ্রম আইন মেনে চলবেন।</p>
+                        <div class="row mt-5 pt-4">
+                            <div class="col-6">
+                                ___________________________<br/>
+                                কর্মীর স্বাক্ষর
+                            </div>
+                            <div class="col-6 text-end">
+                                ___________________________<br/>
+                                কর্তৃপক্ষের স্বাক্ষর
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

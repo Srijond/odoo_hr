@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="group_srijon_line_supervisor" model="res.groups">
+        <field name="name">Line Supervisor</field>
+        <field name="sequence">5</field>
+        <field name="privilege_id" ref="hr.res_groups_privilege_employees"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Can view employees/attendance of their own line and submit adjustment or leave requests on behalf of workers.</field>
+    </record>
+</odoo>
