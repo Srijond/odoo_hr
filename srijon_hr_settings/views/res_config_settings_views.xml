@@ -108,8 +108,8 @@
     <menuitem
         id="menu_srijon_hr_settings_shortcut"
         name="HR Settings"
-        parent="srijon_hr_dashboard.menu_srijon_hr_dashboard_root"
+        parent="srijon_hr_dashboard.menu_shd_settings"
         action="action_srijon_hr_settings"
-        sequence="99"
+        sequence="1"
         groups="hr.group_hr_manager"/>
 </odoo>

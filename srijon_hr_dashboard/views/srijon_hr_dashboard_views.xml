@@ -5,17 +5,76 @@
         <field name="tag">srijon_hr_dashboard.action</field>
     </record>
 
+    <!-- Single Unified HR App (LinesPay.json style) -->
     <menuitem
         id="menu_srijon_hr_dashboard_root"
-        name="HR Dashboard"
+        name="HR"
         action="action_srijon_hr_dashboard"
+        web_icon="hr,static/description/icon.png"
         sequence="1"
         groups="base.group_user"/>
 
-    <menuitem id="menu_shd_overview" name="Overview" parent="menu_srijon_hr_dashboard_root" action="action_srijon_hr_dashboard" sequence="1"/>
-    <menuitem id="menu_shd_employees" name="Employees" parent="menu_srijon_hr_dashboard_root" action="hr.open_view_employee_list_my" sequence="2" groups="hr.group_hr_user"/>
-    <menuitem id="menu_shd_job_card" name="Daily Job Card" parent="menu_srijon_hr_dashboard_root" action="srijon_hr_attendance_day.srijon_attendance_day_action" sequence="3" groups="hr.group_hr_user"/>
-    <menuitem id="menu_shd_bulk_att" name="Bulk Attendance" parent="menu_srijon_hr_dashboard_root" action="srijon_hr_attendance_day.srijon_attendance_manual_bulk_action" sequence="4" groups="hr.group_hr_user"/>
-    <menuitem id="menu_shd_payroll" name="Payroll Runs" parent="menu_srijon_hr_dashboard_root" action="srijon_hr_payroll.srijon_payslip_run_action" sequence="5" groups="srijon_hr_payroll.group_srijon_payroll_officer"/>
-    <menuitem id="menu_shd_bonus" name="Bonus Runs" parent="menu_srijon_hr_dashboard_root" action="srijon_hr_payroll.srijon_bonus_run_action" sequence="6" groups="srijon_hr_payroll.group_srijon_payroll_officer"/>
+    <!-- Hide scattered HR root apps from the 9-dot App Switcher -->
+    <record id="hr.menu_hr_root" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="hr_attendance.menu_hr_attendance_root" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="hr_holidays.menu_hr_holidays_root" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+    <record id="srijon_hr_payroll.menu_srijon_payroll_root" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+
+    <!-- 1. Dashboard -->
+    <menuitem id="menu_shd_overview" name="Dashboard" parent="menu_srijon_hr_dashboard_root" action="action_srijon_hr_dashboard" sequence="1"/>
+
+    <!-- 2. HRM -->
+    <menuitem id="menu_shd_hrm" name="HRM" parent="menu_srijon_hr_dashboard_root" sequence="10" groups="base.group_user"/>
+    <menuitem id="menu_shd_employees" name="Employees" parent="menu_shd_hrm" action="hr.open_view_employee_list_my" sequence="1" groups="hr.group_hr_user"/>
+    <menuitem id="menu_shd_directory" name="Directory" parent="menu_shd_hrm" action="hr.hr_employee_public_action" sequence="2"/>
+    <menuitem id="menu_shd_departments" name="Departments / Lines" parent="menu_shd_hrm" action="hr.hr_department_kanban_action" sequence="3" groups="base.group_user"/>
+    <menuitem id="menu_shd_org_chart" name="Org Chart" parent="menu_shd_hrm" action="hr.action_hr_employee_org_chart" sequence="4" groups="hr.group_hr_user"/>
+    <menuitem id="menu_shd_grades" name="Grades" parent="menu_shd_hrm" action="srijon_hr_base.srijon_hr_grade_action" sequence="5" groups="hr.group_hr_user"/>
+    <menuitem id="menu_shd_employee_types" name="Employee Types" parent="menu_shd_hrm" action="hr.hr_contract_type_action" sequence="6" groups="hr.group_hr_user"/>
+
+    <!-- 3. Leave & Attendance -->
+    <menuitem id="menu_shd_leave_att" name="Leave &amp; Attendance" parent="menu_srijon_hr_dashboard_root" sequence="20" groups="base.group_user"/>
+    <menuitem id="menu_shd_job_card" name="Daily Job Card" parent="menu_shd_leave_att" action="srijon_hr_attendance_day.srijon_attendance_day_action" sequence="1" groups="hr.group_hr_user,srijon_hr_base.group_srijon_line_supervisor"/>
+    <menuitem id="menu_shd_bulk_att" name="Bulk Manual Attendance" parent="menu_shd_leave_att" action="srijon_hr_attendance_day.srijon_attendance_manual_bulk_action" sequence="2" groups="hr.group_hr_user"/>
+    <menuitem id="menu_shd_attendances" name="Attendances" parent="menu_shd_leave_att" action="hr_attendance.hr_attendance_management_action" sequence="3" groups="hr_attendance.group_hr_attendance_user"/>
+    <menuitem id="menu_shd_raw_punches" name="Device Punches" parent="menu_shd_leave_att" action="srijon_hr_attendance_device.srijon_attendance_punch_action" sequence="4" groups="hr.group_hr_user"/>
+    <menuitem id="menu_shd_import_punches" name="Import Punches" parent="menu_shd_leave_att" action="srijon_hr_attendance_device.srijon_attendance_punch_import_action" sequence="5" groups="hr.group_hr_user"/>
+    <menuitem id="menu_shd_roster" name="Shift Roster" parent="menu_shd_leave_att" action="srijon_hr_shift.srijon_hr_roster_action" sequence="6" groups="hr.group_hr_user"/>
+    <menuitem id="menu_shd_bulk_roster" name="Bulk Assign Roster" parent="menu_shd_leave_att" action="srijon_hr_shift.srijon_hr_roster_wizard_action" sequence="7" groups="hr.group_hr_user"/>
+    <menuitem id="menu_shd_adjustments" name="Adjustments" parent="menu_shd_leave_att" action="srijon_hr_attendance_day.srijon_attendance_adjustment_action" sequence="8" groups="hr.group_hr_user,srijon_hr_base.group_srijon_line_supervisor"/>
+    <menuitem id="menu_shd_periods" name="Periods (Lock/Unlock)" parent="menu_shd_leave_att" action="srijon_hr_attendance_day.srijon_attendance_period_action" sequence="9" groups="hr.group_hr_user"/>
+    <menuitem id="menu_shd_leaves" name="Leave Requests" parent="menu_shd_leave_att" action="hr_holidays.hr_leave_action_my" sequence="10"/>
+    <menuitem id="menu_shd_allocations" name="Leave Allocations" parent="menu_shd_leave_att" action="hr_holidays.hr_leave_allocation_action_all" sequence="11" groups="hr.group_hr_user"/>
+
+    <!-- 4. Payroll -->
+    <menuitem id="menu_shd_payroll_group" name="Payroll" parent="menu_srijon_hr_dashboard_root" sequence="30" groups="srijon_hr_payroll.group_srijon_payroll_officer"/>
+    <menuitem id="menu_shd_payroll" name="Payslip Runs" parent="menu_shd_payroll_group" action="srijon_hr_payroll.srijon_payslip_run_action" sequence="1"/>
+    <menuitem id="menu_shd_payslips" name="Payslips" parent="menu_shd_payroll_group" action="srijon_hr_payroll.srijon_payslip_action" sequence="2"/>
+    <menuitem id="menu_shd_bonus" name="Bonus Runs" parent="menu_shd_payroll_group" action="srijon_hr_payroll.srijon_bonus_run_action" sequence="3"/>
+    <menuitem id="menu_shd_payment_sheets" name="Payment Sheets" parent="menu_shd_payroll_group" action="srijon_hr_payroll.srijon_payment_sheet_action" sequence="4"/>
+    <menuitem id="menu_shd_inputs" name="Inputs (Arrear / Advance)" parent="menu_shd_payroll_group" action="srijon_hr_payroll.srijon_payslip_input_action" sequence="5"/>
+    <menuitem id="menu_shd_rollback_log" name="Rollback Log" parent="menu_shd_payroll_group" action="srijon_hr_payroll.srijon_rollback_log_action" sequence="6"/>
+
+    <!-- 5. Settings -->
+    <menuitem id="menu_shd_settings" name="Settings" parent="menu_srijon_hr_dashboard_root" sequence="90" groups="hr.group_hr_manager"/>
+    <menuitem id="menu_shd_shifts" name="Shifts" parent="menu_shd_settings" action="srijon_hr_shift.srijon_hr_shift_action" sequence="10"/>
+    <menuitem id="menu_shd_devices" name="Devices" parent="menu_shd_settings" action="srijon_hr_attendance_device.srijon_attendance_device_action" sequence="11"/>
+    <menuitem id="menu_shd_att_policies" name="Attendance Policies" parent="menu_shd_settings" action="srijon_hr_attendance_day.srijon_attendance_policy_action" sequence="12"/>
+    <menuitem id="menu_shd_structures" name="Salary Structures" parent="menu_shd_settings" action="srijon_hr_payroll.srijon_salary_structure_action" sequence="20" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+    <menuitem id="menu_shd_rules" name="Salary Rules" parent="menu_shd_settings" action="srijon_hr_payroll.srijon_salary_rule_action" sequence="21" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+    <menuitem id="menu_shd_rule_cats" name="Rule Categories" parent="menu_shd_settings" action="srijon_hr_payroll.srijon_salary_rule_category_action" sequence="22" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+    <menuitem id="menu_shd_input_types" name="Input Types" parent="menu_shd_settings" action="srijon_hr_payroll.srijon_payslip_input_type_action" sequence="23" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+    <menuitem id="menu_shd_rev_stamp" name="Revenue Stamp Slabs" parent="menu_shd_settings" action="srijon_l10n_bd_hr_payroll.srijon_revenue_stamp_slab_action" sequence="24" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+    <menuitem id="menu_shd_night_bill" name="Night Bill Config" parent="menu_shd_settings" action="srijon_hr_garments_payroll.srijon_night_bill_config_action" sequence="25" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+    <menuitem id="menu_shd_tiffin_bill" name="Tiffin Bill Config" parent="menu_shd_settings" action="srijon_hr_garments_payroll.srijon_tiffin_bill_config_action" sequence="26" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+    <menuitem id="menu_shd_shift_alw" name="Shift Allowance Config" parent="menu_shd_settings" action="srijon_hr_garments_payroll.srijon_shift_allowance_config_action" sequence="27" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+    <menuitem id="menu_shd_mfs" name="MFS Providers" parent="menu_shd_settings" action="srijon_hr_base.srijon_hr_mfs_provider_action" sequence="30"/>
 </odoo>
