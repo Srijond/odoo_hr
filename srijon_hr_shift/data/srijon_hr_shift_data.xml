@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="shift_general" model="srijon.hr.shift">
+            <field name="name">General Shift (08:00 - 17:00)</field>
+            <field name="code">GEN</field>
+            <field name="sequence">1</field>
+            <field name="start_hour">8.0</field>
+            <field name="end_hour">17.0</field>
+            <field name="break_hours">1.0</field>
+            <field name="grace_minutes">5</field>
+            <field name="late_limit_minutes">15</field>
+            <field name="ot_rounding_minutes">30</field>
+            <field name="max_daily_ot_hours">2.0</field>
+        </record>
+
+        <record id="shift_night" model="srijon.hr.shift">
+            <field name="name">Night Shift (20:00 - 05:00)</field>
+            <field name="code">NIGHT</field>
+            <field name="sequence">2</field>
+            <field name="start_hour">20.0</field>
+            <field name="end_hour">5.0</field>
+            <field name="break_hours">1.0</field>
+            <field name="grace_minutes">5</field>
+            <field name="late_limit_minutes">15</field>
+            <field name="ot_rounding_minutes">30</field>
+            <field name="max_daily_ot_hours">2.0</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_attendance_device_view_list" model="ir.ui.view">
+        <field name="name">srijon.attendance.device.list</field>
+        <field name="model">srijon.attendance.device</field>
+        <field name="arch" type="xml">
+            <list string="Punch Devices">
+                <field name="name"/>
+                <field name="machine_id"/>
+                <field name="device_type"/>
+                <field name="ip_address"/>
+                <field name="port"/>
+                <field name="department_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_attendance_device_view_form" model="ir.ui.view">
+        <field name="name">srijon.attendance.device.form</field>
+        <field name="model">srijon.attendance.device</field>
+        <field name="arch" type="xml">
+            <form string="Punch Device">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="machine_id"/>
+                            <field name="device_type"/>
+                            <field name="department_id"/>
+                        </group>
+                        <group>
+                            <field name="ip_address"/>
+                            <field name="port"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="note" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="srijon_attendance_device_action" model="ir.actions.act_window">
+        <field name="name">Devices</field>
+        <field name="res_model">srijon.attendance.device</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_attendance_device"
+        name="Devices"
+        action="srijon_attendance_device_action"
+        parent="hr_attendance.menu_hr_attendance_configuration"
+        sequence="25"
+        groups="hr.group_hr_manager"/>
+</odoo>

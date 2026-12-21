@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_attendance_day_view_list" model="ir.ui.view">
+        <field name="name">srijon.attendance.day.list</field>
+        <field name="model">srijon.attendance.day</field>
+        <field name="arch" type="xml">
+            <list string="Daily Job Card" decoration-danger="status in ('absent', 'odd_entry') or ot_limit_breached" decoration-warning="status == 'late'">
+                <header>
+                    <button name="action_recompute_day" type="object" string="Recompute" class="btn-secondary"/>
+                </header>
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="shift_id"/>
+                <field name="check_in"/>
+                <field name="check_out"/>
+                <field name="worked_hours"/>
+                <field name="late_minutes"/>
+                <field name="ot_hours"/>
+                <field name="ot_limit_breached" optional="show"/>
+                <field name="is_night_shift_day" optional="hide"/>
+                <field name="status" widget="badge"/>
+                <field name="note" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_attendance_day_view_search" model="ir.ui.view">
+        <field name="name">srijon.attendance.day.search</field>
+        <field name="model">srijon.attendance.day</field>
+        <field name="arch" type="xml">
+            <search string="Daily Job Card">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="shift_id"/>
+                <field name="date"/>
+                <filter name="present" string="Present" domain="[('status', '=', 'present')]"/>
+                <filter name="late" string="Late" domain="[('status', '=', 'late')]"/>
+                <filter name="absent" string="Absent" domain="[('status', '=', 'absent')]"/>
+                <filter name="odd_entry" string="Odd Entry" domain="[('status', '=', 'odd_entry')]"/>
+                <filter name="ot_breach" string="OT Limit Breach" domain="[('ot_limit_breached', '=', True)]"/>
+                <group>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                    <filter name="group_department" string="Department / Line" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_status" string="Status" context="{'group_by': 'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="srijon_attendance_day_action" model="ir.actions.act_window">
+        <field name="name">Daily Job Card</field>
+        <field name="res_model">srijon.attendance.day</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_attendance_day"
+        name="Daily Job Card"
+        action="srijon_attendance_day_action"
+        parent="hr_attendance.menu_hr_attendance_view_attendances_management"
+        sequence="10"
+        groups="hr.group_hr_user,srijon_hr_base.group_srijon_line_supervisor"/>
+</odoo>

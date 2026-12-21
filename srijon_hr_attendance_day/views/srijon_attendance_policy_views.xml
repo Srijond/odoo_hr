@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_attendance_policy_view_list" model="ir.ui.view">
+        <field name="name">srijon.attendance.policy.list</field>
+        <field name="model">srijon.attendance.policy</field>
+        <field name="arch" type="xml">
+            <list string="Attendance Policies" editable="bottom">
+                <field name="name"/>
+                <field name="late_to_absent_ratio"/>
+                <field name="bonus_max_late_days"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_attendance_policy_action" model="ir.actions.act_window">
+        <field name="name">Attendance Policies</field>
+        <field name="res_model">srijon.attendance.policy</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_attendance_policy"
+        name="Attendance Policies"
+        action="srijon_attendance_policy_action"
+        parent="hr_attendance.menu_hr_attendance_configuration"
+        sequence="30"
+        groups="hr.group_hr_manager"/>
+</odoo>

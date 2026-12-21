@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_hr_roster_view_list" model="ir.ui.view">
+        <field name="name">srijon.hr.roster.list</field>
+        <field name="model">srijon.hr.roster</field>
+        <field name="arch" type="xml">
+            <list string="Shift Roster" editable="bottom">
+                <field name="date"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="shift_id"/>
+                <field name="is_off_day"/>
+                <field name="note" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_hr_roster_view_search" model="ir.ui.view">
+        <field name="name">srijon.hr.roster.search</field>
+        <field name="model">srijon.hr.roster</field>
+        <field name="arch" type="xml">
+            <search string="Shift Roster">
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="shift_id"/>
+                <field name="date"/>
+                <group>
+                    <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
+                    <filter name="group_department" string="Department / Line" context="{'group_by': 'department_id'}"/>
+                    <filter name="group_shift" string="Shift" context="{'group_by': 'shift_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="srijon_hr_roster_action" model="ir.actions.act_window">
+        <field name="name">Shift Roster</field>
+        <field name="res_model">srijon.hr.roster</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_hr_roster"
+        name="Shift Roster"
+        action="srijon_hr_roster_action"
+        parent="hr_attendance.menu_hr_attendance_view_attendances_management"
+        sequence="15"
+        groups="hr.group_hr_user"/>
+</odoo>

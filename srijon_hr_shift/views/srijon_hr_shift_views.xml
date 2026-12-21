@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_hr_shift_view_list" model="ir.ui.view">
+        <field name="name">srijon.hr.shift.list</field>
+        <field name="model">srijon.hr.shift</field>
+        <field name="arch" type="xml">
+            <list string="Shifts">
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="start_hour" widget="float_time"/>
+                <field name="end_hour" widget="float_time"/>
+                <field name="planned_hours"/>
+                <field name="is_night_shift"/>
+                <field name="grace_minutes"/>
+                <field name="max_daily_ot_hours"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_hr_shift_view_form" model="ir.ui.view">
+        <field name="name">srijon.hr.shift.form</field>
+        <field name="model">srijon.hr.shift</field>
+        <field name="arch" type="xml">
+            <form string="Shift">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <group string="Shift Timing">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="start_hour" widget="float_time"/>
+                            <field name="end_hour" widget="float_time"/>
+                            <field name="break_hours"/>
+                            <field name="is_night_shift"/>
+                            <field name="planned_hours"/>
+                        </group>
+                        <group string="Late &amp; Overtime Rules">
+                            <field name="grace_minutes"/>
+                            <field name="late_limit_minutes"/>
+                            <field name="ot_start_after_minutes"/>
+                            <field name="ot_rounding_minutes"/>
+                            <field name="max_daily_ot_hours"/>
+                            <field name="in_window_before_hours"/>
+                            <field name="out_window_after_hours"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="srijon_hr_shift_action" model="ir.actions.act_window">
+        <field name="name">Shifts</field>
+        <field name="res_model">srijon.hr.shift</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_hr_shift"
+        name="Shifts"
+        action="srijon_hr_shift_action"
+        parent="hr_attendance.menu_hr_attendance_configuration"
+        sequence="20"
+        groups="hr.group_hr_manager"/>
+</odoo>

@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_attendance_punch_view_list" model="ir.ui.view">
+        <field name="name">srijon.attendance.punch.list</field>
+        <field name="model">srijon.attendance.punch</field>
+        <field name="arch" type="xml">
+            <list string="Raw Punches" decoration-danger="state == 'unmatched'" decoration-success="state == 'processed'">
+                <header>
+                    <button name="action_match_employees" type="object" string="Match Employees" class="btn-secondary"/>
+                    <button name="action_process_to_attendance" type="object" string="Process to Attendance" class="btn-primary"/>
+                </header>
+                <field name="punch_datetime"/>
+                <field name="punch_date"/>
+                <field name="card_id"/>
+                <field name="employee_id"/>
+                <field name="machine_id"/>
+                <field name="device_id" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_attendance_punch_view_search" model="ir.ui.view">
+        <field name="name">srijon.attendance.punch.search</field>
+        <field name="model">srijon.attendance.punch</field>
+        <field name="arch" type="xml">
+            <search string="Raw Punches">
+                <field name="card_id"/>
+                <field name="employee_id"/>
+                <field name="machine_id"/>
+                <field name="punch_date"/>
+                <filter name="unmatched" string="Unmatched" domain="[('state', '=', 'unmatched')]"/>
+                <filter name="matched" string="Matched" domain="[('state', '=', 'matched')]"/>
+                <filter name="processed" string="Processed" domain="[('state', '=', 'processed')]"/>
+                <group>
+                    <filter name="group_date" string="Date" context="{'group_by': 'punch_date'}"/>
+                    <filter name="group_device" string="Device" context="{'group_by': 'device_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="srijon_attendance_punch_action" model="ir.actions.act_window">
+        <field name="name">Raw Punches</field>
+        <field name="res_model">srijon.attendance.punch</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_attendance_punch"
+        name="Raw Punches"
+        action="srijon_attendance_punch_action"
+        parent="hr_attendance.menu_hr_attendance_view_attendances_management"
+        sequence="20"
+        groups="hr.group_hr_user"/>
+</odoo>

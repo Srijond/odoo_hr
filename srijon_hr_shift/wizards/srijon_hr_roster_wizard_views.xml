@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_hr_roster_wizard_view_form" model="ir.ui.view">
+        <field name="name">srijon.hr.roster.wizard.form</field>
+        <field name="model">srijon.hr.roster.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Bulk Assign Shift Roster">
+                <group>
+                    <group>
+                        <field name="department_id"/>
+                        <field name="employee_ids" widget="many2many_tags"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                        <field name="shift_id"/>
+                        <field name="is_off_day"/>
+                        <field name="overwrite_existing"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_assign" type="object" string="Assign Roster" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="srijon_hr_roster_wizard_action" model="ir.actions.act_window">
+        <field name="name">Bulk Assign Roster</field>
+        <field name="res_model">srijon.hr.roster.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_hr_roster_wizard"
+        name="Bulk Assign Roster"
+        action="srijon_hr_roster_wizard_action"
+        parent="hr_attendance.menu_hr_attendance_view_attendances_management"
+        sequence="16"
+        groups="hr.group_hr_user"/>
+</odoo>

@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_srijon_hr_shift_user,srijon.hr.shift.user,srijon.hr.shift,base.group_user,r,
+access_srijon_hr_shift_hr_user,srijon.hr.shift.hr_user,srijon.hr.shift,hr.group_hr_user,cru,
+access_srijon_hr_shift_hr_manager,srijon.hr.shift.hr_manager,srijon.hr.shift,hr.group_hr_manager,crud,
+access_srijon_hr_roster_user,srijon.hr.roster.user,srijon.hr.roster,base.group_user,r,
+access_srijon_hr_roster_hr_user,srijon.hr.roster.hr_user,srijon.hr.roster,hr.group_hr_user,crud,
+access_srijon_hr_roster_wizard_hr_user,srijon.hr.roster.wizard.hr_user,srijon.hr.roster.wizard,hr.group_hr_user,crud,

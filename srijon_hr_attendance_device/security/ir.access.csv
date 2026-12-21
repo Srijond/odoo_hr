@@ -1,0 +1,6 @@
+id,name,model_id,group_id/id,operation,domain
+access_srijon_attendance_device_user,srijon.attendance.device.user,srijon.attendance.device,hr.group_hr_user,cru,
+access_srijon_attendance_device_manager,srijon.attendance.device.manager,srijon.attendance.device,hr.group_hr_manager,crud,
+access_srijon_attendance_punch_user,srijon.attendance.punch.user,srijon.attendance.punch,hr.group_hr_user,cru,
+access_srijon_attendance_punch_manager,srijon.attendance.punch.manager,srijon.attendance.punch,hr.group_hr_manager,crud,
+access_srijon_attendance_punch_import_user,srijon.attendance.punch.import.user,srijon.attendance.punch.import,hr.group_hr_user,crud,

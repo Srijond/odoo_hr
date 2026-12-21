@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="attendance_policy_default" model="srijon.attendance.policy">
+            <field name="name">Default Garments Attendance Policy</field>
+            <field name="late_to_absent_ratio">3</field>
+            <field name="bonus_max_late_days">2</field>
+        </record>
+    </data>
+</odoo>

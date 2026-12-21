@@ -1,0 +1,20 @@
+{
+    'name': 'Srijon Daily Job Card & Bulk Attendance',
+    'version': '20.0.1.0.0',
+    'category': 'Human Resources/Attendances',
+    'summary': 'Daily Job Card, late policy, adjustments, monthly lock/unlock, and line-wise Bulk Manual Attendance',
+    'author': 'Srijon HR / Custom',
+    'license': 'LGPL-3',
+    'depends': ['srijon_hr_shift', 'srijon_hr_attendance_device', 'hr_holidays'],
+    'data': [
+        'security/ir.access.csv',
+        'data/srijon_attendance_policy_data.xml',
+        'views/srijon_attendance_policy_views.xml',
+        'views/srijon_attendance_period_views.xml',
+        'views/srijon_attendance_day_views.xml',
+        'views/srijon_attendance_adjustment_views.xml',
+        'wizards/srijon_attendance_manual_bulk_views.xml',
+    ],
+    'installable': True,
+    'application': False,
+}
