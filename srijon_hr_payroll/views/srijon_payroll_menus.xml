@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem
+        id="menu_srijon_payroll_root"
+        name="Payroll"
+        sequence="210"
+        groups="srijon_hr_payroll.group_srijon_payroll_officer"/>
+
+    <menuitem id="menu_srijon_payroll_operations" name="Operations" parent="menu_srijon_payroll_root" sequence="10"/>
+    <menuitem id="menu_srijon_payslip_run" name="Payslip Runs" parent="menu_srijon_payroll_operations" action="srijon_payslip_run_action" sequence="1"/>
+    <menuitem id="menu_srijon_payslip" name="Payslips" parent="menu_srijon_payroll_operations" action="srijon_payslip_action" sequence="2"/>
+    <menuitem id="menu_srijon_bonus_run" name="Bonus Runs" parent="menu_srijon_payroll_operations" action="srijon_bonus_run_action" sequence="3"/>
+    <menuitem id="menu_srijon_payment_sheet" name="Payment Sheets" parent="menu_srijon_payroll_operations" action="srijon_payment_sheet_action" sequence="4"/>
+    <menuitem id="menu_srijon_payslip_input" name="Inputs (Arrear / Advance)" parent="menu_srijon_payroll_operations" action="srijon_payslip_input_action" sequence="5"/>
+    <menuitem id="menu_srijon_rollback_log" name="Rollback Log" parent="menu_srijon_payroll_operations" action="srijon_rollback_log_action" sequence="10"/>
+
+    <menuitem id="menu_srijon_payroll_config" name="Configuration" parent="menu_srijon_payroll_root" sequence="100" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+    <menuitem id="menu_srijon_salary_structure" name="Salary Structures" parent="menu_srijon_payroll_config" action="srijon_salary_structure_action" sequence="1"/>
+    <menuitem id="menu_srijon_salary_rule" name="Salary Rules" parent="menu_srijon_payroll_config" action="srijon_salary_rule_action" sequence="2"/>
+    <menuitem id="menu_srijon_salary_rule_category" name="Rule Categories" parent="menu_srijon_payroll_config" action="srijon_salary_rule_category_action" sequence="3"/>
+    <menuitem id="menu_srijon_payslip_input_type" name="Input Types" parent="menu_srijon_payroll_config" action="srijon_payslip_input_type_action" sequence="4"/>
+</odoo>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_payment_sheet_view_list" model="ir.ui.view">
+        <field name="name">srijon.payment.sheet.list</field>
+        <field name="model">srijon.payment.sheet</field>
+        <field name="arch" type="xml">
+            <list string="Payment Sheets">
+                <field name="name"/>
+                <field name="run_id"/>
+                <field name="payment_method"/>
+                <field name="total_amount"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_payment_sheet_view_form" model="ir.ui.view">
+        <field name="name">srijon.payment.sheet.form</field>
+        <field name="model">srijon.payment.sheet</field>
+        <field name="arch" type="xml">
+            <form string="Payment Sheet">
+                <header>
+                    <button name="action_generate_lines" type="object" string="Generate Lines" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_mark_paid" type="object" string="Mark Paid" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="run_id"/>
+                        </group>
+                        <group>
+                            <field name="payment_method"/>
+                            <field name="total_amount"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list>
+                            <field name="employee_code"/>
+                            <field name="employee_id"/>
+                            <field name="account_ref"/>
+                            <field name="amount"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="srijon_payment_sheet_action" model="ir.actions.act_window">
+        <field name="name">Payment Sheets</field>
+        <field name="res_model">srijon.payment.sheet</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

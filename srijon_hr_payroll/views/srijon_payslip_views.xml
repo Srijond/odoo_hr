@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_payslip_view_list" model="ir.ui.view">
+        <field name="name">srijon.payslip.list</field>
+        <field name="model">srijon.payslip</field>
+        <field name="arch" type="xml">
+            <list string="Payslips" decoration-warning="exception_note" decoration-success="state in ('confirmed', 'paid')">
+                <field name="name"/>
+                <field name="employee_code"/>
+                <field name="employee_id"/>
+                <field name="department_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="basic_amount"/>
+                <field name="gross_amount"/>
+                <field name="net_amount"/>
+                <field name="exception_note" optional="show"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_payslip_view_form" model="ir.ui.view">
+        <field name="name">srijon.payslip.form</field>
+        <field name="model">srijon.payslip</field>
+        <field name="arch" type="xml">
+            <form string="Payslip">
+                <header>
+                    <button name="action_compute_sheet" type="object" string="Compute Sheet" class="btn-primary" invisible="state not in ('draft', 'generated')"/>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'generated'" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+                    <button name="action_rollback" type="object" string="Rollback" class="btn-warning" invisible="state not in ('generated', 'confirmed')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="employee_id"/>
+                            <field name="employee_code"/>
+                            <field name="department_id"/>
+                            <field name="structure_id"/>
+                        </group>
+                        <group>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                            <field name="run_id"/>
+                            <field name="move_id"/>
+                            <field name="net_amount"/>
+                        </group>
+                    </group>
+                    <group string="Rollback Reason (Required for Rollback)" invisible="state not in ('generated', 'confirmed')">
+                        <field name="rollback_reason" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Salary Lines">
+                            <field name="line_ids">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="category_id"/>
+                                    <field name="amount"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Worked Days">
+                            <field name="worked_day_ids">
+                                <list>
+                                    <field name="code"/>
+                                    <field name="name"/>
+                                    <field name="number_of_days"/>
+                                    <field name="number_of_hours"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="srijon_payslip_action" model="ir.actions.act_window">
+        <field name="name">Payslips</field>
+        <field name="res_model">srijon.payslip</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

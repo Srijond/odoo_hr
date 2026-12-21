@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="bd_revenue_stamp_slab_default" model="srijon.revenue.stamp.slab">
+            <field name="start_from">10000.01</field>
+            <field name="end_to">0.0</field>
+            <field name="deduction_amount">10.0</field>
+        </record>
+    </data>
+</odoo>

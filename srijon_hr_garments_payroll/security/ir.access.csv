@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_srijon_night_bill_officer,srijon.night.bill.config.officer,srijon.night.bill.config,srijon_hr_payroll.group_srijon_payroll_officer,r,
+access_srijon_night_bill_mgr,srijon.night.bill.config.mgr,srijon.night.bill.config,srijon_hr_payroll.group_srijon_payroll_manager,crud,
+access_srijon_tiffin_bill_officer,srijon.tiffin.bill.config.officer,srijon.tiffin.bill.config,srijon_hr_payroll.group_srijon_payroll_officer,r,
+access_srijon_tiffin_bill_mgr,srijon.tiffin.bill.config.mgr,srijon.tiffin.bill.config,srijon_hr_payroll.group_srijon_payroll_manager,crud,
+access_srijon_shift_alw_officer,srijon.shift.allowance.config.officer,srijon.shift.allowance.config,srijon_hr_payroll.group_srijon_payroll_officer,r,
+access_srijon_shift_alw_mgr,srijon.shift.allowance.config.mgr,srijon.shift.allowance.config,srijon_hr_payroll.group_srijon_payroll_manager,crud,

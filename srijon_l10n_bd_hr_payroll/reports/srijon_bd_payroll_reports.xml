@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_payslip_bn" model="ir.actions.report">
+        <field name="name">Payslip (Bangla)</field>
+        <field name="model">srijon.payslip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_l10n_bd_hr_payroll.report_payslip_bn</field>
+        <field name="binding_model_id" ref="srijon_hr_payroll.model_srijon_payslip"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

@@ -1,0 +1,22 @@
+{
+    'name': 'Srijon HR Payroll',
+    'version': '20.0.1.0.0',
+    'category': 'Human Resources/Payroll',
+    'summary': 'Payroll engine: structures, rules, payslips, batch runs, rollback/reversal, bonus runs, payment sheets, and Odoo accounting integration',
+    'author': 'Srijon HR / Custom',
+    'license': 'LGPL-3',
+    'depends': ['srijon_hr_attendance_day', 'account'],
+    'data': [
+        'security/srijon_hr_payroll_security.xml',
+        'security/ir.access.csv',
+        'data/srijon_payroll_data.xml',
+        'views/srijon_payroll_config_views.xml',
+        'views/srijon_payslip_views.xml',
+        'views/srijon_payslip_run_views.xml',
+        'views/srijon_bonus_run_views.xml',
+        'views/srijon_payment_sheet_views.xml',
+        'views/srijon_payroll_menus.xml',
+    ],
+    'installable': True,
+    'application': True,
+}

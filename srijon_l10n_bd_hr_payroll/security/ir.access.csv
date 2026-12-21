@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_srijon_rev_stamp_officer,srijon.revenue.stamp.slab.officer,srijon.revenue.stamp.slab,srijon_hr_payroll.group_srijon_payroll_officer,r,
+access_srijon_rev_stamp_mgr,srijon.revenue.stamp.slab.mgr,srijon.revenue.stamp.slab,srijon_hr_payroll.group_srijon_payroll_manager,crud,

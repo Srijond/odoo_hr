@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_revenue_stamp_slab_view_list" model="ir.ui.view">
+        <field name="name">srijon.revenue.stamp.slab.list</field>
+        <field name="model">srijon.revenue.stamp.slab</field>
+        <field name="arch" type="xml">
+            <list string="Revenue Stamp Slabs" editable="bottom">
+                <field name="start_from"/>
+                <field name="end_to"/>
+                <field name="deduction_amount"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_revenue_stamp_slab_action" model="ir.actions.act_window">
+        <field name="name">Revenue Stamp Slabs</field>
+        <field name="res_model">srijon.revenue.stamp.slab</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_revenue_stamp_slab"
+        name="Revenue Stamp Slabs"
+        parent="srijon_hr_payroll.menu_srijon_payroll_config"
+        action="srijon_revenue_stamp_slab_action"
+        sequence="20"
+        groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+</odoo>

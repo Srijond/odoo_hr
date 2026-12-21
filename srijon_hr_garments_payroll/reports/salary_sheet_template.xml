@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_salary_sheet">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="run">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h3 class="text-center mb-2">বেতন শিট (Salary Sheet)</h3>
+                        <p class="text-center">
+                            <strong><span t-field="run.name"/></strong> |
+                            <span t-field="run.date_from"/> — <span t-field="run.date_to"/>
+                        </p>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>কোড</th>
+                                    <th>নাম</th>
+                                    <th>লাইন</th>
+                                    <th class="text-end">বেসিক</th>
+                                    <th class="text-end">গ্রস</th>
+                                    <th class="text-end">নিট</th>
+                                    <th>অবস্থা</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="run.payslip_ids" t-as="slip">
+                                    <td><span t-field="slip.employee_code"/></td>
+                                    <td><span t-esc="slip.employee_id.name_bn or slip.employee_id.name"/></td>
+                                    <td><span t-field="slip.department_id.name"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % slip.basic_amount"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % slip.gross_amount"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % slip.net_amount"/></td>
+                                    <td><span t-field="slip.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

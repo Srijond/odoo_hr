@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_night_bill_config_view_list" model="ir.ui.view">
+        <field name="name">srijon.night.bill.config.list</field>
+        <field name="model">srijon.night.bill.config</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="shift_id"/>
+                <field name="min_hours"/>
+                <field name="amount"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_tiffin_bill_config_view_list" model="ir.ui.view">
+        <field name="name">srijon.tiffin.bill.config.list</field>
+        <field name="model">srijon.tiffin.bill.config</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="shift_id"/>
+                <field name="min_hours"/>
+                <field name="amount"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_shift_allowance_config_view_list" model="ir.ui.view">
+        <field name="name">srijon.shift.allowance.config.list</field>
+        <field name="model">srijon.shift.allowance.config</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="shift_id"/>
+                <field name="job_id"/>
+                <field name="amount"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_night_bill_config_action" model="ir.actions.act_window">
+        <field name="name">Night Bill Config</field>
+        <field name="res_model">srijon.night.bill.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="srijon_tiffin_bill_config_action" model="ir.actions.act_window">
+        <field name="name">Tiffin Bill Config</field>
+        <field name="res_model">srijon.tiffin.bill.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="srijon_shift_allowance_config_action" model="ir.actions.act_window">
+        <field name="name">Shift Allowance Config</field>
+        <field name="res_model">srijon.shift.allowance.config</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_srijon_night_bill_config" name="Night Bill Config" parent="srijon_hr_payroll.menu_srijon_payroll_config" action="srijon_night_bill_config_action" sequence="30"/>
+    <menuitem id="menu_srijon_tiffin_bill_config" name="Tiffin Bill Config" parent="srijon_hr_payroll.menu_srijon_payroll_config" action="srijon_tiffin_bill_config_action" sequence="31"/>
+    <menuitem id="menu_srijon_shift_allowance_config" name="Shift Allowance Config" parent="srijon_hr_payroll.menu_srijon_payroll_config" action="srijon_shift_allowance_config_action" sequence="32"/>
+</odoo>

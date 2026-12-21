@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_payslip_run_view_list" model="ir.ui.view">
+        <field name="name">srijon.payslip.run.list</field>
+        <field name="model">srijon.payslip.run</field>
+        <field name="arch" type="xml">
+            <list string="Payslip Runs">
+                <field name="name"/>
+                <field name="structure_id"/>
+                <field name="department_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="payslip_count"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_payslip_run_view_form" model="ir.ui.view">
+        <field name="name">srijon.payslip.run.form</field>
+        <field name="model">srijon.payslip.run</field>
+        <field name="arch" type="xml">
+            <form string="Payslip Run">
+                <header>
+                    <button name="action_precheck" type="object" string="Pre-check" class="btn-secondary"/>
+                    <button name="action_generate_payslips" type="object" string="Generate Payslips" class="btn-primary" invisible="state not in ('draft', 'generated')"/>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'generated'" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+                    <button name="action_mark_paid" type="object" string="Mark Paid" class="btn-secondary" invisible="state != 'confirmed'" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+                    <button name="action_close" type="object" string="Close Run" class="btn-secondary" invisible="state != 'paid'" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="structure_id"/>
+                            <field name="date_from"/>
+                            <field name="date_to"/>
+                        </group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="employee_type_id"/>
+                            <field name="religion"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Pre-check Summary" invisible="not precheck_summary">
+                        <field name="precheck_summary" nolabel="1"/>
+                    </group>
+                    <notebook>
+                        <page string="Payslips">
+                            <field name="payslip_ids">
+                                <list>
+                                    <field name="employee_code"/>
+                                    <field name="employee_id"/>
+                                    <field name="department_id"/>
+                                    <field name="basic_amount"/>
+                                    <field name="gross_amount"/>
+                                    <field name="net_amount"/>
+                                    <field name="exception_note"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="srijon_payslip_run_action" model="ir.actions.act_window">
+        <field name="name">Payslip Runs</field>
+        <field name="res_model">srijon.payslip.run</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

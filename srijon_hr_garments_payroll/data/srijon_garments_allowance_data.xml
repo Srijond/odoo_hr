@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="night_bill_default" model="srijon.night.bill.config">
+            <field name="shift_id" ref="srijon_hr_shift.shift_night"/>
+            <field name="min_hours">6.0</field>
+            <field name="amount">50.0</field>
+        </record>
+        <record id="tiffin_bill_default" model="srijon.tiffin.bill.config">
+            <field name="shift_id" ref="srijon_hr_shift.shift_general"/>
+            <field name="min_hours">10.0</field>
+            <field name="amount">30.0</field>
+        </record>
+    </data>
+</odoo>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="rule_cat_basic" model="srijon.salary.rule.category">
+            <field name="name">Basic</field>
+            <field name="code">BASIC</field>
+            <field name="sequence">1</field>
+        </record>
+        <record id="rule_cat_allowance" model="srijon.salary.rule.category">
+            <field name="name">Allowance</field>
+            <field name="code">ALW</field>
+            <field name="sequence">2</field>
+        </record>
+        <record id="rule_cat_gross" model="srijon.salary.rule.category">
+            <field name="name">Gross</field>
+            <field name="code">GROSS</field>
+            <field name="sequence">3</field>
+        </record>
+        <record id="rule_cat_deduction" model="srijon.salary.rule.category">
+            <field name="name">Deduction</field>
+            <field name="code">DED</field>
+            <field name="sequence">4</field>
+        </record>
+        <record id="rule_cat_net" model="srijon.salary.rule.category">
+            <field name="name">Net</field>
+            <field name="code">NET</field>
+            <field name="sequence">5</field>
+        </record>
+
+        <record id="input_type_arrear" model="srijon.payslip.input.type">
+            <field name="name">Arrear (বকেয়া)</field>
+            <field name="code">ARREAR</field>
+        </record>
+        <record id="input_type_advance" model="srijon.payslip.input.type">
+            <field name="name">Advance Recovery (অগ্রিম আদায়)</field>
+            <field name="code">ADVANCE</field>
+        </record>
+        <record id="input_type_adjustment" model="srijon.payslip.input.type">
+            <field name="name">Manual Adjustment</field>
+            <field name="code">ADJ</field>
+        </record>
+    </data>
+</odoo>

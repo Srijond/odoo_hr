@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_bonus_run_view_list" model="ir.ui.view">
+        <field name="name">srijon.bonus.run.list</field>
+        <field name="model">srijon.bonus.run</field>
+        <field name="arch" type="xml">
+            <list string="Bonus Runs">
+                <field name="name"/>
+                <field name="cutoff_date"/>
+                <field name="religion"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="srijon_bonus_run_view_form" model="ir.ui.view">
+        <field name="name">srijon.bonus.run.form</field>
+        <field name="model">srijon.bonus.run</field>
+        <field name="arch" type="xml">
+            <form string="Bonus Run">
+                <header>
+                    <button name="action_generate" type="object" string="Generate" class="btn-primary" invisible="state not in ('draft', 'generated')"/>
+                    <button name="action_confirm" type="object" string="Confirm" class="btn-primary" invisible="state != 'generated'" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+                    <button name="action_mark_paid" type="object" string="Mark Paid" class="btn-secondary" invisible="state != 'confirmed'" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="cutoff_date"/>
+                            <field name="religion"/>
+                        </group>
+                        <group>
+                            <field name="department_id"/>
+                            <field name="employee_type_id"/>
+                            <field name="full_bonus_months"/>
+                            <field name="half_bonus_months"/>
+                        </group>
+                    </group>
+                    <field name="line_ids">
+                        <list>
+                            <field name="employee_code"/>
+                            <field name="employee_id"/>
+                            <field name="service_months"/>
+                            <field name="basic_amount"/>
+                            <field name="bonus_percent"/>
+                            <field name="bonus_amount"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="srijon_bonus_run_action" model="ir.actions.act_window">
+        <field name="name">Bonus Runs</field>
+        <field name="res_model">srijon.bonus.run</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
