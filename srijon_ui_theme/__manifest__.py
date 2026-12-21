@@ -1,0 +1,31 @@
+{
+    'name': 'Srijon Reusable UI Theme',
+    'version': '20.0.1.0.0',
+    'category': 'Technical',
+    'summary': 'Modern backend theme, left navigation drawer, slide-out chatter drawer, sticky save button, and list serial numbers',
+    'author': 'Srijon HR / Custom',
+    'license': 'LGPL-3',
+    'depends': ['web', 'mail'],
+    'assets': {
+        'web._assets_primary_variables': [
+            ('prepend', 'srijon_ui_theme/static/src/theme/primary_variables.scss'),
+        ],
+        'web.assets_backend': [
+            'srijon_ui_theme/static/src/theme/backend_theme.scss',
+            'srijon_ui_theme/static/src/services/srijon_ui_service.js',
+            'srijon_ui_theme/static/src/webclient/left_drawer.js',
+            'srijon_ui_theme/static/src/webclient/left_drawer.xml',
+            'srijon_ui_theme/static/src/webclient/left_drawer.scss',
+            'srijon_ui_theme/static/src/chatter/chatter_drawer.js',
+            'srijon_ui_theme/static/src/chatter/chatter_drawer.scss',
+            'srijon_ui_theme/static/src/form/form_save_button.xml',
+            'srijon_ui_theme/static/src/form/form_save_button.scss',
+            'srijon_ui_theme/static/src/list/list_serial_number.js',
+            'srijon_ui_theme/static/src/list/list_serial_number.xml',
+            'srijon_ui_theme/static/src/list/list_serial_number.scss',
+            'srijon_ui_theme/static/src/report/report_wizard.scss',
+        ],
+    },
+    'installable': True,
+    'application': False,
+}

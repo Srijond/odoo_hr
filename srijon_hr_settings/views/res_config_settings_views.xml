@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_srijon_hr" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.srijon.hr</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Srijon HR" string="Srijon HR" name="srijon_hr_settings" groups="hr.group_hr_manager">
+                    <block title="UI &amp; Layout" name="srijon_ui_block">
+                        <setting string="Menu Layout" help="Choose between Left Navigation Drawer and Standard Odoo Top Bar.">
+                            <field name="srijon_menu_layout"/>
+                        </setting>
+                        <setting string="Hide Chatter by Default" help="Keep chatter collapsed inside the slide-out drawer on form views.">
+                            <field name="srijon_chatter_default_hidden"/>
+                        </setting>
+                    </block>
+
+                    <block title="Employee &amp; HR Defaults" name="srijon_hr_block">
+                        <setting string="Auto-generate Employee Code" help="Automatically assign codes (W-/S-) from Employee Type sequence.">
+                            <field name="srijon_auto_employee_code"/>
+                        </setting>
+                        <setting string="Birthday Mandatory" help="Require date of birth when onboarding employees.">
+                            <field name="srijon_birthday_mandatory"/>
+                        </setting>
+                        <setting string="Default Notice Period (Days)">
+                            <field name="srijon_default_notice_period"/>
+                        </setting>
+                        <setting string="Default Probation Period (Months)">
+                            <field name="srijon_default_probation_months"/>
+                        </setting>
+                    </block>
+
+                    <block title="Attendance &amp; Shift Policies" name="srijon_attendance_block">
+                        <setting string="Lates Equal 1 Absent" help="Number of late arrivals converted to 1 day absent deduction.">
+                            <field name="srijon_late_to_absent_ratio"/>
+                        </setting>
+                        <setting string="Max Late Days for Attendance Bonus">
+                            <field name="srijon_bonus_max_late_days"/>
+                        </setting>
+                        <setting string="Default Daily OT Limit (Hours)">
+                            <field name="srijon_default_daily_ot_limit"/>
+                        </setting>
+                        <setting string="Default OT Rounding Step (Minutes)">
+                            <field name="srijon_default_ot_rounding"/>
+                        </setting>
+                        <setting string="Block Edits on Locked Period">
+                            <field name="srijon_block_locked_period_edit"/>
+                        </setting>
+                    </block>
+
+                    <block title="Payroll, Bangladesh &amp; Garments Policies" name="srijon_payroll_block">
+                        <setting string="Default Salary Structure">
+                            <field name="srijon_default_structure_id"/>
+                        </setting>
+                        <setting string="Default Payroll Journal">
+                            <field name="srijon_default_payroll_journal_id"/>
+                        </setting>
+                        <setting string="OT Calculation Basis (Hours)" help="BD Labour Act default is 208 hours/month.">
+                            <field name="srijon_ot_basis_hours"/>
+                        </setting>
+                        <setting string="Absent Deduction Basis (Days)">
+                            <field name="srijon_absent_basis_days"/>
+                        </setting>
+                        <setting string="Attendance Bonus Amount (BDT)">
+                            <field name="srijon_attendance_bonus_amount"/>
+                        </setting>
+                        <setting string="Night Bill Rate / Night (BDT)">
+                            <field name="srijon_night_bill_rate"/>
+                        </setting>
+                        <setting string="Tiffin Bill Rate / Day (BDT)">
+                            <field name="srijon_tiffin_bill_rate"/>
+                        </setting>
+                        <setting string="Enable Revenue Stamp Deduction">
+                            <field name="srijon_revenue_stamp_enabled"/>
+                        </setting>
+                        <setting string="Revenue Stamp Threshold (BDT)" invisible="not srijon_revenue_stamp_enabled">
+                            <field name="srijon_revenue_stamp_threshold"/>
+                        </setting>
+                        <setting string="Revenue Stamp Amount (BDT)" invisible="not srijon_revenue_stamp_enabled">
+                            <field name="srijon_revenue_stamp_amount"/>
+                        </setting>
+                        <setting string="Exclude Salary Held Up from Payment Sheets">
+                            <field name="srijon_exclude_held_up"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_srijon_hr_settings" model="ir.actions.act_window">
+        <field name="name">Srijon HR Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'srijon_hr_settings', 'bin_size': False}</field>
+    </record>
+
+    <menuitem
+        id="menu_srijon_hr_settings"
+        name="Settings"
+        parent="srijon_hr_payroll.menu_srijon_payroll_config"
+        action="action_srijon_hr_settings"
+        sequence="100"
+        groups="hr.group_hr_manager"/>
+
+    <menuitem
+        id="menu_srijon_hr_settings_shortcut"
+        name="HR Settings"
+        parent="srijon_hr_dashboard.menu_srijon_hr_dashboard_root"
+        action="action_srijon_hr_settings"
+        sequence="99"
+        groups="hr.group_hr_manager"/>
+</odoo>
