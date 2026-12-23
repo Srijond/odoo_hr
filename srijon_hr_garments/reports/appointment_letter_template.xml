@@ -4,12 +4,13 @@
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
                 <t t-call="web.external_layout">
-                    <div class="page">
+                    <div class="page srijon_bn">
+                        <t t-call="srijon_hr_base.bangla_style"/>
                         <h2 class="text-center mb-4">নিয়োগপত্র (Appointment Letter)</h2>
                         <p><strong>কোম্পানি:</strong> <span t-field="o.company_id.name"/></p>
-                        <p><strong>তারিখ:</strong> <span t-field="o.create_date" t-options='{"widget": "date"}'/></p>
+                        <p><strong>তারিখ:</strong> <span t-out="o.contract_date_start or o.create_date" t-options='{"widget": "date"}'/></p>
                         <hr/>
-                        <p>প্রিয় <strong><span t-esc="o.name_bn or o.name"/></strong>,</p>
+                        <p>প্রিয় <strong><span t-out="o.name_bn or o.name"/></strong>,</p>
                         <p>আপনাকে আমাদের প্রতিষ্ঠানে নিম্নোক্ত শর্তে নিয়োগ প্রদান করা হলো:</p>
                         <table class="table table-bordered mt-3">
                             <tr>
@@ -45,10 +46,28 @@
                                 <td><span t-field="o.gross_wage"/></td>
                             </tr>
                             <tr>
+                                <th>যোগদানের তারিখ</th>
+                                <td><span t-field="o.contract_date_start"/></td>
+                            </tr>
+                            <tr>
                                 <th>শিক্ষানবিশ কাল শেষ</th>
                                 <td><span t-field="o.probation_end"/></td>
                             </tr>
+                            <tr>
+                                <th>কর্মীর ধরন</th>
+                                <td><span t-field="o.employee_type_id.name"/></td>
+                            </tr>
+                            <tr>
+                                <th>নোটিশ পিরিয়ড</th>
+                                <td><span t-field="o.notice_period"/> দিন</td>
+                            </tr>
                         </table>
+                        <ol class="mt-3">
+                            <li>দৈনিক কর্মঘণ্টা ৮ ঘণ্টা (বিরতি ব্যতীত)। অতিরিক্ত কাজের জন্য মূল মজুরির দ্বিগুণ হারে ওভারটাইম প্রদান করা হবে (ওভারটাইম প্রযোজ্য কর্মীদের ক্ষেত্রে)।</li>
+                            <li>সপ্তাহে এক দিন সাপ্তাহিক ছুটি এবং শ্রম আইন অনুযায়ী উৎসব, নৈমিত্তিক, অসুস্থতা ও অর্জিত ছুটি প্রাপ্য।</li>
+                            <li>মাসিক মজুরি পরবর্তী মাসের সাত কর্মদিবসের মধ্যে পরিশোধ করা হবে।</li>
+                            <li>চাকরি অবসানের ক্ষেত্রে শ্রম আইন ও উপরোক্ত নোটিশ পিরিয়ড প্রযোজ্য হবে।</li>
+                        </ol>
                         <p class="mt-4">আপনি প্রতিষ্ঠানের প্রচলিত বিধি-বিধান ও বাংলাদেশ শ্রম আইন মেনে চলবেন।</p>
                         <div class="row mt-5 pt-4">
                             <div class="col-6">

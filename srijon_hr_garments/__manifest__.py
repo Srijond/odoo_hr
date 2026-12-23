@@ -1,6 +1,6 @@
 {
     'name': 'Srijon HR Garments',
-    'version': '20.0.1.0.0',
+    'version': '20.0.2.0.0',
     'category': 'Human Resources/Garments',
     'summary': 'RMG/Garments HR: Unit/Floor/Section/Line hierarchy, Grades 1-7, eligibility flags, OT limit, Appointment Letter & ID Card',
     'author': 'Srijon HR / Custom',
