@@ -5,6 +5,8 @@
             <field name="name">Casual Leave (CL)</field>
             <field name="code">BD_CL</field>
             <field name="display_code">CL</field>
+            <field name="count_as">absence</field>
+            <field name="country_id" eval="False"/>
             <field name="requires_allocation">True</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
@@ -12,12 +14,16 @@
             <field name="unit_of_measure">day</field>
             <field name="color">4</field>
             <field name="sequence">10</field>
+            <field name="srijon_entitlement">yearly</field>
+            <field name="srijon_annual_days">10</field>
         </record>
 
         <record id="bd_leave_type_sl" model="hr.work.entry.type">
             <field name="name">Sick Leave (SL)</field>
             <field name="code">BD_SL</field>
             <field name="display_code">SL</field>
+            <field name="count_as">absence</field>
+            <field name="country_id" eval="False"/>
             <field name="requires_allocation">True</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
@@ -26,12 +32,16 @@
             <field name="support_document">True</field>
             <field name="color">3</field>
             <field name="sequence">11</field>
+            <field name="srijon_entitlement">yearly</field>
+            <field name="srijon_annual_days">14</field>
         </record>
 
         <record id="bd_leave_type_el" model="hr.work.entry.type">
             <field name="name">Earned Leave (EL)</field>
             <field name="code">BD_EL</field>
             <field name="display_code">EL</field>
+            <field name="count_as">absence</field>
+            <field name="country_id" eval="False"/>
             <field name="requires_allocation">True</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
@@ -39,12 +49,19 @@
             <field name="unit_of_measure">day</field>
             <field name="color">10</field>
             <field name="sequence">12</field>
+            <!-- Factory workers: 1 day per 14 days worked since the 2025 amendment (18 before; 18 for offices). -->
+            <field name="srijon_entitlement">present</field>
+            <field name="srijon_present_ratio">14</field>
+            <field name="srijon_min_service_months">12</field>
+            <field name="srijon_max_balance">40</field>
         </record>
 
         <record id="bd_leave_type_ml" model="hr.work.entry.type">
             <field name="name">Maternity Leave (ML)</field>
             <field name="code">BD_ML</field>
             <field name="display_code">ML</field>
+            <field name="count_as">absence</field>
+            <field name="country_id" eval="False"/>
             <field name="requires_allocation">False</field>
             <field name="leave_validation_type">hr</field>
             <field name="request_unit">day</field>
@@ -52,17 +69,27 @@
             <field name="support_document">True</field>
             <field name="color">9</field>
             <field name="sequence">13</field>
+            <!-- 120 days since the 2025 amendment (112 before). -->
+            <field name="count_days_as">calendar</field>
+            <field name="include_public_holidays_in_duration">True</field>
+            <field name="srijon_include_off_days">True</field>
+            <field name="srijon_max_request_days">120</field>
+            <field name="srijon_max_requests">2</field>
+            <field name="srijon_min_service_months">6</field>
         </record>
 
         <record id="bd_leave_type_lwp" model="hr.work.entry.type">
             <field name="name">Leave Without Pay (LWP)</field>
             <field name="code">BD_LWP</field>
             <field name="display_code">LWP</field>
+            <field name="count_as">absence</field>
+            <field name="country_id" eval="False"/>
             <field name="requires_allocation">False</field>
             <field name="leave_validation_type">both</field>
             <field name="request_unit">day</field>
             <field name="unit_of_measure">day</field>
             <field name="unpaid">True</field>
+            <field name="amount_rate">0.0</field>
             <field name="color">1</field>
             <field name="sequence">14</field>
         </record>

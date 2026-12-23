@@ -18,6 +18,7 @@ class HrEmployee(models.Model):
         string='Religion',
         tracking=True,
     )
+    etin = fields.Char(string='e-TIN', groups='hr.group_hr_user', tracking=True)
     birth_certificate_no = fields.Char(string='Birth Certificate No.')
     birth_district = fields.Char(string='Birth District')
     blood_group = fields.Selection(

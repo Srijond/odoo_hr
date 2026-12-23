@@ -12,6 +12,7 @@
                     <field name="mother_name"/>
                     <field name="religion"/>
                     <field name="birth_certificate_no"/>
+                    <field name="etin"/>
                     <field name="birth_district"/>
                     <field name="blood_group"/>
                 </group>
