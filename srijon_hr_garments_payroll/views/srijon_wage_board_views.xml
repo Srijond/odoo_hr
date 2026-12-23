@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_wage_board_view_list" model="ir.ui.view">
+        <field name="name">srijon.wage.board.list</field>
+        <field name="model">srijon.wage.board</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="not active">
+                <field name="name"/><field name="date_from"/><field name="medical"/><field name="transport"/><field name="food"/>
+                <field name="house_rent_percent"/><field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="srijon_wage_board_view_form" model="ir.ui.view">
+        <field name="name">srijon.wage.board.form</field>
+        <field name="model">srijon.wage.board</field>
+        <field name="arch" type="xml">
+            <form string="Wage Board">
+                <sheet>
+                    <div class="alert alert-warning" role="alert" invisible="active">This wage board is not used by the payroll until it is activated.</div>
+                    <group>
+                        <group>
+                            <field name="name"/><field name="date_from"/><field name="active" widget="boolean_toggle"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="house_rent_percent"/><field name="medical"/><field name="transport"/><field name="food"/>
+                        </group>
+                    </group>
+                    <field name="line_ids"><list editable="bottom"><field name="grade_id"/><field name="min_gross"/></list></field>
+                    <field name="note" placeholder="Gazette reference..."/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="srijon_wage_board_action" model="ir.actions.act_window">
+        <field name="name">RMG Wage Boards</field>
+        <field name="res_model">srijon.wage.board</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+    </record>
+</odoo>

@@ -27,5 +27,5 @@ class SrijonShiftAllowanceConfig(models.Model):
 
     shift_id = fields.Many2one('srijon.hr.shift', string='Shift', required=True)
     job_id = fields.Many2one('hr.job', string='Designation')
-    amount = fields.Float(string='Allowance Amount', default=0.0)
+    amount = fields.Float(string='Allowance per Day', default=0.0)
     active = fields.Boolean(default=True)

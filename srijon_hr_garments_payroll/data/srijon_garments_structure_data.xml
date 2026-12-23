@@ -4,6 +4,7 @@
         <record id="structure_garments_worker" model="srijon.salary.structure">
             <field name="name">Garments Worker (Monthly)</field>
             <field name="code">RMG_WORKER</field>
+            <field name="employee_type_ids" eval="[(4, ref('srijon_hr_base.employee_type_worker'))]"/>
             <field name="sequence">1</field>
         </record>
 
@@ -15,7 +16,7 @@
             <field name="category_id" ref="srijon_hr_payroll.rule_cat_basic"/>
             <field name="structure_id" ref="structure_garments_worker"/>
             <field name="calculation_type">python</field>
-            <field name="formula">result = (gross - 2450.0) / 1.5 if gross &gt; 2450.0 else gross</field>
+            <field name="formula">result = env['srijon.wage.board']._split(payslip, gross, prorata)['BASIC']</field>
         </record>
 
         <record id="rule_rmg_house_rent" model="srijon.salary.rule">
@@ -24,9 +25,8 @@
             <field name="sequence">20</field>
             <field name="category_id" ref="srijon_hr_payroll.rule_cat_allowance"/>
             <field name="structure_id" ref="structure_garments_worker"/>
-            <field name="calculation_type">percentage</field>
-            <field name="percentage_base_code">BASIC</field>
-            <field name="amount_percentage">50.0</field>
+            <field name="calculation_type">python</field>
+            <field name="formula">result = env['srijon.wage.board']._split(payslip, gross, prorata)['HR']</field>
         </record>
 
         <record id="rule_rmg_medical" model="srijon.salary.rule">
@@ -36,7 +36,7 @@
             <field name="category_id" ref="srijon_hr_payroll.rule_cat_allowance"/>
             <field name="structure_id" ref="structure_garments_worker"/>
             <field name="calculation_type">python</field>
-            <field name="formula">result = 750.0 * prorata</field>
+            <field name="formula">result = env['srijon.wage.board']._split(payslip, gross, prorata)['MED']</field>
         </record>
 
         <record id="rule_rmg_transport" model="srijon.salary.rule">
@@ -46,7 +46,7 @@
             <field name="category_id" ref="srijon_hr_payroll.rule_cat_allowance"/>
             <field name="structure_id" ref="structure_garments_worker"/>
             <field name="calculation_type">python</field>
-            <field name="formula">result = 450.0 * prorata</field>
+            <field name="formula">result = env['srijon.wage.board']._split(payslip, gross, prorata)['CONV']</field>
         </record>
 
         <record id="rule_rmg_food" model="srijon.salary.rule">
@@ -56,7 +56,7 @@
             <field name="category_id" ref="srijon_hr_payroll.rule_cat_allowance"/>
             <field name="structure_id" ref="structure_garments_worker"/>
             <field name="calculation_type">python</field>
-            <field name="formula">result = 1250.0 * prorata</field>
+            <field name="formula">result = env['srijon.wage.board']._split(payslip, gross, prorata)['FOOD']</field>
         </record>
 
         <record id="rule_rmg_gross" model="srijon.salary.rule">
@@ -77,11 +77,8 @@
             <field name="structure_id" ref="structure_garments_worker"/>
             <field name="calculation_type">python</field>
             <field name="formula">
-ot_hrs = worked_days.get('OT', {}).get('hours', 0.0)
-if employee.is_ot_eligible and ot_hrs &gt; 0 and basic &gt; 0:
-    result = ot_hrs * (basic / 208.0 * 2.0)
-else:
-    result = 0.0
+hours = worked_days['OT']['hours'] if version.is_ot_eligible else 0.0
+result = hours * basic_full / (param('ot_basis_hours', 208.0) or 208.0) * 2.0
             </field>
         </record>
 
@@ -93,11 +90,10 @@ else:
             <field name="structure_id" ref="structure_garments_worker"/>
             <field name="calculation_type">python</field>
             <field name="formula">
-absent_d = worked_days.get('A', {}).get('days', 0)
-late_d = worked_days.get('LATE', {}).get('days', 0)
-policy = env['srijon.attendance.policy'].search([], limit=1)
-max_late = policy.bonus_max_late_days if policy else 2
-result = 450.0 if (employee.is_attendance_bonus and absent_d == 0 and late_d &lt;= max_late and worked_days.get('P', {}).get('days', 0) &gt; 0) else 0.0
+policy = env['srijon.attendance.policy']._get_for(version.department_id, employee.company_id)
+full_month = prorata &gt;= 1 and worked_days['P']['days'] &gt; 0
+regular = worked_days['A']['days'] == 0 and worked_days['LWP']['days'] == 0 and worked_days['LATE']['days'] &lt;= policy.bonus_max_late_days
+result = param('attendance_bonus_amount', 450.0) if version.is_attendance_bonus and full_month and regular else 0.0
             </field>
         </record>
 
@@ -108,12 +104,7 @@ result = 450.0 if (employee.is_attendance_bonus and absent_d == 0 and late_d &lt
             <field name="category_id" ref="srijon_hr_payroll.rule_cat_allowance"/>
             <field name="structure_id" ref="structure_garments_worker"/>
             <field name="calculation_type">python</field>
-            <field name="formula">
-night_days = worked_days.get('NIGHT', {}).get('days', 0)
-cfg = env['srijon.night.bill.config'].search([('active', '=', True)], limit=1)
-rate = cfg.amount if cfg else 50.0
-result = night_days * rate if employee.is_nightbill else 0.0
-            </field>
+            <field name="formula">result = allowance['NIGHT'] if version.is_nightbill else 0.0</field>
         </record>
 
         <record id="rule_rmg_arrear" model="srijon.salary.rule">
@@ -134,8 +125,9 @@ result = night_days * rate if employee.is_nightbill else 0.0
             <field name="structure_id" ref="structure_garments_worker"/>
             <field name="calculation_type">python</field>
             <field name="formula">
-abs_days = worked_days.get('A', {}).get('days', 0) + worked_days.get('LATE_A', {}).get('days', 0)
-result = -((basic / 30.0) * abs_days) if abs_days &gt; 0 and basic &gt; 0 else 0.0
+base = gross_full if flag('absent_on_gross') else basic_full
+days = worked_days['A']['days'] + worked_days['LATE_A']['days']
+result = -base / (param('absent_basis_days', 30.0) or 30.0) * days
             </field>
         </record>
 
@@ -157,13 +149,7 @@ result = -((basic / 30.0) * abs_days) if abs_days &gt; 0 and basic &gt; 0 else 0
             <field name="structure_id" ref="structure_garments_worker"/>
             <field name="calculation_type">python</field>
             <field name="formula">
-sub_net = (
-    rules.get('GROSS', 0.0) + rules.get('OT', 0.0) + rules.get('ATT_BONUS', 0.0)
-    + rules.get('NIGHT_BILL', 0.0) + rules.get('ARREAR', 0.0)
-    + rules.get('ABS_DED', 0.0) + rules.get('ADV_DED', 0.0)
-)
-stamp = env['srijon.revenue.stamp.slab'].get_stamp_amount(sub_net)
-result = -stamp if stamp &gt; 0 else 0.0
+result = -env['srijon.revenue.stamp.slab'].get_stamp_amount(sum([amount for code, amount in categories.items() if code not in ('GROSS', 'NET')]))
             </field>
         </record>
 
@@ -175,11 +161,64 @@ result = -stamp if stamp &gt; 0 else 0.0
             <field name="structure_id" ref="structure_garments_worker"/>
             <field name="calculation_type">python</field>
             <field name="formula">
-result = round(
-    rules.get('GROSS', 0.0) + rules.get('OT', 0.0) + rules.get('ATT_BONUS', 0.0)
-    + rules.get('NIGHT_BILL', 0.0) + rules.get('ARREAR', 0.0)
-    + rules.get('ABS_DED', 0.0) + rules.get('ADV_DED', 0.0) + rules.get('STAMP', 0.0)
-)
+result = sum([amount for code, amount in categories.items() if code not in ('GROSS', 'NET')])
+            </field>
+        </record>
+
+        <record id="rule_rmg_tiffin" model="srijon.salary.rule">
+            <field name="name">Tiffin Bill (টিফিন বিল)</field>
+            <field name="code">TIFFIN</field>
+            <field name="sequence">86</field>
+            <field name="category_id" ref="srijon_hr_payroll.rule_cat_allowance"/>
+            <field name="structure_id" ref="structure_garments_worker"/>
+            <field name="calculation_type">python</field>
+            <field name="formula">result = allowance['TIFFIN'] if version.is_tiffinbill else 0.0</field>
+        </record>
+
+        <record id="rule_rmg_shift_allowance" model="srijon.salary.rule">
+            <field name="name">Shift Allowance (শিফট ভাতা)</field>
+            <field name="code">SHIFT_ALW</field>
+            <field name="sequence">87</field>
+            <field name="category_id" ref="srijon_hr_payroll.rule_cat_allowance"/>
+            <field name="structure_id" ref="structure_garments_worker"/>
+            <field name="calculation_type">python</field>
+            <field name="formula">result = allowance['SHIFT'] if version.is_shiftallowance else 0.0</field>
+        </record>
+
+        <record id="rule_rmg_adjustment" model="srijon.salary.rule">
+            <field name="name">Adjustment (সমন্বয়)</field>
+            <field name="code">ADJ</field>
+            <field name="sequence">95</field>
+            <field name="category_id" ref="srijon_hr_payroll.rule_cat_allowance"/>
+            <field name="structure_id" ref="structure_garments_worker"/>
+            <field name="calculation_type">python</field>
+            <field name="formula">result = inputs.get('ADJ', 0.0)</field>
+        </record>
+
+        <record id="rule_rmg_lwp_ded" model="srijon.salary.rule">
+            <field name="name">Leave Without Pay (বিনা বেতনে ছুটি)</field>
+            <field name="code">LWP_DED</field>
+            <field name="sequence">115</field>
+            <field name="category_id" ref="srijon_hr_payroll.rule_cat_deduction"/>
+            <field name="structure_id" ref="structure_garments_worker"/>
+            <field name="calculation_type">python</field>
+            <field name="formula">
+base = gross_full if flag('absent_on_gross') else basic_full
+days = worked_days['LWP']['days']
+result = -base / (param('absent_basis_days', 30.0) or 30.0) * days
+            </field>
+        </record>
+
+        <record id="rule_rmg_round" model="srijon.salary.rule">
+            <field name="name">Rounding (রাউন্ডিং)</field>
+            <field name="code">ROUND</field>
+            <field name="sequence">195</field>
+            <field name="category_id" ref="srijon_hr_payroll.rule_cat_allowance"/>
+            <field name="structure_id" ref="structure_garments_worker"/>
+            <field name="calculation_type">python</field>
+            <field name="formula">
+subtotal = sum([amount for code, amount in categories.items() if code not in ('GROSS', 'NET')])
+result = round(subtotal) - subtotal
             </field>
         </record>
     </data>

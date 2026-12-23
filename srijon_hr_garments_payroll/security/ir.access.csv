@@ -5,3 +5,7 @@ access_srijon_tiffin_bill_officer,srijon.tiffin.bill.config.officer,srijon.tiffi
 access_srijon_tiffin_bill_mgr,srijon.tiffin.bill.config.mgr,srijon.tiffin.bill.config,srijon_hr_payroll.group_srijon_payroll_manager,crud,
 access_srijon_shift_alw_officer,srijon.shift.allowance.config.officer,srijon.shift.allowance.config,srijon_hr_payroll.group_srijon_payroll_officer,r,
 access_srijon_shift_alw_mgr,srijon.shift.allowance.config.mgr,srijon.shift.allowance.config,srijon_hr_payroll.group_srijon_payroll_manager,crud,
+access_srijon_wage_board_officer,srijon.wage.board.officer,srijon.wage.board,srijon_hr_payroll.group_srijon_payroll_officer,r,
+access_srijon_wage_board_mgr,srijon.wage.board.mgr,srijon.wage.board,srijon_hr_payroll.group_srijon_payroll_manager,crud,
+access_srijon_wage_board_line_officer,srijon.wage.board.line.officer,srijon.wage.board.line,srijon_hr_payroll.group_srijon_payroll_officer,r,
+access_srijon_wage_board_line_mgr,srijon.wage.board.line.mgr,srijon.wage.board.line,srijon_hr_payroll.group_srijon_payroll_manager,crud,

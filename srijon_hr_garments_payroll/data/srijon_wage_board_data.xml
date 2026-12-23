@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="wage_board_2023" model="srijon.wage.board">
+            <field name="name">RMG Wage Board 2023</field>
+            <field name="date_from">2023-12-01</field>
+            <field name="active" eval="True"/>
+            <field name="house_rent_percent">50.0</field>
+            <field name="medical">750</field>
+            <field name="transport">450</field>
+            <field name="food">1250</field>
+            <field name="note">Gazette of December 2023, effective 1 December 2023.</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'grade_id': ref('srijon_hr_garments.garments_grade_1'), 'min_gross': 15035}),
+                (0, 0, {'grade_id': ref('srijon_hr_garments.garments_grade_2'), 'min_gross': 14273}),
+                (0, 0, {'grade_id': ref('srijon_hr_garments.garments_grade_3'), 'min_gross': 13550}),
+                (0, 0, {'grade_id': ref('srijon_hr_garments.garments_grade_4'), 'min_gross': 12500}),
+            ]"/>
+        </record>
+
+        <record id="wage_board_2026_draft" model="srijon.wage.board">
+            <field name="name">RMG Wage Board 2026 (DRAFT)</field>
+            <field name="date_from">2026-12-01</field>
+            <field name="active" eval="False"/>
+            <field name="house_rent_percent">50.0</field>
+            <field name="medical">1000</field>
+            <field name="transport">730</field>
+            <field name="food">1500</field>
+            <field name="note">Figures of the draft gazette of 12 December 2026 as reported by the press. Check them against the final gazette, raise the gross salaries, then activate this record.</field>
+            <field name="line_ids" eval="[
+                (0, 0, {'grade_id': ref('srijon_hr_garments.garments_grade_1'), 'min_gross': 21500}),
+                (0, 0, {'grade_id': ref('srijon_hr_garments.garments_grade_2'), 'min_gross': 20000}),
+                (0, 0, {'grade_id': ref('srijon_hr_garments.garments_grade_3'), 'min_gross': 19202}),
+                (0, 0, {'grade_id': ref('srijon_hr_garments.garments_grade_4'), 'min_gross': 17000}),
+            ]"/>
+        </record>
+    </data>
+</odoo>
