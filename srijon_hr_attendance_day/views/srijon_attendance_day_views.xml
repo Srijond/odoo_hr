@@ -4,9 +4,9 @@
         <field name="name">srijon.attendance.day.list</field>
         <field name="model">srijon.attendance.day</field>
         <field name="arch" type="xml">
-            <list string="Daily Job Card" decoration-danger="status in ('absent', 'odd_entry') or ot_limit_breached" decoration-warning="status == 'late'">
+            <list string="Daily Job Card" create="false" decoration-danger="status in ('absent', 'odd_entry') or ot_limit_breached" decoration-warning="status == 'late'">
                 <header>
-                    <button name="action_recompute_day" type="object" string="Recompute" class="btn-secondary"/>
+                    <button name="action_recompute_day" type="object" string="Recompute" class="btn-secondary" groups="hr.group_hr_user"/>
                 </header>
                 <field name="date"/>
                 <field name="employee_id"/>
@@ -14,14 +14,82 @@
                 <field name="shift_id"/>
                 <field name="check_in"/>
                 <field name="check_out"/>
-                <field name="worked_hours"/>
-                <field name="late_minutes"/>
-                <field name="ot_hours"/>
+                <field name="worked_hours" widget="float_time" sum="Worked"/>
+                <field name="late_minutes" sum="Late"/>
+                <field name="early_out_minutes" optional="show"/>
+                <field name="ot_hours" widget="float_time" sum="OT"/>
                 <field name="ot_limit_breached" optional="show"/>
                 <field name="is_night_shift_day" optional="hide"/>
                 <field name="status" widget="badge"/>
-                <field name="note" optional="hide"/>
+                <field name="leave_type_id" optional="hide"/>
+                <field name="note" optional="show"/>
+                <button name="action_request_adjustment" type="object" string="Adjust" icon="fa-pencil"
+                    invisible="status not in ('late', 'absent', 'odd_entry') and not is_incomplete and not early_out_minutes"/>
             </list>
+        </field>
+    </record>
+
+    <record id="srijon_attendance_day_view_form" model="ir.ui.view">
+        <field name="name">srijon.attendance.day.form</field>
+        <field name="model">srijon.attendance.day</field>
+        <field name="arch" type="xml">
+            <form string="Daily Job Card" create="false">
+                <header>
+                    <button name="action_recompute_day" type="object" string="Recompute" class="btn-secondary" groups="hr.group_hr_user"/>
+                    <button name="action_request_adjustment" type="object" string="Request Adjustment" class="btn-primary"/>
+                    <field name="status" widget="badge" readonly="1"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h2><field name="employee_id" readonly="1"/></h2></div>
+                    <group>
+                        <group>
+                            <field name="date" readonly="1"/>
+                            <field name="department_id" readonly="1"/>
+                            <field name="shift_id" readonly="1"/>
+                            <field name="check_in" readonly="1"/>
+                            <field name="check_out" readonly="1"/>
+                            <field name="leave_type_id" readonly="1" invisible="not leave_type_id"/>
+                            <field name="leave_days" readonly="1" invisible="not leave_type_id"/>
+                            <field name="note" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="worked_hours" widget="float_time" readonly="1"/>
+                            <field name="ot_hours" widget="float_time" readonly="1"/>
+                            <field name="ot_limit_breached" readonly="1"/>
+                            <field name="late_minutes" readonly="1"/>
+                            <field name="late_counted" readonly="1"/>
+                            <field name="early_out_minutes" readonly="1"/>
+                            <field name="is_incomplete" readonly="1"/>
+                            <field name="is_night_shift_day" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Corrections by HR" groups="hr.group_hr_user">
+                        <group>
+                            <field name="manual_check_in"/>
+                            <field name="manual_check_out"/>
+                            <field name="manual_status"/>
+                        </group>
+                        <group>
+                            <field name="late_waived"/>
+                            <field name="early_waived"/>
+                            <field name="ot_override"/>
+                            <field name="manual_ot_hours" widget="float_time" invisible="not ot_override"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="srijon_attendance_day_view_pivot" model="ir.ui.view">
+        <field name="name">srijon.attendance.day.pivot</field>
+        <field name="model">srijon.attendance.day</field>
+        <field name="arch" type="xml">
+            <pivot string="Attendance Analysis" sample="1">
+                <field name="department_id" type="row"/>
+                <field name="status" type="col"/>
+                <field name="ot_hours" type="measure"/>
+            </pivot>
         </field>
     </record>
 
@@ -37,7 +105,9 @@
                 <filter name="present" string="Present" domain="[('status', '=', 'present')]"/>
                 <filter name="late" string="Late" domain="[('status', '=', 'late')]"/>
                 <filter name="absent" string="Absent" domain="[('status', '=', 'absent')]"/>
-                <filter name="odd_entry" string="Odd Entry" domain="[('status', '=', 'odd_entry')]"/>
+                <filter name="odd_entry" string="Odd / Incomplete" domain="[('is_incomplete', '=', True)]"/>
+                <separator/>
+                <filter name="filter_date" string="Date" date="date"/>
                 <filter name="ot_breach" string="OT Limit Breach" domain="[('ot_limit_breached', '=', True)]"/>
                 <group>
                     <filter name="group_date" string="Date" context="{'group_by': 'date'}"/>
@@ -51,7 +121,8 @@
     <record id="srijon_attendance_day_action" model="ir.actions.act_window">
         <field name="name">Daily Job Card</field>
         <field name="res_model">srijon.attendance.day</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="context">{'search_default_filter_date': 1}</field>
     </record>
 
     <menuitem

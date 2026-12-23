@@ -3,11 +3,17 @@ access_srijon_attendance_policy_user,srijon.attendance.policy.user,srijon.attend
 access_srijon_attendance_policy_manager,srijon.attendance.policy.manager,srijon.attendance.policy,hr.group_hr_manager,crud,
 access_srijon_attendance_period_user,srijon.attendance.period.user,srijon.attendance.period,hr.group_hr_user,r,
 access_srijon_attendance_period_manager,srijon.attendance.period.manager,srijon.attendance.period,hr.group_hr_manager,crud,
-access_srijon_attendance_day_supervisor,srijon.attendance.day.supervisor,srijon.attendance.day,srijon_hr_base.group_srijon_line_supervisor,r,
+access_srijon_attendance_day_supervisor,srijon.attendance.day.supervisor,srijon.attendance.day,srijon_hr_base.group_srijon_line_supervisor,r,"['|', ('department_id.manager_id.user_id', '=', user.id), '|', ('department_id.parent_id.manager_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]"
 access_srijon_attendance_day_user,srijon.attendance.day.user,srijon.attendance.day,hr.group_hr_user,cru,
 access_srijon_attendance_day_manager,srijon.attendance.day.manager,srijon.attendance.day,hr.group_hr_manager,crud,
-access_srijon_attendance_adjustment_supervisor,srijon.attendance.adjustment.supervisor,srijon.attendance.adjustment,srijon_hr_base.group_srijon_line_supervisor,cru,
+access_srijon_attendance_adjustment_supervisor,srijon.attendance.adjustment.supervisor,srijon.attendance.adjustment,srijon_hr_base.group_srijon_line_supervisor,cru,"['|', ('department_id.manager_id.user_id', '=', user.id), '|', ('department_id.parent_id.manager_id.user_id', '=', user.id), ('employee_id.parent_id.user_id', '=', user.id)]"
 access_srijon_attendance_adjustment_user,srijon.attendance.adjustment.user,srijon.attendance.adjustment,hr.group_hr_user,cru,
 access_srijon_attendance_adjustment_manager,srijon.attendance.adjustment.manager,srijon.attendance.adjustment,hr.group_hr_manager,crud,
 access_srijon_attendance_manual_bulk_user,srijon.attendance.manual.bulk.user,srijon.attendance.manual.bulk,hr.group_hr_user,crud,
 access_srijon_attendance_manual_bulk_line_user,srijon.attendance.manual.bulk.line.user,srijon.attendance.manual.bulk.line,hr.group_hr_user,crud,
+access_srijon_attendance_generate_user,srijon.attendance.generate.user,srijon.attendance.generate,hr.group_hr_user,crud,
+access_srijon_attendance_report_user,srijon.attendance.report.user,srijon.attendance.report,hr.group_hr_user,crud,
+rule_srijon_attendance_day_company,Daily Job Card: multi company,srijon.attendance.day,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_srijon_attendance_period_company,Attendance Period: multi company,srijon.attendance.period,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_srijon_attendance_policy_company,Attendance Policy: multi company,srijon.attendance.policy,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_srijon_attendance_adjustment_company,Attendance Adjustment: multi company,srijon.attendance.adjustment,,crud,"[('employee_id.company_id', 'in', company_ids + [False])]"

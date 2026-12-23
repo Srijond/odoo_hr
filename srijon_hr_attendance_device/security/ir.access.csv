@@ -4,3 +4,5 @@ access_srijon_attendance_device_manager,srijon.attendance.device.manager,srijon.
 access_srijon_attendance_punch_user,srijon.attendance.punch.user,srijon.attendance.punch,hr.group_hr_user,cru,
 access_srijon_attendance_punch_manager,srijon.attendance.punch.manager,srijon.attendance.punch,hr.group_hr_manager,crud,
 access_srijon_attendance_punch_import_user,srijon.attendance.punch.import.user,srijon.attendance.punch.import,hr.group_hr_user,crud,
+rule_srijon_attendance_punch_company,Punch: multi company,srijon.attendance.punch,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_srijon_attendance_device_company,Device: multi company,srijon.attendance.device,,crud,"[('company_id', 'in', company_ids + [False])]"

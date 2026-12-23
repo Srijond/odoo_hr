@@ -20,6 +20,10 @@
         <field name="model">srijon.attendance.device</field>
         <field name="arch" type="xml">
             <form string="Punch Device">
+                <header>
+                    <button name="action_generate_token" type="object" string="Generate API Token" class="btn-secondary"
+                        confirm="The previous token stops working immediately. Continue?" groups="hr.group_hr_manager"/>
+                </header>
                 <sheet>
                     <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
                     <field name="active" invisible="1"/>
@@ -33,6 +37,9 @@
                         <group>
                             <field name="ip_address"/>
                             <field name="port"/>
+                            <field name="tz"/>
+                            <field name="api_token" widget="CopyClipboardChar" groups="hr.group_hr_manager"/>
+                            <field name="last_sync"/>
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>

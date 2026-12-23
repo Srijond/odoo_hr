@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_attendance_tables">
+        <t t-call="srijon_hr_base.report_table_body"/>
+    </template>
+
+    <record id="action_report_attendance_tables" model="ir.actions.report">
+        <field name="name">Attendance Report</field>
+        <field name="model">srijon.attendance.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_hr_attendance_day.report_attendance_tables</field>
+        <field name="paperformat_id" ref="srijon_hr_base.paperformat_table_landscape"/>
+    </record>
+</odoo>

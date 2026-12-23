@@ -37,8 +37,8 @@
                             <field name="adjustment_type"/>
                         </group>
                         <group>
-                            <field name="requested_check_in"/>
-                            <field name="requested_check_out"/>
+                            <field name="requested_check_in" invisible="adjustment_type in ('late', 'early_out')"/>
+                            <field name="requested_check_out" invisible="adjustment_type in ('late', 'early_out')"/>
                             <field name="approved_by_id"/>
                             <field name="approved_date"/>
                         </group>
@@ -47,6 +47,7 @@
                         <field name="reason" nolabel="1"/>
                     </group>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>

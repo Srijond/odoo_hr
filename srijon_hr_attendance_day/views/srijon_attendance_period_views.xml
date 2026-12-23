@@ -22,7 +22,12 @@
         <field name="arch" type="xml">
             <form string="Attendance Period">
                 <header>
+                    <button name="action_generate_days" type="object" string="Generate Job Cards" class="btn-secondary" invisible="state == 'locked'" groups="hr.group_hr_user"/>
+                    <button name="action_month_check" type="object" string="Month Check" class="btn-secondary" groups="hr.group_hr_user"/>
                     <button name="action_lock" type="object" string="Lock Period" class="btn-primary" invisible="state == 'locked'" groups="hr.group_hr_manager"/>
+                    <button name="action_lock" type="object" string="Lock Anyway" class="btn-secondary" context="{'srijon_force_lock': True}"
+                        invisible="state == 'locked' or not last_check or not (missing_card_count or incomplete_count or pending_adjustment_count or pending_leave_count)"
+                        groups="hr.group_hr_manager" confirm="There is pending work in this period. Lock it anyway?"/>
                     <button name="action_unlock" type="object" string="Unlock Period" class="btn-warning" invisible="state == 'open'" groups="hr.group_hr_manager"/>
                     <field name="state" widget="statusbar"/>
                 </header>
@@ -40,13 +45,26 @@
                             <field name="company_id" groups="base.group_multi_company"/>
                         </group>
                     </group>
-                    <group string="Unlock Reason (Required to Unlock)">
+                    <group string="Month Check" invisible="not last_check">
+                        <group>
+                            <field name="missing_card_count"/>
+                            <field name="incomplete_count"/>
+                            <field name="unmatched_punch_count"/>
+                        </group>
+                        <group>
+                            <field name="pending_adjustment_count"/>
+                            <field name="pending_leave_count"/>
+                            <field name="last_check"/>
+                        </group>
+                    </group>
+                    <group string="Unlock Reason (Required to Unlock)" invisible="state != 'locked'">
                         <field name="unlock_reason" nolabel="1"/>
                     </group>
                     <group string="Unlock Audit Log" invisible="not unlock_history">
                         <field name="unlock_history" nolabel="1"/>
                     </group>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>

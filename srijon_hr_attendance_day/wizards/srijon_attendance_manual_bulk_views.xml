@@ -27,8 +27,8 @@
                             <field name="status"/>
                             <field name="check_in"/>
                             <field name="check_out"/>
-                            <field name="ot_hours"/>
-                            <field name="note"/>
+                            <field name="ot_override"/>
+                            <field name="ot_hours" readonly="not ot_override"/>
                         </list>
                     </field>
                 </sheet>

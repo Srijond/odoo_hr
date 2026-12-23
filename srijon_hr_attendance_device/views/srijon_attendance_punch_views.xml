@@ -10,7 +10,7 @@
                     <button name="action_process_to_attendance" type="object" string="Process to Attendance" class="btn-primary"/>
                 </header>
                 <field name="punch_datetime"/>
-                <field name="punch_date"/>
+                <field name="work_date"/>
                 <field name="card_id"/>
                 <field name="employee_id"/>
                 <field name="machine_id"/>
@@ -32,8 +32,9 @@
                 <filter name="unmatched" string="Unmatched" domain="[('state', '=', 'unmatched')]"/>
                 <filter name="matched" string="Matched" domain="[('state', '=', 'matched')]"/>
                 <filter name="processed" string="Processed" domain="[('state', '=', 'processed')]"/>
+                <filter name="duplicate" string="Duplicate" domain="[('state', '=', 'duplicate')]"/>
                 <group>
-                    <filter name="group_date" string="Date" context="{'group_by': 'punch_date'}"/>
+                    <filter name="group_date" string="Date" context="{'group_by': 'work_date'}"/>
                     <filter name="group_device" string="Device" context="{'group_by': 'device_id'}"/>
                     <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
                 </group>

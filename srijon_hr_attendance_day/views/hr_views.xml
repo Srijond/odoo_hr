@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_srijon_attendance_day" model="ir.ui.view">
+        <field name="name">hr.employee.form.srijon.attendance.day</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="srijon_hr_base.view_employee_form_srijon_base"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='salary_held_up']" position="after">
+                <field name="attendance_exempt" widget="boolean_toggle"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_work_entry_type_view_form_srijon" model="ir.ui.view">
+        <field name="name">hr.work.entry.type.form.srijon</field>
+        <field name="model">hr.work.entry.type</field>
+        <field name="inherit_id" ref="hr_holidays.hr_work_entry_type_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@id='work_entry_payroll_tab']" position="before">
+                <page string="Entitlement &amp; Limits" name="srijon_entitlement" invisible="not time_off_selectable">
+                    <group>
+                        <group string="Automatic Entitlement">
+                            <field name="srijon_entitlement"/>
+                            <field name="srijon_annual_days" invisible="srijon_entitlement != 'yearly'"/>
+                            <field name="srijon_prorate_joiners" invisible="srijon_entitlement != 'yearly'"/>
+                            <field name="srijon_present_ratio" invisible="srijon_entitlement != 'present'"/>
+                            <field name="srijon_max_balance" invisible="srijon_entitlement != 'present'"/>
+                        </group>
+                        <group string="Limits">
+                            <field name="srijon_min_service_months"/>
+                            <field name="srijon_max_request_days"/>
+                            <field name="srijon_max_requests"/>
+                            <field name="srijon_include_off_days"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_leave_allocation_view_form_srijon" model="ir.ui.view">
+        <field name="name">hr.leave.allocation.form.srijon</field>
+        <field name="model">hr.leave.allocation</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_allocation_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@id='alloc_left_col']" position="inside">
+                <field name="srijon_auto" invisible="1"/>
+                <field name="srijon_opening_days" invisible="not srijon_auto" groups="hr_holidays.group_hr_holidays_user"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

@@ -1,7 +1,6 @@
-from datetime import datetime, time, timedelta
-
 from odoo import fields, models
 from odoo.exceptions import UserError
+from odoo.addons.srijon_hr_shift.tools import ShiftMap
 
 
 class SrijonAttendanceManualBulk(models.TransientModel):
@@ -15,47 +14,27 @@ class SrijonAttendanceManualBulk(models.TransientModel):
 
     def action_load_employees(self):
         self.ensure_one()
-        employees = self.env['hr.employee'].search([
-            ('department_id', 'child_of', self.department_id.id),
-        ], order='employee_code, name')
+        employees = self.env['srijon.attendance.generate']._get_employees(
+            self.date, self.date, self.department_id).sorted(lambda e: (e.employee_code or '', e.name))
         if not employees:
             raise UserError(self.env._('No employees found in the selected Department / Line.'))
-
-        day_model = self.env['srijon.attendance.day']
-        existing_days = day_model.search([
-            ('employee_id', 'in', employees.ids),
-            ('date', '=', self.date),
-        ])
-        day_by_emp = {d.employee_id.id: d for d in existing_days}
-
+        days = {d.employee_id.id: d for d in self.env['srijon.attendance.day'].search([
+            ('employee_id', 'in', employees.ids), ('date', '=', self.date)])}
+        shift_map = ShiftMap(employees, self.date, self.date)
         lines = [(5, 0, 0)]
         for emp in employees:
-            day = day_by_emp.get(emp.id)
-            shift = day.shift_id if day and day.shift_id else (self.shift_id or emp.default_shift_id)
-            default_in = False
-            default_out = False
-            if day and day.check_in:
-                default_in = day.check_in
-            elif shift:
-                sh = int(shift.start_hour)
-                sm = int(round((shift.start_hour - sh) * 60))
-                default_in = datetime.combine(self.date, time(sh, sm))
-            if day and day.check_out:
-                default_out = day.check_out
-            elif shift:
-                eh = int(shift.end_hour)
-                em = int(round((shift.end_hour - eh) * 60))
-                end_date = self.date + (timedelta(days=1) if shift.is_night_shift else timedelta(days=0))
-                default_out = datetime.combine(end_date, time(eh, em))
-
+            day = days.get(emp.id) or self.env['srijon.attendance.day']
+            shift = self.shift_id or day.shift_id or shift_map.shift_on(emp.id, self.date)[0]
+            bounds = shift_map.bounds(emp.id, self.date, shift) or (False, False)
+            status = {'late': 'present', 'odd_entry': 'present', 'holiday': 'weekend'}.get(day.status, day.status) or 'present'
             lines.append((0, 0, {
                 'employee_id': emp.id,
-                'shift_id': shift.id if shift else False,
-                'status': day.status if day else 'present',
-                'check_in': default_in,
-                'check_out': default_out,
-                'ot_hours': day.ot_hours if day else 0.0,
-                'note': day.note if day else False,
+                'shift_id': shift.id,
+                'status': status,
+                'check_in': day.check_in or bounds[0],
+                'check_out': day.check_out or bounds[1],
+                'ot_hours': day.ot_hours,
+                'ot_override': day.ot_override,
             }))
         self.line_ids = lines
         return {
@@ -67,62 +46,57 @@ class SrijonAttendanceManualBulk(models.TransientModel):
         }
 
     def action_apply(self):
+        """Store the lines as corrections and recompute. Lines on leave are left to Time Off."""
         self.ensure_one()
-        if self.env['srijon.attendance.period']._is_date_locked(self.date, self.department_id):
-            raise UserError(self.env._('Attendance period for %s is locked. Unlock it first.', self.date))
         if not self.line_ids:
             raise UserError(self.env._('Load employees first before applying attendance.'))
-
-        day_model = self.env['srijon.attendance.day']
-        att_model = self.env['hr.attendance']
-        count = 0
-        for line in self.line_ids:
-            day = day_model.search([
-                ('employee_id', '=', line.employee_id.id),
-                ('date', '=', self.date),
-            ], limit=1)
+        day_model = self.env['srijon.attendance.day'].with_context(srijon_skip_recompute=True)
+        existing = {d.employee_id.id: d for d in day_model.search([
+            ('employee_id', 'in', self.line_ids.employee_id.ids), ('date', '=', self.date)])}
+        days = day_model
+        for line in self.line_ids.filtered(lambda l: l.status != 'leave'):
+            present = line.status == 'present'
+            off_day_work = line.status == 'weekend' and line.ot_override
+            if present and not (line.check_in and line.check_out):
+                raise UserError(self.env._('Enter check-in and check-out for %s.', line.employee_id.name))
             vals = {
-                'shift_id': line.shift_id.id if line.shift_id else False,
-                'status': line.status,
-                'check_in': line.check_in if line.status in ('present', 'late', 'odd_entry') else False,
-                'check_out': line.check_out if line.status in ('present', 'late') else False,
-                'ot_hours': line.ot_hours if line.status in ('present', 'late') else 0.0,
-                'note': line.note,
+                'manual_status': line.status if line.status != 'present' else False,
+                'manual_check_in': line.check_in if present or off_day_work else False,
+                'manual_check_out': line.check_out if present or off_day_work else False,
+                'ot_override': line.ot_override,
+                'manual_ot_hours': line.ot_hours if line.ot_override else 0.0,
             }
+            day = existing.get(line.employee_id.id)
             if day:
                 day.write(vals)
             else:
-                vals.update({'employee_id': line.employee_id.id, 'date': self.date})
-                day = day_model.create(vals)
-
-            if line.status in ('present', 'late') and line.check_in:
-                day_start = datetime.combine(self.date, time.min)
-                day_end = datetime.combine(self.date, time.max)
-                att = att_model.search([
-                    ('employee_id', '=', line.employee_id.id),
-                    ('check_in', '>=', day_start),
-                    ('check_in', '<=', day_end),
-                ], limit=1)
-                if att:
-                    att.write({'check_in': line.check_in, 'check_out': line.check_out})
-                else:
-                    att_model.create({
-                        'employee_id': line.employee_id.id,
-                        'check_in': line.check_in,
-                        'check_out': line.check_out,
-                    })
-            count += 1
-
+                day = day_model.create({**vals, 'employee_id': line.employee_id.id, 'date': self.date})
+            days |= day
+            self._apply_shift(line)
+        days._recompute()
         return {
             'type': 'ir.actions.client',
             'tag': 'display_notification',
             'params': {
                 'title': self.env._('Manual Attendance Saved'),
-                'message': self.env._('Updated %s employee job card(s) for %s.', count, self.date),
+                'message': self.env._('Updated %(count)s job card(s) for %(date)s.', count=len(days), date=self.date),
                 'type': 'success',
                 'sticky': False,
             },
         }
+
+    def _apply_shift(self, line):
+        """A shift different from the planned one becomes a roster entry of that day."""
+        shift, is_off = self.env['srijon.hr.roster'].get_employee_shift(line.employee_id, self.date)
+        if line.shift_id and line.shift_id != shift:
+            roster = self.env['srijon.hr.roster'].search([
+                ('employee_id', '=', line.employee_id.id), ('date', '=', self.date)])
+            if roster:
+                roster.shift_id = line.shift_id
+            elif shift or line.status == 'present':
+                self.env['srijon.hr.roster'].create({
+                    'employee_id': line.employee_id.id, 'date': self.date,
+                    'shift_id': line.shift_id.id, 'is_off_day': is_off})
 
 
 class SrijonAttendanceManualBulkLine(models.TransientModel):
@@ -136,16 +110,14 @@ class SrijonAttendanceManualBulkLine(models.TransientModel):
     status = fields.Selection(
         [
             ('present', 'Present'),
-            ('late', 'Late'),
             ('absent', 'Absent'),
-            ('leave', 'Leave'),
+            ('leave', 'Leave (from Time Off)'),
             ('weekend', 'Weekend / Off'),
-            ('odd_entry', 'Odd Entry'),
         ],
         default='present',
         required=True,
     )
     check_in = fields.Datetime(string='Check In')
     check_out = fields.Datetime(string='Check Out')
+    ot_override = fields.Boolean(string='Set OT Manually')
     ot_hours = fields.Float(string='OT Hours')
-    note = fields.Char()
