@@ -20,5 +20,15 @@ access_srijon_bonus_run_line_officer,srijon.bonus.run.line.officer,srijon.bonus.
 access_srijon_bonus_run_line_mgr,srijon.bonus.run.line.mgr,srijon.bonus.run.line,srijon_hr_payroll.group_srijon_payroll_manager,crud,
 access_srijon_payment_sheet_officer,srijon.payment.sheet.officer,srijon.payment.sheet,srijon_hr_payroll.group_srijon_payroll_officer,crud,
 access_srijon_payment_sheet_line_officer,srijon.payment.sheet.line.officer,srijon.payment.sheet.line,srijon_hr_payroll.group_srijon_payroll_officer,crud,
-access_srijon_rollback_log_officer,srijon.payroll.rollback.log.officer,srijon.payroll.rollback.log,srijon_hr_payroll.group_srijon_payroll_officer,cr,
-access_srijon_rollback_log_mgr,srijon.payroll.rollback.log.mgr,srijon.payroll.rollback.log,srijon_hr_payroll.group_srijon_payroll_manager,crud,
+access_srijon_rollback_log_officer,srijon.payroll.rollback.log.officer,srijon.payroll.rollback.log,srijon_hr_payroll.group_srijon_payroll_officer,r,
+access_srijon_rollback_log_mgr,srijon.payroll.rollback.log.mgr,srijon.payroll.rollback.log,srijon_hr_payroll.group_srijon_payroll_manager,r,
+access_srijon_bonus_slab_officer,srijon.bonus.slab.officer,srijon.bonus.slab,srijon_hr_payroll.group_srijon_payroll_officer,r,
+access_srijon_bonus_slab_mgr,srijon.bonus.slab.mgr,srijon.bonus.slab,srijon_hr_payroll.group_srijon_payroll_manager,crud,
+access_srijon_rollback_wizard_officer,srijon.payroll.rollback.wizard.officer,srijon.payroll.rollback.wizard,srijon_hr_payroll.group_srijon_payroll_officer,crud,
+access_srijon_payroll_report_officer,srijon.payroll.report.officer,srijon.payroll.report,srijon_hr_payroll.group_srijon_payroll_officer,crud,
+rule_srijon_payslip_company,srijon.payslip: multi company,srijon.payslip,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_srijon_payslip_run_company,srijon.payslip.run: multi company,srijon.payslip.run,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_srijon_bonus_run_company,srijon.bonus.run: multi company,srijon.bonus.run,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_srijon_payment_sheet_company,srijon.payment.sheet: multi company,srijon.payment.sheet,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_srijon_payslip_input_company,srijon.payslip.input: multi company,srijon.payslip.input,,crud,"[('company_id', 'in', company_ids + [False])]"
+rule_srijon_salary_structure_company,srijon.salary.structure: multi company,srijon.salary.structure,,crud,"[('company_id', 'in', company_ids + [False])]"

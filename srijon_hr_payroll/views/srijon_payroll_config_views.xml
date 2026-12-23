@@ -38,8 +38,15 @@
                             <field name="code"/>
                         </group>
                         <group>
-                            <field name="journal_id"/>
+                            <field name="employee_type_ids" widget="many2many_tags"/>
                             <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Accounting">
+                            <field name="journal_id"/>
+                            <field name="expense_account_id"/>
+                            <field name="deduction_account_id"/>
+                            <field name="payable_account_id"/>
+                            <field name="bonus_expense_account_id"/>
                         </group>
                     </group>
                     <notebook>
@@ -96,6 +103,7 @@
                         <group>
                             <field name="calculation_type"/>
                             <field name="amount_fixed" invisible="calculation_type != 'fixed'"/>
+                            <field name="prorate" invisible="calculation_type != 'fixed'"/>
                             <field name="percentage_base_code" invisible="calculation_type != 'percentage'"/>
                             <field name="amount_percentage" invisible="calculation_type != 'percentage'"/>
                             <field name="expense_account_id"/>
@@ -103,7 +111,7 @@
                         </group>
                     </group>
                     <group string="Python Formula" invisible="calculation_type != 'python'">
-                        <field name="formula" nolabel="1"/>
+                        <field name="formula" nolabel="1" widget="code" options="{'mode': 'python'}"/>
                     </group>
                 </sheet>
             </form>
@@ -145,6 +153,7 @@
                 <field name="user_id"/>
                 <field name="employee_id"/>
                 <field name="run_id"/>
+                <field name="bonus_run_id" optional="show"/>
                 <field name="from_state"/>
                 <field name="to_state"/>
                 <field name="reversal_move_id"/>

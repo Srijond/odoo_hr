@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_payroll_tables"><t t-call="srijon_hr_base.report_table_body"/></template>
+    <template id="report_run_salary_sheet"><t t-call="srijon_hr_base.report_table_body"/></template>
+    <template id="report_payment_sheet"><t t-call="srijon_hr_base.report_table_body"/></template>
+    <template id="report_bonus_sheet"><t t-call="srijon_hr_base.report_table_body"/></template>
+
+    <template id="report_bank_advice">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page srijon_bn">
+                        <t t-call="srijon_hr_base.bangla_style"/>
+                        <p>Ref: <span t-out="o.advice_reference or o.name"/><br/>Date: <span t-field="o.payment_date"/></p>
+                        <p>
+                            To<br/>The Manager<br/>
+                            <strong t-out="o.journal_id.bank_name or o.journal_id.name or '............................'"/>
+                        </p>
+                        <p><strong>Subject: Transfer of salary to employee accounts (<span t-out="(o.run_id or o.bonus_run_id).name"/>)</strong></p>
+                        <p>Dear Sir / Madam,</p>
+                        <p>
+                            Please debit our account
+                            <strong t-out="o.journal_id.bank_account_number or '............................'"/>
+                            by <strong><t t-out="o._srijon_format({'type': 'money'}, o.total_amount)"/></strong>
+                            (<span t-out="o._get_amount_in_words()"/> only)
+                            and credit the accounts of the <t t-out="len(o.line_ids)"/> employees listed below.
+                        </p>
+                        <table class="srijon_table">
+                            <thead>
+                                <tr><th>SL</th><th>Name</th><th>Code</th><th>Account Holder</th><th>Bank / Provider</th><th>Account No.</th><th style="text-align:right">Amount</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td t-out="line_index + 1"/><td t-out="line.employee_id.name or ''"/><td t-out="line.employee_code or ''"/>
+                                    <td t-out="line.holder_name or ''"/><td t-out="line.bank_name or ''"/><td t-out="line.account_no or ''"/>
+                                    <td style="text-align:right" t-out="o._srijon_format({'type': 'money'}, line.amount)"/>
+                                </tr>
+                                <tr class="srijon_total">
+                                    <td colspan="6">Total</td>
+                                    <td style="text-align:right" t-out="o._srijon_format({'type': 'money'}, o.total_amount)"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p style="margin-top:20px;">Yours faithfully,</p>
+                        <table style="width:100%; margin-top:55px;">
+                            <tr><td>____________________<br/>Authorised Signature</td><td style="text-align:right;">____________________<br/>Authorised Signature</td></tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_payroll_tables" model="ir.actions.report">
+        <field name="name">Payroll Report</field>
+        <field name="model">srijon.payroll.report</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_hr_payroll.report_payroll_tables</field>
+        <field name="paperformat_id" ref="srijon_hr_base.paperformat_table_landscape"/>
+    </record>
+    <record id="action_report_salary_sheet" model="ir.actions.report">
+        <field name="name">Salary Sheet (Section/Line)</field>
+        <field name="model">srijon.payslip.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_hr_payroll.report_run_salary_sheet</field>
+        <field name="paperformat_id" ref="srijon_hr_base.paperformat_table_landscape"/>
+        <field name="binding_model_id" ref="model_srijon_payslip_run"/>
+        <field name="binding_type">report</field>
+    </record>
+    <record id="action_report_payment_sheet" model="ir.actions.report">
+        <field name="name">Payment Sheet</field>
+        <field name="model">srijon.payment.sheet</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_hr_payroll.report_payment_sheet</field>
+        <field name="paperformat_id" ref="srijon_hr_base.paperformat_table_landscape"/>
+    </record>
+    <record id="action_report_bank_advice" model="ir.actions.report">
+        <field name="name">Bank Advice Letter</field>
+        <field name="model">srijon.payment.sheet</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_hr_payroll.report_bank_advice</field>
+    </record>
+    <record id="action_report_bonus_sheet" model="ir.actions.report">
+        <field name="name">Bonus Sheet</field>
+        <field name="model">srijon.bonus.run</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_hr_payroll.report_bonus_sheet</field>
+        <field name="paperformat_id" ref="srijon_hr_base.paperformat_table_landscape"/>
+        <field name="binding_model_id" ref="model_srijon_bonus_run"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

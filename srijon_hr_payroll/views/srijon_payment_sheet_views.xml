@@ -7,7 +7,9 @@
             <list string="Payment Sheets">
                 <field name="name"/>
                 <field name="run_id"/>
+                <field name="bonus_run_id" optional="show"/>
                 <field name="payment_method"/>
+                <field name="payment_date"/>
                 <field name="total_amount"/>
                 <field name="state" widget="badge"/>
             </list>
@@ -20,30 +22,49 @@
         <field name="arch" type="xml">
             <form string="Payment Sheet">
                 <header>
-                    <button name="action_generate_lines" type="object" string="Generate Lines" class="btn-primary" invisible="state != 'draft'"/>
-                    <button name="action_mark_paid" type="object" string="Mark Paid" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_generate_lines" type="object" string="Generate Lines" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_mark_paid" type="object" string="Mark Paid" class="btn-primary" invisible="state != 'draft'" confirm="Post the payment entry and mark these salaries as paid?"/>
+                    <button name="action_print_advice" type="object" string="Bank Advice Letter" class="btn-secondary" invisible="payment_method != 'bank'"/>
+                    <button name="action_print_pdf" type="object" string="Payment Sheet" class="btn-secondary"/>
+                    <button name="action_export_xlsx" type="object" string="Excel" class="btn-secondary"/>
+                    <button name="action_open_reverse" type="object" string="Reverse Payment" class="btn-warning" invisible="state != 'paid'" groups="srijon_hr_payroll.group_srijon_payroll_manager"/>
                     <field name="state" widget="statusbar"/>
                 </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not missing_account_count">
+                    <field name="missing_account_count" class="oe_inline"/> employee(s) have no account number.
+                </div>
                 <sheet>
                     <group>
                         <group>
                             <field name="name"/>
-                            <field name="run_id"/>
+                            <field name="run_id" invisible="bonus_run_id" readonly="state != 'draft'"/>
+                            <field name="bonus_run_id" invisible="run_id" readonly="state != 'draft'"/>
+                            <field name="department_id" readonly="state != 'draft'"/>
+                            <field name="advice_reference" invisible="payment_method != 'bank'"/>
                         </group>
                         <group>
-                            <field name="payment_method"/>
+                            <field name="payment_method" readonly="state != 'draft'"/>
+                            <field name="payment_date" readonly="state != 'draft'"/>
+                            <field name="journal_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
                             <field name="total_amount"/>
+                            <field name="exported_date"/>
+                            <field name="move_id"/>
                         </group>
                     </group>
-                    <field name="line_ids">
+                    <field name="line_ids" readonly="1">
                         <list>
                             <field name="employee_code"/>
                             <field name="employee_id"/>
-                            <field name="account_ref"/>
-                            <field name="amount"/>
+                            <field name="department_id"/>
+                            <field name="bank_name"/>
+                            <field name="account_no"/>
+                            <field name="holder_name" optional="hide"/>
+                            <field name="amount" sum="Total"/>
                         </list>
                     </field>
                 </sheet>
+                <chatter/>
             </form>
         </field>
     </record>
