@@ -1,6 +1,6 @@
 {
     'name': 'Srijon HR Base',
-    'version': '20.0.1.0.0',
+    'version': '20.0.2.0.0',
     'category': 'Human Resources/Employees',
     'summary': 'Generic HR base: employee code sequences, pay grades, payment methods, and version extensions',
     'author': 'Srijon HR / Custom',
@@ -10,6 +10,7 @@
         'security/srijon_hr_base_security.xml',
         'security/ir.access.csv',
         'data/ir_sequence_data.xml',
+        'reports/report_table_templates.xml',
         'views/srijon_hr_grade_views.xml',
         'views/srijon_hr_mfs_provider_views.xml',
         'views/hr_employee_type_views.xml',

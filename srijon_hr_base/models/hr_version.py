@@ -13,6 +13,7 @@ class HrVersion(models.Model):
         string='Gross Salary',
         currency_field='currency_id',
         tracking=True,
+        groups='hr.group_hr_user',
     )
     is_ot_eligible = fields.Boolean(
         string='OT Eligible',

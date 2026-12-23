@@ -39,6 +39,7 @@
                         <group string="Late &amp; Overtime Rules">
                             <field name="grace_minutes"/>
                             <field name="late_limit_minutes"/>
+                            <field name="early_out_limit_minutes"/>
                             <field name="ot_start_after_minutes"/>
                             <field name="ot_rounding_minutes"/>
                             <field name="max_daily_ot_hours"/>

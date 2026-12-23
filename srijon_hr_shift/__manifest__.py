@@ -1,6 +1,6 @@
 {
     'name': 'Srijon HR Shift & Roster',
-    'version': '20.0.1.0.0',
+    'version': '20.0.2.0.0',
     'category': 'Human Resources/Attendances',
     'summary': 'Shifts (including overnight night shifts), grace/late/OT rules, and employee rosters',
     'author': 'Srijon HR / Custom',

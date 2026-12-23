@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_table_landscape" model="report.paperformat">
+        <field name="name">Srijon A4 Landscape Table</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">10</field>
+        <field name="margin_bottom">12</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">5</field>
+        <field name="dpi">96</field>
+    </record>
+
+    <template id="bangla_style">
+        <style>
+            .srijon_bn, .srijon_bn * { font-family: 'Noto Sans Bengali', 'Kalpurush', 'SolaimanLipi', 'Nirmala UI', 'Kohinoor Bangla', 'Bangla Sangam MN', 'Lato', 'Arial', sans-serif; }
+            .srijon_table { width: 100%; border-collapse: collapse; font-size: 9px; }
+            .srijon_table th, .srijon_table td { border: 1px solid #777; padding: 2px 3px; vertical-align: middle; }
+            .srijon_table th { background: #dde5ee; }
+            .srijon_table tr { page-break-inside: avoid; }
+            .srijon_table thead { display: table-header-group; }
+            .srijon_table tfoot { display: table-row-group; }
+            .srijon_total td { background: #f2f2f2; font-weight: bold; }
+        </style>
+    </template>
+
+    <template id="report_table_body">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-foreach="o._get_report_tables()" t-as="table">
+                    <div class="article srijon_bn" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+                        <t t-call="srijon_hr_base.bangla_style"/>
+                        <div class="page" t-attf-style="page-break-before: #{'always' if table_index else 'auto'};">
+                            <div style="text-align:center; margin-bottom:6px;">
+                                <div style="font-size:16px; font-weight:bold;" t-out="o.env.company.name"/>
+                                <div style="font-size:13px; font-weight:bold;" t-out="table['title']"/>
+                                <div style="font-size:10px;" t-out="table.get('subtitle')"/>
+                            </div>
+                            <table class="srijon_table">
+                                <thead>
+                                    <tr>
+                                        <th t-foreach="table['columns']" t-as="col" t-out="col['label']"
+                                            t-attf-style="text-align:#{'right' if col.get('type') in ('num', 'money', 'int') else 'left'}"/>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="table['groups']" t-as="group">
+                                        <tr class="srijon_total" t-if="group.get('name')">
+                                            <td t-att-colspan="len(table['columns'])" t-out="group['name'] or ''"/>
+                                        </tr>
+                                        <tr t-foreach="group['rows']" t-as="row" t-att-style="table.get('row_style')">
+                                            <td t-foreach="table['columns']" t-as="col" t-out="o._srijon_format(col, row.get(col['key']))"
+                                                t-attf-style="text-align:#{'right' if col.get('type') in ('num', 'money', 'int') else 'left'}"/>
+                                        </tr>
+                                        <t t-if="group.get('name') and any(c.get('total') for c in table['columns'])">
+                                            <t t-set="totals" t-value="o._srijon_totals(table, group['rows'])"/>
+                                            <tr class="srijon_total">
+                                                <td t-foreach="table['columns']" t-as="col"
+                                                    t-out="o._srijon_format(col, totals[col['key']]) if col.get('total') else ('Subtotal' if col_index == 0 else '')"
+                                                    t-attf-style="text-align:#{'right' if col.get('type') in ('num', 'money', 'int') else 'left'}"/>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                    <t t-if="any(c.get('total') for c in table['columns'])">
+                                        <t t-set="totals" t-value="o._srijon_totals(table, o._srijon_all_rows(table))"/>
+                                        <tr class="srijon_total">
+                                            <td t-foreach="table['columns']" t-as="col"
+                                                t-out="o._srijon_format(col, totals[col['key']]) if col.get('total') else ('Total' if col_index == 0 else '')"
+                                                t-attf-style="text-align:#{'right' if col.get('type') in ('num', 'money', 'int') else 'left'}"/>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                            <table t-if="table.get('signatures')" style="width:100%; margin-top:45px; font-size:10px;">
+                                <tr>
+                                    <td t-foreach="table['signatures']" t-as="sign" style="text-align:center;">
+                                        ____________________<br/><span t-out="sign"/>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

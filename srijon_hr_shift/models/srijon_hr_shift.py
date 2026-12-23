@@ -53,7 +53,12 @@ class SrijonHrShift(models.Model):
     late_limit_minutes = fields.Integer(
         string='Late Limit (Minutes)',
         default=15,
-        help='Threshold beyond which a late arrival is flagged against policy.',
+        help='A late arrival above this limit counts against the late policy (late = absent ratio, attendance bonus).',
+    )
+    early_out_limit_minutes = fields.Integer(
+        string='Early Out Limit (Minutes)',
+        default=0,
+        help='Leaving early by this many minutes or less is ignored.',
     )
     ot_start_after_minutes = fields.Integer(
         string='OT Starts After End (Minutes)',
@@ -61,12 +66,12 @@ class SrijonHrShift(models.Model):
     )
     ot_rounding_minutes = fields.Integer(
         string='OT Rounding Step (Minutes)',
-        default=30,
+        default=lambda self: self.env['ir.config_parameter'].sudo().get_int('srijon_hr.default_ot_rounding', 30),
         help='Overtime minutes are floored to multiples of this value (e.g., 30 min = 0.5 hr).',
     )
     max_daily_ot_hours = fields.Float(
         string='Daily OT Limit (Hours)',
-        default=2.0,
+        default=lambda self: self.env['ir.config_parameter'].sudo().get_float('srijon_hr.default_daily_ot_limit', 2.0),
     )
     in_window_before_hours = fields.Float(
         string='In-Punch Window Before Start (Hours)',
