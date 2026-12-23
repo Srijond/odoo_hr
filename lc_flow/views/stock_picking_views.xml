@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_inherit_lc_flow" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.lc.flow</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_assign']" position="attributes">
+                <attribute name="invisible">not show_check_availability or picking_type_code == 'incoming'</attribute>
+            </xpath>
+            <field name="origin" position="after">
+                <field name="lc_id" readonly="1" invisible="not lc_id"/>
+                <field name="lc_shipment_id" invisible="picking_type_code != 'incoming'"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="view_picking_list_inherit_lc_flow" model="ir.ui.view">
+        <field name="name">stock.picking.list.inherit.lc.flow</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <field name="partner_id" position="after">
+                <field name="create_date" string="Entry Date" widget="date" optional="show"/>
+            </field>
+            <xpath expr="//field[@name='date_done']" position="attributes">
+                <attribute name="optional">show</attribute>
+                <attribute name="widget">date</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

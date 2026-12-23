@@ -1,0 +1,364 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ============================================================ -->
+    <!-- Discrepancy Matrix client action                              -->
+    <!-- ============================================================ -->
+    <record id="action_lc_doc_check" model="ir.actions.client">
+        <field name="name">Document Check</field>
+        <field name="tag">lc_flow.doc_check</field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Document Check Uploads                                        -->
+    <!-- ============================================================ -->
+    <record id="view_lc_doc_import_list" model="ir.ui.view">
+        <field name="name">lc.doc.import.list</field>
+        <field name="model">lc.doc.import</field>
+        <field name="arch" type="xml">
+            <list string="Document Check Uploads" decoration-danger="state == 'error'" decoration-muted="state == 'draft'">
+                <field name="name"/>
+                <field name="lc_id"/>
+                <field name="shipment_id" optional="show"/>
+                <field name="document_type"/>
+                <field name="file_name"/>
+                <field name="doc_number" optional="show"/>
+                <field name="doc_date" optional="show"/>
+                <field name="line_count" string="Lines"/>
+                <field name="unmatched_count" string="Unmatched" decoration-danger="unmatched_count > 0"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-danger="state == 'error'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lc_doc_import_form" model="ir.ui.view">
+        <field name="name">lc.doc.import.form</field>
+        <field name="model">lc.doc.import</field>
+        <field name="arch" type="xml">
+            <form string="Document Check Upload">
+                <header>
+                    <button name="action_extract" string="Extract Data" type="object" class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_extract" string="Re-extract" type="object" invisible="state != 'done'"
+                            confirm="Re-reading the file replaces the extracted lines (manual matches are lost, learned aliases are kept). Continue?"/>
+                    <button name="action_open_matrix" string="Open Discrepancy Matrix" type="object" class="btn-secondary" invisible="state != 'done'"/>
+                    <button name="action_confirm_fields" string="Confirm All Values" type="object" class="btn-primary"
+                            invisible="not needs_confirmation"
+                            confirm="Have you compared every value with the original document?"/>
+                    <button name="action_rematch" string="Re-match Lines" type="object" invisible="state != 'done' or uses_fields"/>
+                    <button name="action_apply_to_shipment" string="Apply to Shipment" type="object"
+                            invisible="state != 'done' or not shipment_id or document_type not in ('ci', 'pl', 'bl_awb')"
+                            confirm="Copy the matched quantities (and CI unit prices) into the shipment lines?"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <span class="o_form_label">Document Check Upload</span>
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+                        <field name="error_message" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not warning_text">
+                        <field name="warning_text" nolabel="1"/>
+                    </div>
+                    <div class="alert alert-info" role="alert" invisible="not needs_confirmation">
+                        Some values were read from a scanned page. Compare them with the original in the
+                        <b>Values to Confirm</b> tab, correct any misread digit, then click <b>Confirm All Values</b>.
+                    </div>
+                    <field name="uses_fields" invisible="1"/>
+                    <group>
+                        <group string="Upload">
+                            <field name="lc_id" options="{'no_create': True}"/>
+                            <field name="shipment_id" options="{'no_create': True}"/>
+                            <field name="document_type"/>
+                            <field name="file" filename="file_name"/>
+                            <field name="file_name" invisible="1"/>
+                            <field name="template_id" options="{'no_create': True}"/>
+                            <field name="partner_id"/>
+                        </group>
+                        <group string="Read From Document">
+                            <field name="doc_number"/>
+                            <field name="doc_date"/>
+                            <field name="doc_lc_number"/>
+                            <field name="doc_currency"/>
+                            <field name="doc_bin"/>
+                            <field name="doc_hs_codes"/>
+                            <field name="goods_total"/>
+                            <field name="charges_total" invisible="not charges_total"/>
+                            <field name="grand_total" invisible="not grand_total"/>
+                            <field name="total_qty"/>
+                            <field name="detected_type"/>
+                            <field name="scanned" invisible="not scanned"/>
+                            <field name="no_text" invisible="not no_text"/>
+                            <field name="needs_confirmation" invisible="1"/>
+                            <field name="lc_document_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Values to Confirm" name="fields" invisible="not uses_fields">
+                            <field name="field_ids">
+                                <list editable="bottom" create="0" delete="0"
+                                      decoration-warning="value and not confirmed" decoration-danger="not value_ok">
+                                    <field name="label"/>
+                                    <field name="value"/>
+                                    <field name="format_hint" optional="show"/>
+                                    <field name="ocr_fixed" optional="show" widget="boolean"/>
+                                    <field name="source" optional="show"/>
+                                    <field name="confirmed" widget="boolean_toggle"/>
+                                    <field name="raw_text" optional="hide"/>
+                                    <field name="value_ok" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Extracted Lines" name="lines" invisible="uses_fields and not line_ids">
+                            <field name="line_ids">
+                                <list editable="bottom" create="0" decoration-danger="not pi_line_id" decoration-warning="not parse_ok">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="sno" optional="show"/>
+                                    <field name="description"/>
+                                    <field name="spec" optional="show"/>
+                                    <field name="hs_code"/>
+                                    <field name="qty"/>
+                                    <field name="uom_text" optional="show"/>
+                                    <field name="price_unit" optional="show"/>
+                                    <field name="amount" optional="show"/>
+                                    <field name="cartons" optional="hide"/>
+                                    <field name="net_weight" optional="hide"/>
+                                    <field name="gross_weight" optional="hide"/>
+                                    <field name="page" optional="hide"/>
+                                    <field name="lc_id" column_invisible="1"/>
+                                    <field name="pi_line_id" options="{'no_create': True}"/>
+                                    <field name="match_method" optional="show"/>
+                                    <field name="parse_ok" column_invisible="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Raw Extraction" name="raw" groups="base.group_no_one">
+                            <field name="result_json" widget="text" class="font-monospace"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Dialog used from the Discrepancy Matrix: values next to the original file -->
+    <record id="view_lc_doc_import_fields_form" model="ir.ui.view">
+        <field name="name">lc.doc.import.fields.form</field>
+        <field name="model">lc.doc.import</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <form string="Values to Confirm">
+                <field name="needs_confirmation" invisible="1"/>
+                <field name="file_name" invisible="1"/>
+                <div class="alert alert-info mb-2" role="alert" invisible="not needs_confirmation">
+                    Yellow rows were read from a scan. Compare each with the page on the right, fix any misread digit
+                    (editing a value marks it confirmed), or tick <b>Confirmed</b>.
+                </div>
+                <div class="row">
+                    <div class="col-lg-6">
+                        <field name="field_ids" nolabel="1">
+                            <list editable="bottom" create="0" delete="0"
+                                  decoration-warning="value and not confirmed" decoration-danger="not value_ok">
+                                <field name="label" width="170px"/>
+                                <field name="value" width="260px"/>
+                                <field name="format_hint" optional="hide"/>
+                                <field name="ocr_fixed" optional="hide" widget="boolean"/>
+                                <field name="confirmed" widget="boolean_toggle"/>
+                                <field name="value_ok" column_invisible="1"/>
+                            </list>
+                        </field>
+                    </div>
+                    <div class="col-lg-6">
+                        <field name="file" widget="pdf_viewer" nolabel="1" readonly="1" invisible="not file_name or file_kind != 'pdf'"/>
+                        <field name="file_kind" invisible="1"/>
+                    </div>
+                </div>
+                <footer>
+                    <button string="Save" special="save" class="btn-primary"/>
+                    <button name="action_confirm_fields" string="Save &amp; Confirm All" type="object" class="btn-secondary"
+                            invisible="not needs_confirmation"/>
+                    <button string="Close" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_lc_doc_import_search" model="ir.ui.view">
+        <field name="name">lc.doc.import.search</field>
+        <field name="model">lc.doc.import</field>
+        <field name="arch" type="xml">
+            <search string="Document Check Uploads">
+                <field name="name"/>
+                <field name="lc_id"/>
+                <field name="shipment_id"/>
+                <field name="doc_number"/>
+                <field name="file_name"/>
+                <filter name="failed" string="Failed" domain="[('state', '=', 'error')]"/>
+                <group>
+                    <filter name="group_lc" string="LC" context="{'group_by': 'lc_id'}"/>
+                    <filter name="group_type" string="Document Type" context="{'group_by': 'document_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_lc_doc_import" model="ir.actions.act_window">
+        <field name="name">Document Check Uploads</field>
+        <field name="res_model">lc.doc.import</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Upload PI / CI / Packing List files</p>
+            <p>Open an LC and click <b>Document Check</b> to upload PDF or Excel documents and compare them product by product.</p>
+        </field>
+    </record>
+
+    <!-- Line form used by the matrix "Change match" dialog -->
+    <record id="view_lc_doc_import_line_form" model="ir.ui.view">
+        <field name="name">lc.doc.import.line.form</field>
+        <field name="model">lc.doc.import.line</field>
+        <field name="arch" type="xml">
+            <form string="Extracted Line">
+                <sheet>
+                    <group>
+                        <group string="As Read From Document">
+                            <field name="import_id" readonly="1"/>
+                            <field name="sno"/>
+                            <field name="description"/>
+                            <field name="spec"/>
+                            <field name="hs_code"/>
+                            <field name="qty"/>
+                            <field name="uom_text"/>
+                            <field name="price_unit"/>
+                            <field name="amount"/>
+                        </group>
+                        <group string="Match">
+                            <field name="lc_id" invisible="1"/>
+                            <field name="pi_line_id" options="{'no_create': True}"/>
+                            <field name="product_id"/>
+                            <field name="match_method" readonly="1"/>
+                            <field name="page" readonly="1"/>
+                        </group>
+                    </group>
+                    <div class="text-muted small">Choosing the PI line manually also teaches the system: next time this supplier text is matched automatically.</div>
+                    <group string="Source Text">
+                        <field name="raw_text" nolabel="1" readonly="1" class="font-monospace"/>
+                        <field name="parse_warning" readonly="1" invisible="not parse_warning"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Extraction Templates & Learned Aliases                        -->
+    <!-- ============================================================ -->
+    <record id="view_lc_doc_template_list" model="ir.ui.view">
+        <field name="name">lc.doc.template.list</field>
+        <field name="model">lc.doc.template</field>
+        <field name="arch" type="xml">
+            <list string="Extraction Templates">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="document_type"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_lc_doc_template_form" model="ir.ui.view">
+        <field name="name">lc.doc.template.form</field>
+        <field name="model">lc.doc.template</field>
+        <field name="arch" type="xml">
+            <form string="Extraction Template">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="partner_id"/>
+                            <field name="document_type"/>
+                        </group>
+                        <group>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <group string="Rules (JSON, merged over the built-in defaults)">
+                        <field name="config_json" nolabel="1" widget="text" class="font-monospace"/>
+                    </group>
+                    <div class="text-muted small">
+                        Keys: <code>columns</code> (header synonyms per column: sno, description, spec, hs_code, qty, uom, price_unit, amount, cartons, net_weight, gross_weight),
+                        <code>stop_keywords</code>, <code>ignore_patterns</code> (regex), <code>header_fields</code> (regex lists),
+                        <code>row_start_columns</code>, <code>min_header_hits</code>, <code>number_format</code> (auto / en / eu),
+                        <code>column_boundaries</code> (PDF x-positions in points).
+                    </div>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_lc_doc_template" model="ir.actions.act_window">
+        <field name="name">Extraction Templates</field>
+        <field name="res_model">lc.doc.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_lc_product_alias_list" model="ir.ui.view">
+        <field name="name">lc.product.alias.list</field>
+        <field name="model">lc.product.alias</field>
+        <field name="arch" type="xml">
+            <list string="Learned Product Aliases" editable="bottom">
+                <field name="partner_id"/>
+                <field name="text_key"/>
+                <field name="spec_key"/>
+                <field name="product_id"/>
+                <field name="hs_code"/>
+                <field name="use_count" readonly="1"/>
+                <field name="last_used" readonly="1"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_lc_product_alias" model="ir.actions.act_window">
+        <field name="name">Learned Product Aliases</field>
+        <field name="res_model">lc.product.alias</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- ============================================================ -->
+    <!-- Entry points on LC and Shipment                               -->
+    <!-- ============================================================ -->
+    <record id="view_lc_application_form_doc_check" model="ir.ui.view">
+        <field name="name">lc.application.form.doc.check</field>
+        <field name="model">lc.application</field>
+        <field name="inherit_id" ref="lc_flow.view_lc_application_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_create_amendment']" position="after">
+                <button name="action_open_doc_check" string="Document Check" type="object" class="btn-secondary"
+                        invisible="state == 'cancelled'"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_open_doc_check" type="object" class="oe_stat_button" icon="fact_check">
+                    <field name="doc_import_count" widget="statinfo" string="Doc Check"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_lc_shipment_form_doc_check" model="ir.ui.view">
+        <field name="name">lc.shipment.form.doc.check</field>
+        <field name="model">lc.shipment</field>
+        <field name="inherit_id" ref="lc_flow.view_lc_shipment_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_book']" position="before">
+                <button name="action_open_doc_check" string="Document Check" type="object" class="btn-secondary"
+                        invisible="state == 'cancelled' or not lc_id"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

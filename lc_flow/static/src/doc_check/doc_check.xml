@@ -1,0 +1,446 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="lc_flow.DocCheck">
+        <div class="o_lc_doc_check h-100 d-flex flex-column overflow-hidden">
+
+            <!-- ======================= LC picker (opened from menu) ======================= -->
+            <t t-if="!this.state.lcId">
+                <div class="p-4 overflow-auto">
+                    <h3 class="fw-bold mb-1">Document Check</h3>
+                    <div class="text-muted mb-3">Choose a Letter of Credit to compare its PI with uploaded CI, Packing List, Challan and other documents.</div>
+                    <div class="input-group mb-3" style="max-width: 480px;">
+                        <input type="text" class="form-control" placeholder="Search LC reference / bank LC number..."
+                               t-att-value="this.state.lcSearch"
+                               t-on-input="(ev) => { this.state.lcSearch = ev.target.value; }"
+                               t-on-keydown="(ev) => ev.key === 'Enter' and this.searchLcs()"/>
+                        <button class="btn btn-primary" t-on-click="() => this.searchLcs()"><i class="oi" data-icon="search"/></button>
+                    </div>
+                    <div class="list-group" style="max-width: 760px;">
+                        <t t-foreach="this.state.lcOptions" t-as="lc" t-key="lc.id">
+                            <button type="button" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
+                                    t-on-click="() => this.pickLc(lc.id)">
+                                <span>
+                                    <b t-out="lc.lc_number or lc.name"/>
+                                    <span class="text-muted ms-2" t-out="lc.partner_id and lc.partner_id[1]"/>
+                                </span>
+                                <span class="badge text-bg-light border" t-out="lc.doc_import_count + ' doc(s)'"/>
+                            </button>
+                        </t>
+                        <div t-if="!this.state.lcOptions.length" class="text-muted">No LC found.</div>
+                    </div>
+                </div>
+            </t>
+
+            <t t-elif="this.state.data">
+                <t t-set="data" t-value="this.state.data"/>
+                <!-- ============================ Top bar ============================ -->
+                <div class="o_dc_topbar d-flex flex-wrap align-items-center gap-2 px-3 py-2 border-bottom bg-view">
+                    <div class="me-auto">
+                        <div class="d-flex align-items-center gap-2">
+                            <h4 class="mb-0 fw-bold">Document Check</h4>
+                            <a href="#" class="badge text-bg-primary text-decoration-none" t-on-click.prevent="() => this.openLc()">
+                                <i class="oi me-1" data-icon="account_balance"/><t t-out="data.lc.lc_number or data.lc.name"/>
+                            </a>
+                        </div>
+                        <div class="small text-muted">
+                            <t t-out="data.lc.partner"/> ·
+                            LC <t t-out="data.lc.currency"/> <t t-out="this.fmtMoney(data.lc.lc_amount)"/> ·
+                            PI total <t t-out="this.fmtMoney(data.lc.pi_total)"/> ·
+                            Qty tolerance ±<t t-out="data.lc.tolerance"/>% · Price tolerance <t t-out="data.lc.price_tolerance"/>%
+                        </div>
+                    </div>
+                    <select class="form-select form-select-sm w-auto" title="Filter by shipment"
+                            t-on-change="(ev) => this.changeShipment(ev.target.value)">
+                        <option value="" t-att-selected="!this.state.shipmentId">All shipments</option>
+                        <t t-foreach="data.shipments" t-as="shp" t-key="shp.id">
+                            <option t-att-value="shp.id" t-att-selected="this.state.shipmentId === shp.id" t-out="shp.name"/>
+                        </t>
+                    </select>
+                    <button type="button" t-attf-class="btn btn-sm {{ this.state.showUpload ? 'btn-primary' : 'btn-outline-primary' }}"
+                            t-on-click="() => this.toggleUpload()">
+                        <i class="oi me-1" data-icon="upload"/>Upload Documents
+                    </button>
+                    <button type="button" class="btn btn-sm btn-light border" title="Refresh" t-on-click="() => this.load()">
+                        <i data-icon="autorenew" t-attf-class="oi {{ this.state.loading ? 'oi-spin' : '' }}"/>
+                    </button>
+                </div>
+
+                <div class="o_dc_body flex-grow-1 overflow-auto px-3 py-3">
+                    <!-- ============================ Upload ============================ -->
+                    <div t-if="this.state.showUpload" class="card border-0 shadow-sm mb-3">
+                        <div class="card-body">
+                            <div class="row g-2 align-items-end mb-2">
+                                <div class="col-sm-4 col-lg-3">
+                                    <label class="form-label small fw-bold mb-1">Document type</label>
+                                    <select class="form-select form-select-sm" t-on-change="(ev) => { this.state.uploadType = ev.target.value; }">
+                                        <t t-foreach="this.uploadTypes" t-as="dt" t-key="dt.code">
+                                            <option t-att-value="dt.code" t-att-selected="this.state.uploadType === dt.code" t-out="dt.label"/>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="col-sm-4 col-lg-3">
+                                    <label class="form-label small fw-bold mb-1">Shipment (for CI / PL / Challan / B/E)</label>
+                                    <select class="form-select form-select-sm" t-on-change="(ev) => { this.state.uploadShipmentId = ev.target.value; }">
+                                        <option value="" t-att-selected="!this.state.uploadShipmentId">— None (compare with full PI) —</option>
+                                        <t t-foreach="data.shipments" t-as="shp" t-key="shp.id">
+                                            <option t-att-value="shp.id" t-att-selected="this.state.uploadShipmentId === '' + shp.id" t-out="shp.name"/>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="col text-muted small">
+                                    PDF (digital), XLSX, XLS or CSV. Values are read with fixed rules — every value links back to its page / row so you can verify it.
+                                </div>
+                            </div>
+                            <label t-attf-class="o_dc_dropzone d-flex flex-column align-items-center justify-content-center text-center rounded-3 p-4 {{ this.state.dragOver ? 'o_dc_dragover' : '' }}"
+                                   t-on-dragover.prevent="() => { this.state.dragOver = true; }"
+                                   t-on-dragleave="() => { this.state.dragOver = false; }"
+                                   t-on-drop="(ev) => this.onDrop(ev)">
+                                <i class="oi oi-2x text-primary mb-2" data-icon="cloud_upload"/>
+                                <div class="fw-bold">Drop files here or click to choose</div>
+                                <div class="small text-muted">Multiple files allowed</div>
+                                <input type="file" class="d-none" multiple="multiple" accept=".pdf,.xlsx,.xlsm,.xls,.csv"
+                                       t-att-disabled="this.state.uploading"
+                                       t-on-change="(ev) => this.onFileInput(ev)"/>
+                            </label>
+                            <ul t-if="this.state.uploadLog.length" class="list-unstyled small mt-2 mb-0">
+                                <t t-foreach="this.state.uploadLog" t-as="entry" t-key="entry_index">
+                                    <li>
+                                        <i t-att-data-icon="entry.status === 'done' ? 'check' : entry.status === 'error' ? 'close' : 'progress_activity'" t-attf-class="oi me-1 {{ entry.status === 'done' ? 'text-success' : entry.status === 'error' ? 'text-danger' : 'oi-spin text-muted' }}"/>
+                                        <b class="me-1" t-out="entry.name"/><span class="text-muted" t-out="entry.message or entry.status"/>
+                                    </li>
+                                </t>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- ============================ Summary ============================ -->
+                    <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+                        <span class="o_dc_chip o_dc_error"><i class="oi me-1" data-icon="cancel"/><b class="me-1" t-out="data.summary.error"/>discrepancies</span>
+                        <span class="o_dc_chip o_dc_warn"><i class="oi me-1" data-icon="warning"/><b class="me-1" t-out="data.summary.warn"/>to check</span>
+                        <span class="o_dc_chip o_dc_missing"><i class="oi me-1" data-icon="help"/><b class="me-1" t-out="data.summary.missing"/>missing</span>
+                        <span class="o_dc_chip o_dc_ok"><i class="oi me-1" data-icon="check_circle"/><b class="me-1" t-out="data.summary.ok"/>matched</span>
+                        <div class="ms-auto d-flex flex-wrap gap-2">
+                            <div class="btn-group btn-group-sm" role="group">
+                                <button type="button" t-attf-class="btn {{ this.state.rowFilter === 'issues_first' ? 'btn-secondary' : 'btn-outline-secondary' }}" t-on-click="() => { this.state.rowFilter = 'issues_first'; }">Issues first</button>
+                                <button type="button" t-attf-class="btn {{ this.state.rowFilter === 'issues' ? 'btn-secondary' : 'btn-outline-secondary' }}" t-on-click="() => { this.state.rowFilter = 'issues'; }">Only issues</button>
+                                <button type="button" t-attf-class="btn {{ this.state.rowFilter === 'all' ? 'btn-secondary' : 'btn-outline-secondary' }}" t-on-click="() => { this.state.rowFilter = 'all'; }">PI order</button>
+                            </div>
+                            <select class="form-select form-select-sm w-auto" t-on-change="(ev) => { this.state.aspect = ev.target.value; }">
+                                <option value="all">Check: everything</option>
+                                <option value="qty">Check: quantity</option>
+                                <option value="price">Check: unit price</option>
+                                <option value="hs">Check: HS code</option>
+                                <option value="missing">Check: missing items</option>
+                            </select>
+                            <input type="search" class="form-control form-control-sm" style="width: 200px;" placeholder="Find product / size / HS"
+                                   t-att-value="this.state.search" t-on-input="(ev) => { this.state.search = ev.target.value; }"/>
+                        </div>
+                    </div>
+
+                    <!-- ============================ Documents ============================ -->
+                    <div class="o_dc_docs d-flex gap-2 mb-3 overflow-auto pb-1">
+                        <t t-foreach="data.docs" t-as="doc" t-key="doc.id">
+                            <div class="o_dc_doc card border shadow-sm flex-shrink-0">
+                                <div class="card-body p-2">
+                                    <div class="d-flex flex-wrap align-items-center gap-1 mb-1">
+                                        <span class="badge text-bg-dark" t-out="doc.short"/>
+                                        <span t-attf-class="badge {{ this.stateBadge(doc.state) }}" t-out="doc.state === 'done' ? 'Read' : doc.state === 'error' ? 'Failed' : 'New'"/>
+                                        <span t-if="doc.scanned" class="badge text-bg-warning" title="Scanned PDF: OCR text layer">Scan</span>
+                                        <span t-if="doc.needs_confirmation" class="badge text-bg-info" title="Values read from a scan must be confirmed">To confirm</span>
+                                        <div class="ms-auto dropdown">
+                                            <button class="btn btn-sm btn-link p-0 text-muted" data-bs-toggle="dropdown" title="Actions"><i class="oi" data-icon="more_vert"/></button>
+                                            <div class="dropdown-menu dropdown-menu-end">
+                                                <a t-if="doc.uses_fields" class="dropdown-item" href="#" t-on-click.prevent="() => this.openFields(doc.id)"><i class="oi me-1" data-icon="fact_check"/>Values to confirm</a>
+                                                <a class="dropdown-item" href="#" t-on-click.prevent="() => this.openDocument(doc.id)"><i class="oi me-1" data-icon="edit"/>Open record / lines</a>
+                                                <a class="dropdown-item" t-att-href="doc.url" target="_blank"><i class="oi me-1" data-icon="description"/>Open original file</a>
+                                                <a class="dropdown-item" href="#" t-on-click.prevent="() => this.reExtract(doc.id)"><i class="oi me-1" data-icon="autorenew"/>Re-extract</a>
+                                                <a t-if="doc.can_apply" class="dropdown-item" href="#" t-on-click.prevent="() => this.applyToShipment(doc)"><i class="oi me-1" data-icon="send"/>Apply to shipment</a>
+                                                <div class="dropdown-divider"/>
+                                                <a class="dropdown-item text-danger" href="#" t-on-click.prevent="() => this.deleteDocument(doc)"><i class="oi me-1" data-icon="delete"/>Remove</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="fw-bold text-truncate" t-att-title="doc.file_name" t-out="doc.doc_number or doc.file_name"/>
+                                    <div class="small text-muted text-truncate">
+                                        <t t-out="doc.doc_date or 'no date'"/>
+                                        <t t-if="doc.shipment"> · <t t-out="doc.shipment"/></t>
+                                    </div>
+                                    <div t-if="doc.state === 'error'" class="small text-danger text-truncate" t-att-title="doc.error" t-out="doc.error"/>
+                                    <button t-elif="doc.uses_fields and (doc.needs_confirmation or doc.no_text)" type="button"
+                                            class="btn btn-sm btn-outline-info w-100 mt-1 py-0" t-on-click="() => this.openFields(doc.id)">
+                                        <i class="oi me-1" data-icon="fact_check"/><t t-out="doc.no_text ? 'Enter values' : 'Confirm values'"/>
+                                    </button>
+                                    <div t-else="" class="d-flex gap-1 mt-1 small">
+                                        <span class="o_dc_mini o_dc_error" title="Discrepancies" t-out="doc.counts.error"/>
+                                        <span class="o_dc_mini o_dc_warn" title="To check" t-out="doc.counts.warn"/>
+                                        <span class="o_dc_mini o_dc_missing" title="Missing" t-out="doc.counts.missing"/>
+                                        <span class="o_dc_mini o_dc_ok" title="Matched" t-out="doc.counts.ok"/>
+                                        <span class="ms-auto text-muted" t-out="doc.uses_fields and !doc.line_count ? 'key values' : doc.line_count + ' lines'"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                        <div t-if="!data.docs.length" class="text-muted small py-3">No documents uploaded yet for this LC.</div>
+                    </div>
+
+                    <!-- ============================ Plain-language issue list ============================ -->
+                    <div t-if="data.docs.length" class="card border-0 shadow-sm mb-3 o_dc_issues">
+                        <div class="card-header bg-view d-flex align-items-center py-2" role="button"
+                             t-on-click="() => { this.state.showIssues = !this.state.showIssues; }">
+                            <i class="oi me-2" t-att-data-icon="this.state.showIssues ? 'expand_more' : 'chevron_right'"/>
+                            <b>What is wrong</b>
+                            <span class="ms-2 small text-muted">every problem in words, per document - click a line to see it in the matrix</span>
+                            <span t-if="this.issueCount" class="ms-auto badge text-bg-danger" t-out="this.issueCount + ' problem(s)'"/>
+                            <span t-else="" class="ms-auto badge text-bg-success">No problems found</span>
+                        </div>
+                        <div t-if="this.state.showIssues and this.issueCount" class="card-body p-0">
+                            <t t-foreach="this.issuesByDoc" t-as="group" t-key="group.key">
+                                <div class="px-3 py-2 border-bottom bg-light small">
+                                    <t t-if="group.doc">
+                                        <span class="badge text-bg-dark me-1" t-out="group.doc.short"/>
+                                        <b class="me-2" t-out="group.doc.doc_number or group.doc.file_name"/>
+                                    </t>
+                                    <t t-else=""><b class="me-2">Whole LC</b></t>
+                                    <span class="text-muted" t-out="'(' + group.against + ')'"/>
+                                </div>
+                                <t t-foreach="group.issues" t-as="issue" t-key="issue_index">
+                                    <div class="o_dc_issue d-flex align-items-start gap-2 px-3 py-2 border-bottom" role="button"
+                                         t-on-click="() => this.gotoIssue(issue)">
+                                        <i t-attf-class="oi mt-1 o_dc_icon_{{ issue.status }}" t-att-data-icon="this.statusIcon(issue.status)"/>
+                                        <div class="flex-grow-1 min-w-0">
+                                            <div>
+                                                <b t-out="issue.item"/>
+                                                <span t-attf-class="o_dc_chip o_dc_{{ issue.status }} ms-2" t-out="issue.aspect"/>
+                                            </div>
+                                            <div class="small" t-out="issue.text"/>
+                                        </div>
+                                    </div>
+                                </t>
+                            </t>
+                        </div>
+                    </div>
+
+                    <!-- ============================ Header checks ============================ -->
+                    <div t-if="data.header_checks.length" class="card border-0 shadow-sm mb-3">
+                        <div class="card-header bg-view d-flex align-items-center py-2" role="button"
+                             t-on-click="() => { this.state.showHeaderChecks = !this.state.showHeaderChecks; }">
+                            <i class="oi me-2" t-att-data-icon="this.state.showHeaderChecks ? 'expand_more' : 'chevron_right'"/>
+                            <b>Document-level checks</b>
+                            <span class="ms-2 small text-muted">(LC no., totals vs LC value, dates, currency, BIN, HS list)</span>
+                            <span t-if="this.headerIssueCount" class="ms-auto badge text-bg-danger" t-out="this.headerIssueCount + ' issue(s)'"/>
+                            <span t-else="" class="ms-auto badge text-bg-success">All passed</span>
+                            <button type="button" class="btn btn-sm btn-link py-0 ms-2"
+                                    t-on-click.stop="() => { this.state.showAllChecks = !this.state.showAllChecks; this.state.showHeaderChecks = true; }"
+                                    t-out="this.state.showAllChecks ? 'Show issues only' : 'Show all checks'"/>
+                        </div>
+                        <div t-if="this.state.showHeaderChecks" class="card-body p-0">
+                            <table class="table table-sm mb-0 o_dc_checks">
+                                <thead>
+                                    <tr><th style="width: 140px;">Document</th><th>Check</th><th>Expected</th><th>Found on document</th><th style="width: 90px;">Result</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-if="!this.headerIssueCount and !this.state.showAllChecks">
+                                        <td colspan="5" class="text-muted small text-center py-2">No document-level issue. Click "Show all checks" to see every check.</td>
+                                    </tr>
+                                    <t t-foreach="this.checksByDoc" t-as="group" t-key="group.doc.id">
+                                        <t t-foreach="group.checks" t-as="check" t-key="check_index">
+                                            <tr t-if="this.state.showAllChecks or check.status !== 'ok'">
+                                                <td class="text-nowrap"><span class="badge text-bg-dark me-1" t-out="group.doc.short"/><span class="small" t-out="group.doc.doc_number or group.doc.name"/></td>
+                                                <td t-out="check.label"/>
+                                                <td class="small" t-out="check.expected"/>
+                                                <td class="small">
+                                                    <span t-out="check.found"/>
+                                                    <a t-if="check.field_key and group.doc.uses_fields" href="#" class="ms-2"
+                                                       t-on-click.prevent="() => this.openFields(group.doc.id)">edit</a>
+                                                    <div t-if="check.note" class="text-muted" t-out="check.note"/>
+                                                </td>
+                                                <td><span t-attf-class="o_dc_chip o_dc_{{ check.status }}"><i class="oi" t-att-data-icon="this.statusIcon(check.status)"/></span></td>
+                                            </tr>
+                                        </t>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- ============================ Matrix + detail ============================ -->
+                    <div class="d-flex gap-3 align-items-start">
+                        <div class="o_dc_matrix_wrap card border-0 shadow-sm flex-grow-1 overflow-auto">
+                            <table class="table table-sm table-bordered mb-0 o_dc_matrix">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2" class="o_dc_sticky o_dc_col_item">Item (system PI)</th>
+                                        <th rowspan="2" class="text-end">PI Qty</th>
+                                        <th rowspan="2" class="text-end">PI Price</th>
+                                        <th rowspan="2">PI HS</th>
+                                        <t t-foreach="this.matrixDocs" t-as="doc" t-key="doc.id">
+                                            <th t-att-colspan="doc.has_price ? 3 : 2" class="text-center o_dc_doc_head" t-att-title="doc.file_name">
+                                                <span class="badge text-bg-dark me-1" t-out="doc.short"/>
+                                                <span class="small" t-out="doc.doc_number or doc.file_name"/>
+                                                <div class="small text-muted fw-normal" t-out="this.comparedWith(doc)"/>
+                                            </th>
+                                        </t>
+                                        <th rowspan="2" class="text-end" title="Sum of all Commercial Invoices vs PI quantity">Σ CI Qty</th>
+                                    </tr>
+                                    <tr>
+                                        <t t-foreach="this.matrixDocs" t-as="doc" t-key="doc.id">
+                                            <th class="text-end small">Qty</th>
+                                            <th t-if="doc.has_price" class="text-end small">Price</th>
+                                            <th class="small">HS</th>
+                                        </t>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="this.visibleRows" t-as="row" t-key="row.key">
+                                        <tr t-attf-class="o_dc_row o_dc_row_{{ this.rowStatus(row) }}" t-att-data-row-key="row.key">
+                                            <td class="o_dc_sticky o_dc_col_item">
+                                                <div class="d-flex align-items-start gap-1">
+                                                    <i t-attf-class="oi mt-1 o_dc_icon_{{ this.rowStatus(row) }}" t-att-data-icon="this.statusIcon(this.rowStatus(row))"/>
+                                                    <div class="min-w-0">
+                                                        <div class="fw-bold text-truncate" t-att-title="row.description" t-out="row.description or row.product"/>
+                                                        <div class="small text-muted text-truncate">
+                                                            <t t-out="row.product"/>
+                                                            <span t-if="row.spec" class="badge text-bg-light border ms-1" t-out="this.fmtSpec(row.spec)"/>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-end text-nowrap"><t t-out="this.fmtQty(row.qty)"/> <span class="small text-muted" t-out="row.uom"/></td>
+                                            <td class="text-end text-nowrap" t-out="this.fmtPrice(row.price)"/>
+                                            <td class="text-nowrap small" t-out="row.hs or '–'"/>
+                                            <t t-foreach="this.matrixDocs" t-as="doc" t-key="doc.id">
+                                                <t t-set="cell" t-value="row.cells[doc.id] or {status: 'na', notes: []}"/>
+                                                <t t-set="sel" t-value="this.isSelected(row.key, doc.id)"/>
+                                                <td t-attf-class="{{ this.cellClass(cell, cell.status === 'missing' or cell.status === 'na' ? null : 'qty') }} text-end {{ sel ? 'o_dc_selected' : '' }}"
+                                                    t-att-title="(cell.notes or []).join('\n')" t-on-click="() => this.selectCell(row.key, doc.id)">
+                                                    <t t-if="cell.status === 'missing'"><i class="oi me-1" data-icon="help"/>missing</t>
+                                                    <t t-elif="cell.status === 'na'">·</t>
+                                                    <t t-else="">
+                                                        <t t-out="this.fmtQty(cell.qty)"/>
+                                                        <div t-if="cell.qty_diff" class="o_dc_delta" t-out="this.fmtDelta(cell.qty_diff)"/>
+                                                    </t>
+                                                </td>
+                                                <td t-if="doc.has_price" t-attf-class="{{ this.cellClass(cell, cell.status === 'missing' or cell.status === 'na' ? null : 'price') }} text-end {{ sel ? 'o_dc_selected' : '' }}"
+                                                    t-att-title="(cell.notes or []).join('\n')" t-on-click="() => this.selectCell(row.key, doc.id)">
+                                                    <t t-if="cell.status !== 'missing' and cell.status !== 'na'">
+                                                        <t t-out="this.fmtPrice(cell.price)"/>
+                                                        <div t-if="cell.price_diff" class="o_dc_delta" t-out="this.fmtDelta(cell.price_diff, true)"/>
+                                                    </t>
+                                                </td>
+                                                <td t-attf-class="{{ this.cellClass(cell, cell.status === 'missing' or cell.status === 'na' ? null : 'hs') }} small text-nowrap {{ sel ? 'o_dc_selected' : '' }}"
+                                                    t-att-title="(cell.notes or []).join('\n')" t-on-click="() => this.selectCell(row.key, doc.id)">
+                                                    <t t-if="cell.status !== 'missing' and cell.status !== 'na'" t-out="cell.hs or '–'"/>
+                                                </td>
+                                            </t>
+                                            <td t-attf-class="text-end text-nowrap o_dc_cell o_dc_{{ row.cum_status }}" t-att-title="row.cum_note">
+                                                <t t-out="row.cum_ci_qty === null ? '–' : this.fmtQty(row.cum_ci_qty)"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="!this.visibleRows.length">
+                                        <td t-att-colspan="5 + this.matrixDocs.length * 3" class="text-center text-muted py-4">
+                                            <t t-if="!data.rows.length">This LC has no PI lines yet. Link a Proforma Invoice with product lines to the LC first.</t>
+                                            <t t-else="">No item matches the current filter.</t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <!-- Lines on documents that could not be matched to the PI -->
+                            <div t-if="this.visibleExtraRows.length" class="border-top">
+                                <div class="px-3 py-2 fw-bold text-danger"><i class="oi me-1" data-icon="link_off"/>Lines on documents not found in the PI (<t t-out="this.visibleExtraRows.length"/>)</div>
+                                <table class="table table-sm mb-0 o_dc_extra">
+                                    <thead><tr><th>Document</th><th>S/N</th><th>Description</th><th>Size</th><th>HS</th><th class="text-end">Qty</th><th class="text-end">Price</th><th/></tr></thead>
+                                    <tbody>
+                                        <t t-foreach="this.visibleExtraRows" t-as="xrow" t-key="xrow.key">
+                                            <t t-set="xdoc" t-value="data.docs.find((d) => d.id === xrow.doc_id)"/>
+                                            <tr t-attf-class="o_dc_extra_row {{ this.isSelected(xrow.key, xrow.doc_id) ? 'o_dc_selected' : '' }}" t-on-click="() => this.selectCell(xrow.key, xrow.doc_id)">
+                                                <td><span class="badge text-bg-dark me-1" t-out="xdoc and xdoc.short"/><span class="small" t-out="xdoc and (xdoc.doc_number or xdoc.file_name)"/></td>
+                                                <td t-out="xrow.sno"/>
+                                                <td t-out="xrow.description"/>
+                                                <td class="small" t-out="this.fmtSpec(xrow.spec)"/>
+                                                <td class="small" t-out="xrow.hs"/>
+                                                <td class="text-end" t-out="this.fmtQty(xrow.qty)"/>
+                                                <td class="text-end" t-out="this.fmtPrice(xrow.price)"/>
+                                                <td class="text-end"><button class="btn btn-sm btn-outline-primary py-0" t-on-click.stop="() => this.editLine(xrow.line_id)">Match…</button></td>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- ============================ Detail panel ============================ -->
+                        <div t-if="this.state.selected" class="o_dc_detail card border-0 shadow-sm flex-shrink-0">
+                            <t t-set="sel" t-value="this.state.selected"/>
+                            <div class="card-header bg-view d-flex align-items-center py-2">
+                                <span class="badge text-bg-dark me-2" t-out="sel.doc and sel.doc.short"/>
+                                <b class="text-truncate" t-out="sel.doc and (sel.doc.doc_number or sel.doc.file_name)"/>
+                                <button class="btn btn-sm btn-link ms-auto text-muted" t-on-click="() => this.closeDetail()" title="Close"><i class="oi" data-icon="close"/></button>
+                            </div>
+                            <div class="card-body small">
+                                <div t-attf-class="o_dc_chip o_dc_{{ sel.cell.status }} mb-2">
+                                    <i class="oi me-1" t-att-data-icon="this.statusIcon(sel.cell.status)"/><t t-out="this.statusLabels[sel.cell.status]"/>
+                                </div>
+                                <table class="table table-sm mb-2">
+                                    <thead><tr><th/><th class="text-end">System PI</th><th class="text-end">Document</th></tr></thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Item</td>
+                                            <td class="text-end" t-out="sel.row ? (sel.row.description or sel.row.product) : '—'"/>
+                                            <td class="text-end" t-out="sel.cell.description or '—'"/>
+                                        </tr>
+                                        <tr>
+                                            <td>Size / spec</td>
+                                            <td class="text-end" t-out="sel.row ? (this.fmtSpec(sel.row.spec) or '—') : '—'"/>
+                                            <td class="text-end" t-out="this.fmtSpec(sel.cell.spec) or '—'"/>
+                                        </tr>
+                                        <tr t-attf-class="o_dc_{{ (sel.cell.statuses and sel.cell.statuses.qty) or '' }}">
+                                            <td>Qty</td>
+                                            <td class="text-end">
+                                                <t t-out="sel.row ? this.fmtQty(sel.row.qty) : '—'"/>
+                                                <div t-if="sel.cell.expected_qty !== undefined and sel.cell.expected_qty !== null and sel.row and sel.cell.expected_qty !== sel.row.qty" class="text-muted">shipment: <t t-out="this.fmtQty(sel.cell.expected_qty)"/></div>
+                                            </td>
+                                            <td class="text-end" t-out="sel.cell.qty !== undefined ? this.fmtQty(sel.cell.qty) : '—'"/>
+                                        </tr>
+                                        <tr t-attf-class="o_dc_{{ (sel.cell.statuses and sel.cell.statuses.price) or '' }}">
+                                            <td>Unit price</td>
+                                            <td class="text-end" t-out="sel.row ? this.fmtPrice(sel.row.price) : '—'"/>
+                                            <td class="text-end" t-out="this.fmtPrice(sel.cell.price)"/>
+                                        </tr>
+                                        <tr t-attf-class="o_dc_{{ (sel.cell.statuses and sel.cell.statuses.hs) or '' }}">
+                                            <td>HS code</td>
+                                            <td class="text-end" t-out="sel.row ? (sel.row.hs or '—') : '—'"/>
+                                            <td class="text-end" t-out="sel.cell.hs or '—'"/>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <ul t-if="sel.cell.notes and sel.cell.notes.length" class="ps-3 mb-2">
+                                    <t t-foreach="sel.cell.notes" t-as="note" t-key="note_index"><li t-out="note"/></t>
+                                </ul>
+                                <div t-if="sel.cell.raw" class="mb-2">
+                                    <div class="fw-bold mb-1">Text read from <t t-out="sel.doc and sel.doc.kind === 'sheet' ? 'sheet' : 'page'"/> <t t-out="sel.cell.page"/>:</div>
+                                    <pre class="o_dc_raw mb-0" t-out="sel.cell.raw"/>
+                                </div>
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    <button t-if="sel.cell.line_id" class="btn btn-sm btn-outline-primary" t-on-click="() => this.editLine(sel.cell.line_id)"><i class="oi me-1" data-icon="link"/>Change match</button>
+                                    <a t-if="sel.doc" class="btn btn-sm btn-outline-secondary" t-att-href="this.previewUrl(sel.doc, sel.cell.page)" target="_blank"><i class="oi me-1" data-icon="open_in_new"/>Open file</a>
+                                </div>
+                                <iframe t-if="sel.doc and sel.doc.is_pdf" class="o_dc_preview w-100 border rounded"
+                                        t-att-src="this.previewUrl(sel.doc, sel.cell.page)" t-att-title="sel.doc.file_name"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+
+            <t t-else="">
+                <div class="d-flex h-100 align-items-center justify-content-center text-muted">
+                    <i class="oi oi-spin me-2" data-icon="progress_activity"/>Loading…
+                </div>
+            </t>
+        </div>
+    </t>
+
+</templates>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="seq_lc_doc_import" model="ir.sequence">
+            <field name="name">Document Check Upload</field>
+            <field name="code">lc.doc.import</field>
+            <field name="prefix">DCK/%(year)s/</field>
+            <field name="padding">4</field>
+            <field name="company_id" eval="False"/>
+        </record>
+
+        <!-- Unit-price tolerance (%) used by the Discrepancy Matrix. 0 = exact match required. -->
+        <record id="param_doc_check_price_tolerance" model="ir.config_parameter">
+            <field name="key">lc_flow.doc_check_price_tolerance</field>
+            <field name="value">0</field>
+        </record>
+    </data>
+</odoo>

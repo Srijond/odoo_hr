@@ -1,0 +1,175 @@
+// Document Check / Discrepancy Matrix
+$o-dc-ok-bg: #e7f6ec;
+$o-dc-ok-fg: #1e7b3a;
+$o-dc-warn-bg: #fff4d6;
+$o-dc-warn-fg: #8a5a00;
+$o-dc-error-bg: #fde4e4;
+$o-dc-error-fg: #b42318;
+$o-dc-missing-bg: #eef0f4;
+$o-dc-missing-fg: #5b6474;
+
+.o_lc_doc_check {
+    background-color: $o-webclient-background-color;
+
+    .o_dc_topbar {
+        min-height: 56px;
+    }
+
+    // status chips & mini counters
+    .o_dc_chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        white-space: nowrap;
+    }
+    .o_dc_mini {
+        min-width: 1.6rem;
+        text-align: center;
+        border-radius: 0.35rem;
+        padding: 0 0.3rem;
+        font-weight: 600;
+    }
+    .o_dc_ok { background-color: $o-dc-ok-bg; color: $o-dc-ok-fg; }
+    .o_dc_warn { background-color: $o-dc-warn-bg; color: $o-dc-warn-fg; }
+    .o_dc_error { background-color: $o-dc-error-bg; color: $o-dc-error-fg; }
+    .o_dc_missing { background-color: $o-dc-missing-bg; color: $o-dc-missing-fg; }
+    .o_dc_na { color: $o-dc-missing-fg; }
+
+    .o_dc_icon_ok { color: $o-dc-ok-fg; }
+    .o_dc_icon_warn { color: $o-dc-warn-fg; }
+    .o_dc_icon_error { color: $o-dc-error-fg; }
+    .o_dc_icon_missing, .o_dc_icon_na { color: $o-dc-missing-fg; }
+
+    // upload
+    .o_dc_dropzone {
+        border: 2px dashed $border-color;
+        background-color: $o-view-background-color;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+
+        &:hover, &.o_dc_dragover {
+            border-color: $o-brand-primary;
+            background-color: rgba($o-brand-primary, 0.04);
+        }
+    }
+
+    // document cards
+    .o_dc_doc {
+        width: 230px;
+        background-color: $o-view-background-color;
+    }
+
+    // matrix
+    .o_dc_matrix_wrap {
+        max-height: calc(100vh - 220px);
+        background-color: $o-view-background-color;
+    }
+    .o_dc_matrix {
+        font-size: 0.84rem;
+        border-collapse: separate;
+        border-spacing: 0;
+
+        thead th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background-color: $o-view-background-color;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+        thead tr:nth-child(2) th {
+            top: 2.1rem;
+        }
+        .o_dc_sticky {
+            position: sticky;
+            left: 0;
+            z-index: 1;
+            background-color: $o-view-background-color;
+        }
+        thead .o_dc_sticky {
+            z-index: 3;
+        }
+        .o_dc_col_item {
+            min-width: 240px;
+            max-width: 320px;
+        }
+        .o_dc_doc_head {
+            border-left: 2px solid $border-color;
+            max-width: 220px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .o_dc_cell {
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .o_dc_cell.o_dc_ok {
+            background-color: transparent;
+            color: inherit;
+        }
+        .o_dc_cell.o_dc_missing {
+            font-style: italic;
+        }
+        .o_dc_selected {
+            outline: 2px solid $o-brand-primary;
+            outline-offset: -2px;
+        }
+        tr.o_dc_row:hover td {
+            filter: brightness(0.97);
+        }
+    }
+    .o_dc_extra_row {
+        cursor: pointer;
+        background-color: rgba($o-dc-error-bg, 0.5);
+    }
+    .o_dc_extra_row.o_dc_selected {
+        outline: 2px solid $o-brand-primary;
+        outline-offset: -2px;
+    }
+
+    .o_dc_delta {
+        font-size: 0.72rem;
+        font-weight: 600;
+        line-height: 1;
+    }
+    .o_dc_issue:hover {
+        background-color: rgba($o-brand-primary, 0.04);
+    }
+
+    // detail panel
+    .o_dc_detail {
+        width: 400px;
+        max-height: calc(100vh - 220px);
+        overflow-y: auto;
+        position: sticky;
+        top: 0;
+        background-color: $o-view-background-color;
+
+        tr.o_dc_error td { background-color: $o-dc-error-bg; }
+        tr.o_dc_warn td { background-color: $o-dc-warn-bg; }
+    }
+    .o_dc_raw {
+        white-space: pre-wrap;
+        font-size: 0.75rem;
+        background-color: $o-webclient-background-color;
+        border-radius: 0.375rem;
+        padding: 0.5rem;
+        max-height: 160px;
+        overflow: auto;
+    }
+    .o_dc_preview {
+        height: 460px;
+    }
+
+    @media (max-width: 991px) {
+        .o_dc_detail {
+            position: fixed;
+            inset: auto 0 0 0;
+            width: 100%;
+            max-height: 70vh;
+            z-index: 10;
+        }
+    }
+}
