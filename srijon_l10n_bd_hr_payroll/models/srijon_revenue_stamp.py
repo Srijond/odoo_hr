@@ -13,6 +13,8 @@ class SrijonRevenueStampSlab(models.Model):
 
     @api.model
     def get_stamp_amount(self, net_amount):
+        if not self.env['ir.config_parameter'].sudo().get_bool('srijon_hr.revenue_stamp_enabled', True):
+            return 0.0
         for slab in self.search([('active', '=', True)]):
             upper_ok = (slab.end_to == 0.0) or (net_amount <= slab.end_to)
             if net_amount >= slab.start_from and upper_ok:

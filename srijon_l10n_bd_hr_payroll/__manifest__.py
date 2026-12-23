@@ -1,6 +1,6 @@
 {
     'name': 'Srijon Bangladesh Payroll Localization',
-    'version': '20.0.1.0.0',
+    'version': '20.0.2.0.0',
     'category': 'Human Resources/Payroll',
     'summary': 'Bangladesh payroll policies: revenue stamp slabs, Bangla payslip, and wage register reports',
     'author': 'Srijon HR / Custom',

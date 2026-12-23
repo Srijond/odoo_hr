@@ -3,40 +3,73 @@
     <template id="report_payslip_bn">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="o">
-                <t t-call="web.external_layout">
-                    <div class="page">
-                        <h3 class="text-center mb-3">বেতন স্লিপ (Payslip)</h3>
-                        <p><strong>প্রতিষ্ঠান:</strong> <span t-field="o.company_id.name"/></p>
-                        <table class="table table-sm table-bordered mb-3">
-                            <tr>
-                                <th>কর্মী কোড</th><td><span t-field="o.employee_code"/></td>
-                                <th>মাস</th><td><span t-field="o.date_from"/> — <span t-field="o.date_to"/></td>
-                            </tr>
-                            <tr>
-                                <th>নাম</th><td><span t-esc="o.employee_id.name_bn or o.employee_id.name"/></td>
-                                <th>লাইন/ডিপার্টমেন্ট</th><td><span t-field="o.department_id.name"/></td>
-                            </tr>
-                        </table>
-                        <table class="table table-sm table-bordered">
-                            <thead>
-                                <tr>
-                                    <th>খাত</th>
-                                    <th class="text-end">টাকা</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr t-foreach="o.line_ids" t-as="line">
-                                    <td><span t-field="line.name"/></td>
-                                    <td class="text-end"><span t-esc="'%.2f' % line.amount"/></td>
-                                </tr>
-                            </tbody>
-                        </table>
-                        <div class="row mt-4">
-                            <div class="col-6">_______________________<br/>কর্মীর স্বাক্ষর</div>
-                            <div class="col-6 text-end">_______________________<br/>কর্তৃপক্ষের স্বাক্ষর</div>
+                <t t-set="worked" t-value="o._get_worked()"/>
+                <t t-set="lines" t-value="o.line_ids.filtered(lambda l: l.appears_on_payslip and (l.amount or l.category_code == 'NET'))"/>
+                <t t-set="earnings" t-value="lines.filtered(lambda l: l.category_code not in ('DED', 'GROSS', 'NET'))"/>
+                <t t-set="deductions" t-value="lines.filtered(lambda l: l.category_code == 'DED')"/>
+                <t t-set="money" t-value="o.env['srijon.payroll.report']"/>
+                <div class="article srijon_bn" t-att-data-oe-model="o._name" t-att-data-oe-id="o.id">
+                    <t t-call="srijon_hr_base.bangla_style"/>
+                    <div class="page" style="page-break-inside: avoid; padding-bottom: 18px; margin-bottom: 18px; border-bottom: 1px dashed #777; font-size: 12px;">
+                        <div style="text-align:center;">
+                            <div style="font-size:17px; font-weight:bold;" t-out="o.company_id.name"/>
+                            <div style="font-size:14px;">বেতন স্লিপ (Payslip) - <span t-out="o.date_from" t-options="{'widget': 'date', 'format': 'MMMM yyyy'}"/></div>
                         </div>
+                        <table class="srijon_table" style="font-size:12px; margin-top:8px;">
+                            <tr>
+                                <th>নাম</th><td t-out="o.employee_id.name_bn or o.employee_id.name or ''"/>
+                                <th>কর্মী কোড</th><td t-out="o.employee_code or ''"/>
+                            </tr>
+                            <tr>
+                                <th>পদবি</th><td t-out="o.job_id.name or ''"/>
+                                <th>লাইন / বিভাগ</th><td t-out="o.department_id.complete_name or ''"/>
+                            </tr>
+                            <tr>
+                                <th>গ্রেড</th><td t-out="o.version_id.grade_id.name or ''"/>
+                                <th>যোগদানের তারিখ</th><td><span t-if="o.version_id.contract_date_start" t-out="o.version_id.contract_date_start" t-options="{'widget': 'date'}"/></td>
+                            </tr>
+                        </table>
+                        <table t-if="worked" class="srijon_table" style="font-size:12px; margin-top:6px; text-align:center;">
+                            <tr>
+                                <th>উপস্থিত</th><th>অনুপস্থিত</th><th>দেরি</th><th>সবেতন ছুটি</th><th>বিনা বেতনে ছুটি</th><th>সাপ্তাহিক ছুটি</th><th>সরকারি ছুটি</th><th>ওভারটাইম (ঘণ্টা)</th>
+                            </tr>
+                            <tr>
+                                <t t-foreach="['P', 'A', 'LATE', 'PL', 'LWP', 'WO', 'H']" t-as="code">
+                                    <td t-out="'%g' % (worked[code].number_of_days if code in worked else 0)"/>
+                                </t>
+                                <td t-out="'%g' % (worked['OT'].number_of_hours if 'OT' in worked else 0)"/>
+                            </tr>
+                        </table>
+                        <table style="width:100%; margin-top:6px;">
+                            <tr style="vertical-align:top;">
+                                <td style="width:50%; padding-right:4px;">
+                                    <table class="srijon_table" style="font-size:12px;">
+                                        <tr><th>আয়</th><th style="text-align:right;">টাকা</th></tr>
+                                        <tr t-foreach="earnings" t-as="line">
+                                            <td t-out="line.name or ''"/><td style="text-align:right;" t-out="money._srijon_format({'type': 'money'}, line.amount)"/>
+                                        </tr>
+                                        <tr class="srijon_total"><td>মোট আয়</td><td style="text-align:right;" t-out="money._srijon_format({'type': 'money'}, sum(earnings.mapped('amount')))"/></tr>
+                                    </table>
+                                </td>
+                                <td style="width:50%; padding-left:4px;">
+                                    <table class="srijon_table" style="font-size:12px;">
+                                        <tr><th>কর্তন</th><th style="text-align:right;">টাকা</th></tr>
+                                        <tr t-foreach="deductions" t-as="line">
+                                            <td t-out="line.name or ''"/><td style="text-align:right;" t-out="money._srijon_format({'type': 'money'}, -line.amount)"/>
+                                        </tr>
+                                        <tr class="srijon_total"><td>মোট কর্তন</td><td style="text-align:right;" t-out="money._srijon_format({'type': 'money'}, -sum(deductions.mapped('amount')))"/></tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                        <div style="margin-top:6px; padding:5px; border:1px solid #777; font-size:14px; font-weight:bold; text-align:center;">
+                            নিট বেতন: <span t-out="money._srijon_format({'type': 'money'}, o.net_amount)"/> টাকা
+                        </div>
+                        <table style="width:100%; margin-top:34px;">
+                            <tr><td>____________________<br/>কর্মীর স্বাক্ষর</td><td style="text-align:right;">____________________<br/>কর্তৃপক্ষের স্বাক্ষর</td></tr>
+                        </table>
                     </div>
-                </t>
+                </div>
             </t>
         </t>
     </template>
