@@ -53,13 +53,17 @@ class SrijonHrDashboard(models.AbstractModel):
         day_domain = [('date', '>=', cur_start), ('date', '<=', cur_end)]
         if emp_ids:
             day_domain.append(('employee_id', 'in', emp_ids))
-        att_days = self.env['srijon.attendance.day'].search(day_domain) if emp_ids else self.env['srijon.attendance.day']
-        present_days = len(att_days.filtered(lambda d: d.status in ('present', 'late')))
-        late_days = len(att_days.filtered(lambda d: d.status == 'late'))
-        absent_days = len(att_days.filtered(lambda d: d.status == 'absent'))
+        day_counts, total_ot_hours = {}, 0.0
+        if emp_ids:
+            for status, count, ot_hours in self.env['srijon.attendance.day']._read_group(day_domain, ['status'], ['__count', 'ot_hours:sum']):
+                day_counts[status] = count
+                total_ot_hours += ot_hours
+        total_ot_hours = round(total_ot_hours, 2)
+        late_days = day_counts.get('late', 0)
+        present_days = day_counts.get('present', 0) + late_days
+        absent_days = day_counts.get('absent', 0)
         total_working = present_days + absent_days
         attendance_rate = round((present_days * 100.0 / total_working), 1) if total_working else 0.0
-        total_ot_hours = round(sum(att_days.mapped('ot_hours')), 2)
 
         # Pending adjustments
         adj_domain = [('state', '=', 'submitted')]

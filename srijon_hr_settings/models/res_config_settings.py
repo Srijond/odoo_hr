@@ -43,16 +43,6 @@ class ResConfigSettings(models.TransientModel):
     )
 
     # 3. Attendance & Shift
-    srijon_late_to_absent_ratio = fields.Integer(
-        string='Lates Equal 1 Absent',
-        default=3,
-        config_parameter='srijon_hr.late_to_absent_ratio',
-    )
-    srijon_bonus_max_late_days = fields.Integer(
-        string='Max Late Days for Attendance Bonus',
-        default=2,
-        config_parameter='srijon_hr.bonus_max_late_days',
-    )
     srijon_default_daily_ot_limit = fields.Float(
         string='Default Daily OT Limit (Hours)',
         default=2.0,
@@ -63,10 +53,11 @@ class ResConfigSettings(models.TransientModel):
         default=30,
         config_parameter='srijon_hr.default_ot_rounding',
     )
-    srijon_block_locked_period_edit = fields.Boolean(
-        string='Block Edits on Locked Period',
-        default=True,
-        config_parameter='srijon_hr.block_locked_period_edit',
+
+    srijon_duplicate_punch_minutes = fields.Integer(
+        string='Ignore Repeated Punch Within (Minutes)',
+        default=1,
+        config_parameter='srijon_hr.duplicate_punch_minutes',
     )
 
     # 4. Payroll, BD & Garments
@@ -111,18 +102,23 @@ class ResConfigSettings(models.TransientModel):
         default=True,
         config_parameter='srijon_hr.revenue_stamp_enabled',
     )
-    srijon_revenue_stamp_threshold = fields.Float(
-        string='Revenue Stamp Threshold (BDT)',
-        default=10000.0,
-        config_parameter='srijon_hr.revenue_stamp_threshold',
+    srijon_absent_on_gross = fields.Boolean(
+        string='Deduct Absence from Gross',
+        default=False,
+        config_parameter='srijon_hr.absent_on_gross',
     )
-    srijon_revenue_stamp_amount = fields.Float(
-        string='Revenue Stamp Amount (BDT)',
-        default=10.0,
-        config_parameter='srijon_hr.revenue_stamp_amount',
-    )
-    srijon_exclude_held_up = fields.Boolean(
-        string='Exclude Salary Held Up from Payment Sheets',
+    srijon_require_attendance_lock = fields.Boolean(
+        string='Payroll Requires Locked Attendance',
         default=True,
-        config_parameter='srijon_hr.exclude_held_up',
+        config_parameter='srijon_hr.require_attendance_lock',
+    )
+    srijon_payroll_accounting = fields.Boolean(
+        string='Post Payroll to Accounting',
+        default=True,
+        config_parameter='srijon_hr.payroll_accounting',
+    )
+    srijon_net_variation_percent = fields.Float(
+        string='Flag Net Pay Change Above (%)',
+        default=20.0,
+        config_parameter='srijon_hr.net_variation_percent',
     )

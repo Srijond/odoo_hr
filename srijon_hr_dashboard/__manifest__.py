@@ -1,6 +1,6 @@
 {
     'name': 'Srijon HR Dashboard',
-    'version': '20.0.1.0.0',
+    'version': '20.0.2.0.0',
     'category': 'Human Resources',
     'summary': 'Modern executive HR, Attendance & Payroll dashboard set as home page',
     'author': 'Srijon HR / Custom',

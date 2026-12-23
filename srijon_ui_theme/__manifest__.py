@@ -1,6 +1,6 @@
 {
     'name': 'Srijon Reusable UI Theme',
-    'version': '20.0.1.0.0',
+    'version': '20.0.2.0.0',
     'category': 'Technical',
     'summary': 'Modern backend theme, left navigation drawer, slide-out chatter drawer, sticky save button, and list serial numbers',
     'author': 'Srijon HR / Custom',

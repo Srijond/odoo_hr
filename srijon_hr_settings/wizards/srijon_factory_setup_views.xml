@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="srijon_factory_setup_view_form" model="ir.ui.view">
+        <field name="name">srijon.factory.setup.form</field>
+        <field name="model">srijon.factory.setup</field>
+        <field name="arch" type="xml">
+            <form string="Factory Setup">
+                <group>
+                    <group string="Company">
+                        <field name="company_id" options="{'no_open': True}"/>
+                        <field name="set_country"/>
+                        <field name="set_calendar"/>
+                        <field name="apply_calendar" invisible="not set_calendar"/>
+                        <field name="default_shift_id"/>
+                    </group>
+                    <group string="Payroll and Leave">
+                        <field name="set_accounts"/>
+                        <field name="set_leaves"/>
+                        <field name="set_holidays"/>
+                        <field name="holiday_year" invisible="not set_holidays" options="{'format': false}"/>
+                    </group>
+                </group>
+                <div invisible="not set_holidays" class="text-muted mb-2">
+                    Government list. Remove the days your factory works, and correct the Eid dates after the moon sighting.
+                </div>
+                <field name="holiday_ids" invisible="not set_holidays">
+                    <list editable="bottom"><field name="date"/><field name="name"/></list>
+                </field>
+                <footer>
+                    <button name="action_apply" type="object" string="Apply" class="btn-primary"/>
+                    <button special="cancel" string="Cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="srijon_factory_setup_action" model="ir.actions.act_window">
+        <field name="name">Factory Setup</field>
+        <field name="res_model">srijon.factory.setup</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <menuitem id="menu_srijon_factory_setup" name="Factory Setup" parent="srijon_hr_dashboard.menu_shd_settings"
+        action="srijon_factory_setup_action" sequence="0" groups="hr.group_hr_manager"/>
+</odoo>
