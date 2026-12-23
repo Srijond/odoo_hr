@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="lc_application_view_form" model="ir.ui.view">
+        <field name="name">lc.application.view.form</field>
+        <field name="model">lc.application</field>
+        <field name="inherit_id" ref="lc_flow.view_lc_application_form"/>
+        <field name="arch" type="xml">
+            <field name="lc_type_id" position="after">
+                <field name="export_lc_id" groups="srijon_export_lc.group_export_user" readonly="state in ('closed', 'cancelled')"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="lc_application_view_search" model="ir.ui.view">
+        <field name="name">lc.application.view.search</field>
+        <field name="model">lc.application</field>
+        <field name="inherit_id" ref="lc_flow.view_lc_application_search"/>
+        <field name="arch" type="xml">
+            <filter name="draft_submitted" position="after">
+                <separator/>
+                <filter name="back_to_back" string="Back-to-Back" domain="[('export_lc_id', '!=', False)]" groups="srijon_export_lc.group_export_user"/>
+            </filter>
+            <filter name="group_state" position="after">
+                <filter name="group_export_lc" string="Export LC" context="{'group_by': 'export_lc_id'}" groups="srijon_export_lc.group_export_user"/>
+            </filter>
+        </field>
+    </record>
+
+    <record id="back_to_back_lc_action" model="ir.actions.act_window">
+        <field name="name">Back-to-Back LCs</field>
+        <field name="res_model">lc.application</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('export_lc_id', '!=', False)]</field>
+    </record>
+</odoo>

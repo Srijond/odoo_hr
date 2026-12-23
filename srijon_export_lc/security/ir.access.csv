@@ -1,0 +1,48 @@
+id,name,model_id,group_id/id,operation,domain
+access_export_lc_user,export.lc.user,export.lc,srijon_export_lc.group_export_user,cru,
+access_export_lc_manager,export.lc.manager,export.lc,srijon_export_lc.group_export_manager,crud,
+rule_export_lc_company,export.lc multi-company,export.lc,,crud,"[('company_id', 'in', company_ids)]"
+access_export_lc_amendment_user,export.lc.amendment.user,export.lc.amendment,srijon_export_lc.group_export_user,cru,
+access_export_lc_amendment_manager,export.lc.amendment.manager,export.lc.amendment,srijon_export_lc.group_export_manager,crud,
+rule_export_lc_amendment_company,export.lc.amendment multi-company,export.lc.amendment,,crud,"[('company_id', 'in', company_ids)]"
+access_export_utilization_declaration_user,export.utilization.declaration.user,export.utilization.declaration,srijon_export_lc.group_export_user,cru,
+access_export_utilization_declaration_manager,export.utilization.declaration.manager,export.utilization.declaration,srijon_export_lc.group_export_manager,crud,
+rule_export_utilization_declaration_company,export.utilization.declaration multi-company,export.utilization.declaration,,crud,"[('company_id', 'in', company_ids)]"
+access_export_shipment_user,export.shipment.user,export.shipment,srijon_export_lc.group_export_user,cru,
+access_export_shipment_manager,export.shipment.manager,export.shipment,srijon_export_lc.group_export_manager,crud,
+rule_export_shipment_company,export.shipment multi-company,export.shipment,,crud,"[('company_id', 'in', company_ids)]"
+access_export_bank_submission_user,export.bank.submission.user,export.bank.submission,srijon_export_lc.group_export_user,cru,
+access_export_bank_submission_manager,export.bank.submission.manager,export.bank.submission,srijon_export_lc.group_export_manager,crud,
+rule_export_bank_submission_company,export.bank.submission multi-company,export.bank.submission,,crud,"[('company_id', 'in', company_ids)]"
+access_export_proceeds_realization_user,export.proceeds.realization.user,export.proceeds.realization,srijon_export_lc.group_export_user,cru,
+access_export_proceeds_realization_manager,export.proceeds.realization.manager,export.proceeds.realization,srijon_export_lc.group_export_manager,crud,
+rule_export_proceeds_realization_company,export.proceeds.realization multi-company,export.proceeds.realization,,crud,"[('company_id', 'in', company_ids)]"
+access_export_cash_incentive_user,export.cash.incentive.user,export.cash.incentive,srijon_export_lc.group_export_user,cru,
+access_export_cash_incentive_manager,export.cash.incentive.manager,export.cash.incentive,srijon_export_lc.group_export_manager,crud,
+rule_export_cash_incentive_company,export.cash.incentive multi-company,export.cash.incentive,,crud,"[('company_id', 'in', company_ids)]"
+access_export_utilization_declaration_line_user,export.utilization.declaration.line.user,export.utilization.declaration.line,srijon_export_lc.group_export_user,crud,
+rule_export_utilization_declaration_line_company,export.utilization.declaration.line multi-company,export.utilization.declaration.line,,crud,"[('ud_id.company_id', 'in', company_ids)]"
+access_export_shipment_line_user,export.shipment.line.user,export.shipment.line,srijon_export_lc.group_export_user,crud,
+rule_export_shipment_line_company,export.shipment.line multi-company,export.shipment.line,,crud,"[('shipment_id.company_id', 'in', company_ids)]"
+access_export_packing_line_user,export.packing.line.user,export.packing.line,srijon_export_lc.group_export_user,crud,
+rule_export_packing_line_company,export.packing.line multi-company,export.packing.line,,crud,"[('shipment_id.company_id', 'in', company_ids)]"
+access_export_document_user,export.document.user,export.document,srijon_export_lc.group_export_user,crud,
+rule_export_document_company,export.document multi-company,export.document,,crud,"[('shipment_id.company_id', 'in', company_ids)]"
+access_export_proceeds_realization_line_user,export.proceeds.realization.line.user,export.proceeds.realization.line,srijon_export_lc.group_export_user,crud,
+rule_export_proceeds_realization_line_company,export.proceeds.realization.line multi-company,export.proceeds.realization.line,,crud,"[('company_id', 'in', company_ids)]"
+access_export_realization_head_user,export.realization.head.user,export.realization.head,srijon_export_lc.group_export_user,r,
+access_export_realization_head_manager,export.realization.head.manager,export.realization.head,srijon_export_lc.group_export_manager,crud,
+access_export_incentive_scheme_user,export.incentive.scheme.user,export.incentive.scheme,srijon_export_lc.group_export_user,r,
+access_export_incentive_scheme_manager,export.incentive.scheme.manager,export.incentive.scheme,srijon_export_lc.group_export_manager,crud,
+access_export_document_template_user,export.document.template.user,export.document.template,srijon_export_lc.group_export_user,r,
+access_export_document_template_manager,export.document.template.manager,export.document.template,srijon_export_lc.group_export_manager,crud,
+access_export_lc_document_user,export.lc.document.user,export.lc.document,srijon_export_lc.group_export_user,crud,
+rule_export_lc_document_company,export.lc.document multi-company,export.lc.document,,crud,"[('export_lc_id.company_id', 'in', company_ids)]"
+access_export_lc_import_user,export.lc.import.user,export.lc.import,srijon_export_lc.group_export_user,crud,
+access_export_lc_import_document_user,export.lc.import.document.user,export.lc.import.document,srijon_export_lc.group_export_user,crud,
+access_export_packing_import_user,export.packing.import.user,export.packing.import,srijon_export_lc.group_export_user,crud,
+access_export_packing_import_item_user,export.packing.import.item.user,export.packing.import.item,srijon_export_lc.group_export_user,crud,
+access_export_utilization_declaration_garment_user,export.utilization.declaration.garment.user,export.utilization.declaration.garment,srijon_export_lc.group_export_user,crud,
+rule_export_utilization_declaration_garment_company,export.utilization.declaration.garment multi-company,export.utilization.declaration.garment,,crud,"[('ud_id.company_id', 'in', company_ids)]"
+access_export_utilization_declaration_consumption_user,export.utilization.declaration.consumption.user,export.utilization.declaration.consumption,srijon_export_lc.group_export_user,crud,
+rule_export_utilization_declaration_consumption_company,export.utilization.declaration.consumption multi-company,export.utilization.declaration.consumption,,crud,"[('garment_id.ud_id.company_id', 'in', company_ids)]"

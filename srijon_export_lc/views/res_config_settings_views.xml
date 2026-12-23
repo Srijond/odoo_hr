@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="lc_flow.res_config_settings_view_form_lc_flow"/>
+        <field name="arch" type="xml">
+            <app name="lc_flow" position="inside">
+                <block title="Export LC Rules" name="export_rules">
+                    <setting id="export_btb_limit_percent_setting" string="BTB Limit (%)" help="Share of an Export LC that may be used for back-to-back import LCs.">
+                        <field name="export_btb_limit_percent"/>
+                    </setting>
+                    <setting id="export_realization_days_setting" string="Realization Period (Days)" help="Days after shipment to receive the export proceeds.">
+                        <field name="export_realization_days"/>
+                    </setting>
+                    <setting id="export_incentive_claim_days_setting" string="Incentive Claim Period (Days)" help="Days after realization to claim a cash incentive.">
+                        <field name="export_incentive_claim_days"/>
+                    </setting>
+                    <setting id="export_rex_number_setting" string="REX No." help="Registered Exporter number for the EU origin declaration on the commercial invoice.">
+                        <field name="export_rex_number"/>
+                    </setting>
+                </block>
+                <block title="Export Accounting Defaults" name="export_accounts">
+                    <setting id="export_bill_purchase_account_id_setting" string="Bill Purchase (FDBP) Loan Account" help="Liability for money advanced by the bank against export documents.">
+                        <field name="export_bill_purchase_account_id"/>
+                    </setting>
+                    <setting id="export_short_realization_account_id_setting" string="Short Realization Account" help="Expense for amounts the buyer did not pay.">
+                        <field name="export_short_realization_account_id"/>
+                    </setting>
+                    <setting id="export_commission_account_id_setting" string="Export Commission Account" help="Expense for buying house or agent commission.">
+                        <field name="export_commission_account_id"/>
+                    </setting>
+                    <setting id="export_incentive_receivable_account_id_setting" string="Cash Incentive Receivable Account" help="Asset for approved incentives not received yet.">
+                        <field name="export_incentive_receivable_account_id"/>
+                    </setting>
+                    <setting id="export_incentive_income_account_id_setting" string="Cash Incentive Income Account" help="Income from cash incentives.">
+                        <field name="export_incentive_income_account_id"/>
+                    </setting>
+                </block>
+            </app>
+        </field>
+    </record>
+</odoo>

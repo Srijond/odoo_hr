@@ -1,0 +1,259 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="export_shipment_view_list" model="ir.ui.view">
+        <field name="name">export.shipment.view.list</field>
+        <field name="model">export.shipment</field>
+        <field name="arch" type="xml">
+            <list decoration-muted="state == 'cancelled'">
+                <header>
+                    <button name="action_submit_to_bank" string="Submit to Bank" type="object"/>
+                </header>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="commercial_invoice_number"/>
+                <field name="commercial_invoice_date" optional="hide"/>
+                <field name="export_lc_id"/>
+                <field name="partner_id" string="Buyer"/>
+                <field name="exp_number" optional="show"/>
+                <field name="bl_awb_number" optional="show"/>
+                <field name="shipment_date"/>
+                <field name="total_qty" sum="Total"/>
+                <field name="total_cartons" optional="hide" sum="Total"/>
+                <field name="amount_total"/>
+                <field name="realized_amount" optional="hide"/>
+                <field name="outstanding_amount" optional="show"/>
+                <field name="presentation_deadline" optional="show"/>
+                <field name="realization_due_date" optional="show"/>
+                <field name="state" widget="badge" decoration-info="state in ('confirmed', 'shipped', 'submitted')" decoration-success="state == 'realized'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="export_shipment_view_form" model="ir.ui.view">
+        <field name="name">export.shipment.view.form</field>
+        <field name="model">export.shipment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_mark_shipped" string="Mark Shipped" type="object" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <field name="invoice_state" invisible="1"/>
+                    <button name="action_post_invoice" string="Post Invoice" type="object" class="btn-primary" groups="account.group_account_invoice" invisible="state != 'shipped' or invoice_state != 'draft'"/>
+                    <button name="action_submit_to_bank" string="Submit to Bank" type="object" class="btn-primary" invisible="state != 'shipped' or submission_id"/>
+                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'confirmed')"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state not in ('confirmed', 'cancelled')"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,shipped,submitted,realized"/>
+                </header>
+                <div class="alert alert-warning mb-0" role="alert" invisible="not is_delivery_mismatch">
+                    The delivered quantity does not match the invoiced quantity. Validate the delivery and select this shipment on it.
+                </div>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not discrepancy_count or state in ('draft', 'realized', 'cancelled')">
+                    <strong><field name="discrepancy_count"/> values do not match</strong> between the documents. See the Document Check tab before you go to the bank.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_invoice" type="object" class="oe_stat_button" icon="edit_square" invisible="not invoice_id">
+                            <div class="o_stat_info"><span class="o_stat_text">Customer Invoice</span><field name="payment_state" class="o_stat_value"/></div>
+                        </button>
+                        <button name="action_view_deliveries" type="object" class="oe_stat_button" icon="package_2" invisible="not picking_count"><field name="picking_count" widget="statinfo" string="Deliveries"/></button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group string="Invoice">
+                            <field name="export_lc_id" readonly="state != 'draft'"/>
+                            <field name="partner_id" string="Buyer"/>
+                            <field name="partner_shipping_id"/>
+                            <field name="buyer_shipment_number"/>
+                            <field name="export_type"/>
+                            <field name="commercial_invoice_number" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="commercial_invoice_date" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="exp_number" invisible="export_type != 'direct'"/>
+                            <field name="exp_date" invisible="export_type != 'direct'"/>
+                            <field name="shipping_bill_number" invisible="export_type != 'direct'"/>
+                            <field name="shipping_bill_date" invisible="export_type != 'direct'"/>
+                        </group>
+                        <group string="Transport">
+                            <field name="transport_mode"/>
+                            <field name="bl_awb_number"/>
+                            <field name="master_bl_awb_number" invisible="transport_mode == 'land'"/>
+                            <field name="forwarder_id" domain="['|', ('party_type', '=', 'shipping'), ('party_type', '=', False)]" context="{'default_party_type': 'shipping', 'default_is_company': True}"/>
+                            <field name="shipment_date" readonly="state not in ('draft', 'confirmed')"/>
+                            <field name="vessel_flight_name"/>
+                            <field name="container_number"/>
+                            <field name="pol_id"/>
+                            <field name="pod_id"/>
+                            <field name="final_destination"/>
+                            <field name="etd"/>
+                            <field name="eta"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Invoice Lines" name="lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="export_lc_id" column_invisible="True"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="sale_line_id"/>
+                                    <field name="buyer_order_number" optional="show"/>
+                                    <field name="product_id" optional="hide"/>
+                                    <field name="color" optional="show"/>
+                                    <field name="size" optional="show"/>
+                                    <field name="hs_code" optional="show"/>
+                                    <field name="ordered_qty"/>
+                                    <field name="delivered_qty" optional="show"/>
+                                    <field name="product_qty" sum="Total"/>
+                                    <field name="uom_id" groups="uom.group_uom"/>
+                                    <field name="pcs_per_carton" optional="show"/>
+                                    <field name="price_unit"/>
+                                    <field name="price_subtotal" sum="Total"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="currency_id" invisible="1"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Packing List" name="packing">
+                            <div class="d-flex gap-2 mb-2" invisible="state not in ('draft', 'confirmed')">
+                                <button name="action_import_packing_list" string="Import from File" type="object" class="btn-primary"/>
+                                <button name="action_generate_packing_list" string="Generate from Pcs per Carton" type="object" class="btn-secondary" invisible="packing_line_ids"/>
+                                <button name="action_generate_packing_list" string="Generate from Pcs per Carton" type="object" class="btn-secondary" confirm="The current packing list will be deleted and generated again. Continue?" invisible="not packing_line_ids"/>
+                            </div>
+                            <field name="has_country_groups" invisible="1"/>
+                            <field name="packing_line_ids" readonly="state not in ('draft', 'confirmed')" context="{'no_serial_number': True}">
+                                <list editable="bottom">
+                                    <field name="shipment_id" column_invisible="True"/>
+                                    <field name="carton_series" optional="hide"/>
+                                    <field name="carton_from" string="From" width="60px"/>
+                                    <field name="carton_to" string="To" width="60px"/>
+                                    <field name="carton_count" width="75px"/>
+                                    <field name="country_group" optional="show" width="125px"/>
+                                    <field name="sub_order_number" string="Sub-Order" optional="show" width="95px"/>
+                                    <field name="gsp_code" optional="hide"/>
+                                    <field name="shipment_line_id" width="190px"/>
+                                    <field name="color" optional="hide"/>
+                                    <field name="size" optional="show" width="60px"/>
+                                    <field name="qty_per_carton" string="Qty / Ctn" width="85px"/>
+                                    <field name="total_qty" sum="Total"/>
+                                    <field name="net_weight" string="Net kg / Ctn" decoration-muted="not net_weight" width="110px"/>
+                                    <field name="gross_weight" string="Gross kg / Ctn" decoration-muted="not gross_weight" width="120px"/>
+                                    <field name="length" optional="hide"/>
+                                    <field name="width" optional="hide"/>
+                                    <field name="height" optional="hide"/>
+                                    <field name="cbm" sum="Total"/>
+                                </list>
+                            </field>
+                            <group>
+                                <group><field name="total_qty"/><field name="total_cartons"/><field name="total_cbm"/></group>
+                                <group><field name="total_net_weight"/><field name="total_gross_weight"/><field name="is_invoice_by_country_group" invisible="not has_country_groups"/></group>
+                            </group>
+                        </page>
+                        <page string="Document Check" name="document_check">
+                            <field name="document_check_html" nolabel="1"/>
+                            <p class="text-muted">Enter the values exactly as printed on each document.</p>
+                            <group>
+                                <group string="EXP Form" invisible="export_type != 'direct'">
+                                    <field name="exp_amount" string="Invoice Value" readonly="state in ('realized', 'cancelled')"/>
+                                    <field name="exp_fob_amount" readonly="state in ('realized', 'cancelled')"/>
+                                    <field name="exp_freight_amount" readonly="state in ('realized', 'cancelled')"/>
+                                    <field name="exp_insurance_amount" readonly="state in ('realized', 'cancelled')"/>
+                                    <field name="exp_cmt_amount" readonly="state in ('realized', 'cancelled')"/>
+                                </group>
+                                <group string="Shipping Bill" invisible="export_type != 'direct'">
+                                    <field name="shipping_bill_amount" string="Invoice Value" readonly="state in ('realized', 'cancelled')"/>
+                                    <field name="shipping_bill_gross_weight" string="Gross Weight (kg)" readonly="state in ('realized', 'cancelled')"/>
+                                    <field name="shipping_bill_rate" readonly="state in ('realized', 'cancelled')"/>
+                                    <field name="shipping_bill_ud_number" string="UD No." readonly="state in ('realized', 'cancelled')"/>
+                                </group>
+                                <group string="B/L, AWB or Truck Receipt">
+                                    <field name="transport_consignee" readonly="state in ('realized', 'cancelled')"/>
+                                    <field name="transport_destination_id" readonly="state in ('realized', 'cancelled')"/>
+                                    <field name="transport_cartons" readonly="state in ('realized', 'cancelled')"/>
+                                    <field name="transport_gross_weight" string="Gross Weight (kg)" readonly="state in ('realized', 'cancelled')"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Bank Documents" name="documents">
+                            <field name="document_ids" readonly="state in ('submitted', 'realized', 'cancelled')">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="document_number"/>
+                                    <field name="document_date"/>
+                                    <field name="original_count"/>
+                                    <field name="copy_count"/>
+                                    <field name="is_required"/>
+                                    <field name="is_ready" widget="boolean_toggle"/>
+                                    <field name="clause" optional="show"/>
+                                    <field name="attachment_ids" widget="many2many_binary" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Realization" name="realization">
+                            <group>
+                                <group>
+                                    <field name="submission_id" readonly="1"/>
+                                    <field name="presentation_deadline"/>
+                                    <field name="realization_due_date"/>
+                                </group>
+                                <group>
+                                    <field name="realized_amount"/>
+                                    <field name="outstanding_amount"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Other Info" name="other">
+                            <group>
+                                <group>
+                                    <field name="cnf_agent_id" domain="['|', ('party_type', '=', 'cnf_agent'), ('party_type', '=', False)]" context="{'default_party_type': 'cnf_agent'}"/>
+                                    <field name="company_id" groups="base.group_multi_company"/>
+                                </group>
+                                <group>
+                                    <field name="rex_origin_criterion" invisible="not rex_origin_criterion"/>
+                                    <field name="shipping_marks"/>
+                                    <field name="notes"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="export_shipment_view_search" model="ir.ui.view">
+        <field name="name">export.shipment.view.search</field>
+        <field name="model">export.shipment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="commercial_invoice_number" string="Invoice / EXP / B/L" filter_domain="['|', '|', '|', ('commercial_invoice_number', 'ilike', self), ('exp_number', 'ilike', self), ('bl_awb_number', 'ilike', self), ('name', 'ilike', self)]"/>
+                <field name="export_lc_id"/>
+                <field name="partner_id"/>
+                <filter name="to_ship" string="To Ship" domain="[('state', 'in', ('draft', 'confirmed'))]"/>
+                <filter name="to_submit" string="To Submit to Bank" domain="[('state', '=', 'shipped')]"/>
+                <filter name="presentation_due" string="Documents Due in 7 Days" domain="[('state', '=', 'shipped'), ('presentation_deadline', '&lt;=', 'today +7d')]"/>
+                <filter name="outstanding" string="Payment Pending" domain="[('outstanding_amount', '&gt;', 0)]"/>
+                <filter name="overdue" string="Realization Overdue" domain="[('outstanding_amount', '&gt;', 0), ('realization_due_date', '&lt;', 'today')]"/>
+                <separator/>
+                <filter name="shipment_date" date="shipment_date"/>
+                <group>
+                    <filter name="group_buyer" string="Buyer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_lc" string="Export LC" context="{'group_by': 'export_lc_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Shipment Month" context="{'group_by': 'shipment_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="export_shipment_action" model="ir.actions.act_window">
+        <field name="name">Export Shipments</field>
+        <field name="res_model">export.shipment</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No export shipment yet</p>
+            <p>Open an active Export LC and click Create Shipment to invoice the remaining order quantities.</p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="export_realization_head_view_list" model="ir.ui.view">
+        <field name="name">export.realization.head.view.list</field>
+        <field name="model">export.realization.head</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="kind"/>
+                <field name="account_id"/>
+                <field name="default_percent"/>
+                <field name="is_remainder"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="export_realization_head_action" model="ir.actions.act_window">
+        <field name="name">Realization Heads</field>
+        <field name="res_model">export.realization.head</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="export_incentive_scheme_view_list" model="ir.ui.view">
+        <field name="name">export.incentive.scheme.view.list</field>
+        <field name="model">export.incentive.scheme</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="rate_percent"/>
+                <field name="tax_percent"/>
+                <field name="circular_number"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="export_incentive_scheme_action" model="ir.actions.act_window">
+        <field name="name">Cash Incentive Schemes</field>
+        <field name="res_model">export.incentive.scheme</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Add the current cash incentive rates</p>
+            <p>Bangladesh Bank revises these rates by circular; add one line per scheme and period.</p>
+        </field>
+    </record>
+
+    <record id="export_document_template_view_list" model="ir.ui.view">
+        <field name="name">export.document.template.view.list</field>
+        <field name="model">export.document.template</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="export_type"/>
+                <field name="name"/>
+                <field name="original_count"/>
+                <field name="copy_count"/>
+                <field name="is_required"/>
+                <field name="is_always_included"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="export_document_template_action" model="ir.actions.act_window">
+        <field name="name">Export Document Checklist</field>
+        <field name="res_model">export.document.template</field>
+        <field name="view_mode">list</field>
+    </record>
+</odoo>

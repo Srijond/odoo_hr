@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_export_lc" model="ir.sequence">
+        <field name="name">Export LC</field>
+        <field name="code">export.lc</field>
+        <field name="prefix">ELC/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_export_lc_amendment" model="ir.sequence">
+        <field name="name">Export LC Amendment</field>
+        <field name="code">export.lc.amendment</field>
+        <field name="prefix">EAM/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_export_utilization_declaration" model="ir.sequence">
+        <field name="name">Utilization Declaration</field>
+        <field name="code">export.utilization.declaration</field>
+        <field name="prefix">UD/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_export_shipment" model="ir.sequence">
+        <field name="name">Export Shipment</field>
+        <field name="code">export.shipment</field>
+        <field name="prefix">EXP/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_export_bank_submission" model="ir.sequence">
+        <field name="name">Export Bank Submission</field>
+        <field name="code">export.bank.submission</field>
+        <field name="prefix">EBS/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_export_proceeds_realization" model="ir.sequence">
+        <field name="name">Export Realization</field>
+        <field name="code">export.proceeds.realization</field>
+        <field name="prefix">EPR/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+    <record id="seq_export_cash_incentive" model="ir.sequence">
+        <field name="name">Export Cash Incentive</field>
+        <field name="code">export.cash.incentive</field>
+        <field name="prefix">ECI/%(year)s/</field>
+        <field name="padding">4</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

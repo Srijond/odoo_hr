@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_bank_forwarding_letter">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout" company="doc.company_id">
+                    <t t-call="srijon_export_lc.export_document_font"/>
+                    <div class="page o_export_document">
+                        <h3 class="text-center mb-3">BANK FORWARDING LETTER</h3>
+                        <p><strong>Date:</strong> <span t-field="doc.submission_date"/><br/><strong>Ref:</strong> <span t-field="doc.name"/></p>
+                        <p>To<br/>The Manager, Foreign Exchange<br/><div t-field="doc.bank_id" t-options='{"widget": "contact", "fields": ["name", "address"], "no_marker": True}'/></p>
+                        <p>
+                            <strong>Subject: Submission of export documents for <span t-field="doc.amount_total"/> under
+                            <span t-out="'Sales Contract' if doc.export_lc_id.document_type == 'sales_contract' else 'Export LC'"/> No. <span t-out="doc.export_lc_id.display_name"/></strong>
+                        </p>
+                        <p>Dear Sir / Madam,<br/>Please find the following export documents for negotiation / collection:</p>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light"><tr><th>Invoice No.</th><th>Date</th><th>EXP No.</th><th>B/L, AWB, Truck Receipt</th><th>Shipment Date</th><th class="text-end">Value</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="doc.shipment_ids" t-as="shipment">
+                                    <td><span t-field="shipment.commercial_invoice_number"/></td>
+                                    <td><span t-field="shipment.commercial_invoice_date"/></td>
+                                    <td><span t-field="shipment.exp_number"/></td>
+                                    <td><span t-field="shipment.bl_awb_number"/></td>
+                                    <td><span t-field="shipment.shipment_date"/></td>
+                                    <td class="text-end"><span t-field="shipment.amount_total"/></td>
+                                </tr>
+                                <tr class="fw-bold"><td colspan="5">Total</td><td class="text-end"><span t-field="doc.amount_total"/></td></tr>
+                            </tbody>
+                        </table>
+                        <table class="table table-sm table-bordered w-75">
+                            <thead class="table-light"><tr><th>Documents Enclosed</th><th class="text-end">Originals</th><th class="text-end">Copies</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="doc._get_document_summary()" t-as="document">
+                                    <td t-out="document[0]"/><td class="text-end" t-out="document[1]"/><td class="text-end" t-out="document[2]"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p>Please send the documents to the issuing bank and credit the proceeds to our account on realization.</p>
+                        <div class="text-end mt-5 pt-4" style="page-break-inside: avoid;">
+                            <span>For <strong t-field="doc.company_id.name"/></span><br/><br/><br/>
+                            <span class="border-top pt-1">Authorized Signature</span>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_realization_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout" company="doc.company_id">
+                    <t t-call="srijon_export_lc.export_document_font"/>
+                    <div class="page o_export_document">
+                        <h3 class="text-center mb-3">EXPORT PROCEEDS REALIZATION STATEMENT</h3>
+                        <table class="table table-sm table-bordered">
+                            <tr><th>Bank Submission</th><td><span t-field="doc.submission_id"/></td></tr>
+                            <tr><th>Export LC</th><td><span t-field="doc.export_lc_id"/></td></tr>
+                            <tr><th>Buyer</th><td><span t-field="doc.partner_id.name"/></td></tr>
+                            <tr><th>Realization Date</th><td><span t-field="doc.realization_date"/></td></tr>
+                            <tr t-if="doc.prc_number"><th>PRC No.</th><td><span t-field="doc.prc_number"/></td></tr>
+                            <tr><th>Amount Settled</th><td><span t-field="doc.amount_currency"/></td></tr>
+                            <tr><th>Bank Rate</th><td><span t-field="doc.exchange_rate"/></td></tr>
+                        </table>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light"><tr><th>Head</th><th class="text-end">Amount</th><th class="text-end">Rate</th><th class="text-end">Company Currency</th></tr></thead>
+                            <tbody>
+                                <tr t-foreach="doc.line_ids" t-as="line">
+                                    <td><span t-field="line.head_id.name"/></td>
+                                    <td class="text-end"><span t-field="line.amount_currency"/></td>
+                                    <td class="text-end"><span t-field="line.rate"/></td>
+                                    <td class="text-end"><span t-field="line.amount_company"/></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td>Total</td><td class="text-end"><span t-field="doc.distributed_amount"/></td><td/><td class="text-end"><span t-field="doc.amount_company"/></td>
+                                </tr>
+                                <tr><td colspan="3">Exchange Gain / (Loss)</td><td class="text-end"><span t-field="doc.exchange_difference"/></td></tr>
+                            </tbody>
+                        </table>
+                        <div class="text-end mt-5 pt-4" style="page-break-inside: avoid;">
+                            <span>For <strong t-field="doc.company_id.name"/></span><br/><br/><br/>
+                            <span class="border-top pt-1">Authorized Signature</span>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

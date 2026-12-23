@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="head_bill_purchase" model="export.realization.head">
+        <field name="name">Bill Purchase (FDBP) Repayment</field>
+        <field name="kind">bill_purchase</field>
+        <field name="sequence">10</field>
+    </record>
+    <record id="head_btb_fund" model="export.realization.head">
+        <field name="name">BTB Payment Fund</field>
+        <field name="kind">bank</field>
+        <field name="sequence">20</field>
+    </record>
+    <record id="head_erq" model="export.realization.head">
+        <field name="name">ERQ Account</field>
+        <field name="kind">bank</field>
+        <field name="sequence">30</field>
+    </record>
+    <record id="head_bank_charge" model="export.realization.head">
+        <field name="name">Bank Charges</field>
+        <field name="kind">charge</field>
+        <field name="sequence">40</field>
+    </record>
+    <record id="head_commission" model="export.realization.head">
+        <field name="name">Buying Commission</field>
+        <field name="kind">charge</field>
+        <field name="sequence">50</field>
+    </record>
+    <record id="head_source_tax" model="export.realization.head">
+        <field name="name">Source Tax on Export</field>
+        <field name="kind">tax</field>
+        <field name="sequence">60</field>
+    </record>
+    <record id="head_short_realization" model="export.realization.head">
+        <field name="name">Short Realization</field>
+        <field name="kind">short</field>
+        <field name="sequence">70</field>
+    </record>
+    <record id="head_bdt_account" model="export.realization.head">
+        <field name="name">Current Account (Company Currency)</field>
+        <field name="kind">bank</field>
+        <field name="sequence">80</field>
+        <field name="is_remainder" eval="True"/>
+    </record>
+</odoo>

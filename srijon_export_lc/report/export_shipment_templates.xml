@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- System font: wkhtmltopdf sometimes prints blank text when a web font loads too late -->
+    <template id="export_document_font">
+        <style>.o_export_document, .o_export_document * { font-family: Helvetica, Arial, sans-serif !important; }</style>
+    </template>
+
+    <template id="export_shipment_header">
+        <div class="row mb-3">
+            <div class="col-6">
+                <table class="table table-sm table-bordered">
+                    <tr><th style="width: 38%;">Invoice No.</th><td><span t-field="doc.commercial_invoice_number"/> dated <span t-field="doc.commercial_invoice_date"/></td></tr>
+                    <tr><th t-out="'Sales Contract' if doc.export_lc_id.document_type == 'sales_contract' else 'Export LC'"/><td><span t-out="doc.export_lc_id.display_name"/> dated <span t-field="doc.export_lc_id.issue_date"/></td></tr>
+                    <t t-set="orders" t-value="doc.line_ids.order_id"/>
+                    <tr t-if="any(orders.mapped('buyer_style_number'))"><th>Style No.</th><td><span t-out="', '.join(dict.fromkeys(filter(None, orders.mapped('buyer_style_number'))))"/></td></tr>
+                    <tr t-if="any(orders.mapped('buyer_collection'))"><th>Collection</th><td><span t-out="', '.join(dict.fromkeys(filter(None, orders.mapped('buyer_collection'))))"/></td></tr>
+                    <tr t-if="doc.buyer_shipment_number"><th>Shipment No.</th><td><span t-field="doc.buyer_shipment_number"/></td></tr>
+                    <tr t-if="doc.exp_number"><th>EXP No.</th><td><span t-field="doc.exp_number"/> <t t-if="doc.exp_date">dated <span t-field="doc.exp_date"/></t></td></tr>
+                    <tr t-if="doc.export_lc_id.customer_export_lc_number"><th>Customer's Export LC</th><td><span t-field="doc.export_lc_id.customer_export_lc_number"/></td></tr>
+                    <tr t-if="doc.export_lc_id.customer_ud_number"><th>Customer's UD</th><td><span t-field="doc.export_lc_id.customer_ud_number"/></td></tr>
+                    <tr t-if="doc.export_lc_id.issuing_bank_id"><th>Issuing Bank</th><td><span t-field="doc.export_lc_id.issuing_bank_id.name"/></td></tr>
+                    <tr t-if="doc.export_lc_id.lien_bank_id"><th>Negotiating Bank</th><td><span t-field="doc.export_lc_id.lien_bank_id.name"/></td></tr>
+                </table>
+            </div>
+            <div class="col-6">
+                <table class="table table-sm table-bordered">
+                    <tr><th style="width: 38%;">Buyer</th><td><div t-field="doc.partner_id" t-options='{"widget": "contact", "fields": ["name", "address"], "no_marker": True}'/></td></tr>
+                    <tr t-if="doc.partner_shipping_id and doc.partner_shipping_id != doc.partner_id"><th>Delivery Address</th><td><div t-field="doc.partner_shipping_id" t-options='{"widget": "contact", "fields": ["name", "address"], "no_marker": True}'/></td></tr>
+                    <tr t-if="doc.export_lc_id.notify_party_id"><th>Notify Party</th><td><div t-field="doc.export_lc_id.notify_party_id" t-options='{"widget": "contact", "fields": ["name", "address"], "no_marker": True}'/></td></tr>
+                    <tr t-if="doc.master_bl_awb_number"><th>Master B/L or AWB</th><td><span t-field="doc.master_bl_awb_number"/></td></tr>
+                    <tr t-if="doc.bl_awb_number"><th>B/L, AWB, Truck Receipt</th><td><span t-field="doc.bl_awb_number"/> <t t-if="doc.shipment_date">dated <span t-field="doc.shipment_date"/></t></td></tr>
+                    <tr t-if="doc.vessel_flight_name"><th>Vessel / Flight / Truck</th><td><span t-field="doc.vessel_flight_name"/></td></tr>
+                    <tr t-if="doc.pol_id or doc.pod_id"><th>From / To</th><td><span t-out="' / '.join((doc.pol_id | doc.pod_id).mapped('name'))"/></td></tr>
+                    <tr t-if="doc.final_destination"><th>Final Destination</th><td><span t-field="doc.final_destination"/></td></tr>
+                    <tr t-if="doc.export_lc_id.incoterm_id"><th>Incoterm</th><td><span t-field="doc.export_lc_id.incoterm_id.code"/></td></tr>
+                </table>
+            </div>
+        </div>
+    </template>
+
+    <template id="export_shipment_goods">
+        <t t-set="has_color" t-value="any(doc.line_ids.mapped('color'))"/>
+        <t t-set="has_size" t-value="any(doc.line_ids.mapped('size'))"/>
+        <t t-set="has_hs_code" t-value="any(doc.line_ids.mapped('hs_code'))"/>
+        <table class="table table-sm table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Order No.</th>
+                    <th>Style / Description</th>
+                    <th t-if="has_color">Colour</th>
+                    <th t-if="has_size">Size</th>
+                    <th t-if="has_hs_code">HS Code</th>
+                    <th class="text-end">Quantity</th>
+                    <t t-if="show_price">
+                        <th class="text-end">Unit Price</th>
+                        <th class="text-end">Amount</th>
+                    </t>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="doc.line_ids" t-as="line">
+                    <td><span t-out="line.buyer_order_number or line.order_id.name"/></td>
+                    <td><span t-field="line.product_id.name"/></td>
+                    <td t-if="has_color"><span t-field="line.color"/></td>
+                    <td t-if="has_size"><span t-field="line.size"/></td>
+                    <td t-if="has_hs_code"><span t-field="line.hs_code"/></td>
+                    <td class="text-end"><span t-field="line.product_qty"/> <span t-field="line.uom_id.name"/></td>
+                    <t t-if="show_price">
+                        <td class="text-end"><span t-field="line.price_unit"/></td>
+                        <td class="text-end"><span t-field="line.price_subtotal"/></td>
+                    </t>
+                </tr>
+                <tr class="fw-bold">
+                    <td t-att-colspan="2 + has_color + has_size + has_hs_code">Total</td>
+                    <td class="text-end"><span t-field="doc.total_qty"/></td>
+                    <t t-if="show_price">
+                        <td/>
+                        <td class="text-end"><span t-field="doc.amount_total"/></td>
+                    </t>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="export_shipment_country_goods">
+        <t t-set="has_hs_code" t-value="any(doc.line_ids.mapped('hs_code'))"/>
+        <table class="table table-sm table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Order No.</th><th>Style / Description</th><th t-if="has_hs_code">HS Code</th><th>Country Group</th>
+                    <th class="text-end">Quantity</th><th class="text-end">Unit Price</th><th class="text-end">Amount</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="country_rows" t-as="row">
+                    <td><span t-out="row['order'].client_order_ref or row['order'].name"/></td>
+                    <td><span t-out="row['product'].name"/></td>
+                    <td t-if="has_hs_code"><span t-out="row['hs_code']"/></td>
+                    <td><span t-out="row['country_group']"/></td>
+                    <td class="text-end"><span t-out="'{:,.10g}'.format(row['quantity'])"/> <span t-out="row['uom'].name"/></td>
+                    <td class="text-end"><span t-out="row['price_unit']" t-options='{"widget": "float", "decimal_precision": "Product Price"}'/></td>
+                    <td class="text-end"><span t-out="row['amount']" t-options='{"widget": "monetary", "display_currency": doc.currency_id}'/></td>
+                </tr>
+                <tr class="fw-bold">
+                    <td t-att-colspan="3 + has_hs_code">Total</td>
+                    <td class="text-end"><span t-field="doc.total_qty"/></td>
+                    <td/>
+                    <td class="text-end"><span t-field="doc.amount_total"/></td>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+
+    <template id="report_commercial_invoice">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout" company="doc.company_id">
+                    <t t-call="srijon_export_lc.export_document_font"/>
+                    <div class="page o_export_document">
+                        <h3 class="text-center mb-3">COMMERCIAL INVOICE</h3>
+                        <t t-call="srijon_export_lc.export_shipment_header"/>
+                        <t t-set="country_rows" t-value="doc._get_country_group_summary()"/>
+                        <t t-if="country_rows" t-call="srijon_export_lc.export_shipment_country_goods"/>
+                        <t t-else="" t-call="srijon_export_lc.export_shipment_goods" show_price="True"/>
+                        <p>
+                            <strong>Payment:</strong>
+                            <t t-if="doc.export_lc_id.payment_timing == 'sight'">At sight</t>
+                            <t t-else=""><span t-field="doc.export_lc_id.usance_days"/> days</t>
+                            under <t t-out="'Sales Contract' if doc.export_lc_id.document_type == 'sales_contract' else 'Export LC'"/> No. <span t-out="doc.export_lc_id.display_name"/>
+                        </p>
+                        <p><strong>In words:</strong> <span t-out="doc._get_amount_in_words()"/></p>
+                        <p t-if="doc.total_cartons">
+                            <strong>Packing:</strong> <span t-field="doc.total_cartons"/> cartons,
+                            net <span t-field="doc.total_net_weight"/> kg, gross <span t-field="doc.total_gross_weight"/> kg, <span t-field="doc.total_cbm"/> CBM
+                        </p>
+                        <p t-if="doc.shipping_marks"><strong>Shipping Marks:</strong><br/><span t-field="doc.shipping_marks"/></p>
+                        <t t-set="account" t-value="doc.export_lc_id.bank_account_id"/>
+                        <p t-if="account">
+                            <strong>Our Bank:</strong> <span t-field="account.bank_name"/><t t-if="account.bank_bic">, SWIFT <span t-field="account.bank_bic"/></t>,
+                            A/C No. <span t-field="account.account_number"/>
+                        </p>
+                        <p>We certify that the goods are of Bangladesh origin and that this invoice is true and correct.</p>
+                        <p t-if="doc.export_lc_id.is_rex_declaration and doc.company_id.export_rex_number and doc.rex_origin_criterion">
+                            The exporter <span t-field="doc.company_id.name"/> (Number of Registered Exporter <span t-field="doc.company_id.export_rex_number"/>)
+                            of the products covered by this document declares that, except where otherwise clearly indicated, these products are of
+                            Bangladesh preferential origin according to rules of origin of the Generalised System of Preferences of the European Union
+                            and that the origin criterion met is <span t-field="doc.rex_origin_criterion"/>.
+                        </p>
+                        <div class="text-end mt-5 pt-4" style="page-break-inside: avoid;">
+                            <span>For <strong t-field="doc.company_id.name"/></span><br/><br/><br/>
+                            <span class="border-top pt-1">Authorized Signature</span>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_packing_list">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout" company="doc.company_id">
+                    <t t-call="srijon_export_lc.export_document_font"/>
+                    <div class="page o_export_document">
+                        <h3 class="text-center mb-3">PACKING LIST</h3>
+                        <t t-call="srijon_export_lc.export_shipment_header"/>
+                        <t t-set="matrix" t-value="doc.packing_line_ids._get_size_matrix()"/>
+                        <t t-set="has_country" t-value="any(doc.packing_line_ids.mapped('country_group'))"/>
+                        <t t-set="has_gsp" t-value="any(doc.packing_line_ids.mapped('gsp_code'))"/>
+                        <t t-set="has_sub_order" t-value="any(doc.packing_line_ids.mapped('sub_order_number'))"/>
+                        <t t-set="has_color" t-value="any(doc.packing_line_ids.mapped('color'))"/>
+                        <t t-set="items" t-value="doc.packing_line_ids.shipment_line_id"/>
+                        <t t-set="many_orders" t-value="len(items.order_id) > 1"/>
+                        <t t-set="many_styles" t-value="len(items.product_id.product_tmpl_id) > 1"/>
+                        <p class="mb-2" t-if="items and not (many_orders and many_styles)">
+                            <t t-if="not many_orders"><strong>Order No.:</strong> <span t-out="items.order_id.client_order_ref or items.order_id.name"/></t>
+                            <t t-if="not many_styles"><strong class="ms-3">Style:</strong> <span t-out="items.product_id.product_tmpl_id.name"/></t>
+                        </p>
+                        <table class="table table-sm table-bordered">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Carton No.</th><th t-if="many_orders">Order No.</th><th t-if="many_styles">Style</th>
+                                    <th t-if="has_country">Country Group</th><th t-if="has_gsp">GSP</th><th t-if="has_sub_order">Sub-Order</th>
+                                    <th t-if="has_color">Colour</th>
+                                    <th t-foreach="matrix['sizes']" t-as="size" class="text-end"><span t-out="size or 'Qty'"/></th>
+                                    <th class="text-end">Cartons</th><th class="text-end">Total Qty</th>
+                                    <th class="text-end">Net Wt (kg)</th><th class="text-end">Gross Wt (kg)</th><th>Size (cm)</th><th class="text-end">CBM</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="matrix['rows']" t-as="row" style="page-break-inside: avoid;">
+                                    <t t-set="line" t-value="row['line']"/>
+                                    <td class="text-nowrap"><span t-field="line.carton_from"/><t t-if="line.carton_to != line.carton_from"> - <span t-field="line.carton_to"/></t></td>
+                                    <td t-if="many_orders"><span t-out="line.shipment_line_id.buyer_order_number or line.shipment_line_id.order_id.name"/></td>
+                                    <td t-if="many_styles"><span t-field="line.shipment_line_id.product_id.name"/></td>
+                                    <td t-if="has_country"><span t-field="line.country_group"/></td>
+                                    <td t-if="has_gsp"><span t-field="line.gsp_code"/></td>
+                                    <td t-if="has_sub_order"><span t-field="line.sub_order_number"/></td>
+                                    <td t-if="has_color"><span t-field="line.color"/></td>
+                                    <td t-foreach="matrix['sizes']" t-as="size" class="text-end"><t t-if="row['quantities'].get(size)" t-out="'%g' % row['quantities'][size]"/></td>
+                                    <td class="text-end"><span t-if="row['is_first_of_carton']" t-field="line.carton_count"/></td>
+                                    <td class="text-end"><span t-out="'%g' % row['total_qty']"/></td>
+                                    <td class="text-end"><t t-if="row['net_weight']" t-out="'%.2f' % row['net_weight']"/></td>
+                                    <td class="text-end"><t t-if="row['gross_weight']" t-out="'%.2f' % row['gross_weight']"/></td>
+                                    <td class="text-nowrap"><t t-if="line.length" t-out="'%g x %g x %g' % (line.length, line.width, line.height)"/></td>
+                                    <td class="text-end"><t t-if="row['cbm']" t-out="'%.3f' % row['cbm']"/></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td t-att-colspan="1 + many_orders + many_styles + has_country + has_gsp + has_sub_order + has_color">Total</td>
+                                    <td t-foreach="matrix['sizes']" t-as="size" class="text-end"><span t-out="'%g' % sum(row['quantities'].get(size, 0.0) * row['line'].carton_count for row in matrix['rows'])"/></td>
+                                    <td class="text-end"><span t-field="doc.total_cartons"/></td>
+                                    <td class="text-end"><span t-out="'%.10g' % sum(row['total_qty'] for row in matrix['rows'])"/></td>
+                                    <td class="text-end"><span t-field="doc.total_net_weight"/></td>
+                                    <td class="text-end"><span t-field="doc.total_gross_weight"/></td>
+                                    <td/>
+                                    <td class="text-end"><span t-field="doc.total_cbm"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="small">Quantities per size are per carton; the totals are for all cartons.</p>
+                        <p t-if="doc.shipping_marks"><strong>Shipping Marks:</strong><br/><span t-field="doc.shipping_marks"/></p>
+                        <div class="text-end mt-5 pt-4" style="page-break-inside: avoid;">
+                            <span>For <strong t-field="doc.company_id.name"/></span><br/><br/><br/>
+                            <span class="border-top pt-1">Authorized Signature</span>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_bill_of_exchange">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout" company="doc.company_id">
+                    <t t-call="srijon_export_lc.export_document_font"/>
+                    <div class="page o_export_document">
+                        <h3 class="text-center mb-3">BILL OF EXCHANGE</h3>
+                        <t t-set="lc" t-value="doc.export_lc_id"/>
+                        <t t-set="payer" t-value="lc.issuing_bank_id or lc.partner_id"/>
+                        <t t-set="exchanges" t-value="[('FIRST', 'Second'), ('SECOND', 'First')]"/>
+                        <div t-foreach="exchanges" t-as="exchange" class="border p-3 mb-4" style="page-break-inside: avoid;">
+                            <table class="w-100 mb-3">
+                                <tr>
+                                    <td><strong>No.</strong> <span t-field="doc.commercial_invoice_number"/></td>
+                                    <td class="text-end"><strong>Date:</strong> <span t-field="doc.commercial_invoice_date"/></td>
+                                </tr>
+                                <tr><td colspan="2"><strong>Exchange for</strong> <span t-field="doc.amount_total"/></td></tr>
+                            </table>
+                            <p>
+                                <t t-if="lc.payment_timing == 'sight'">At sight</t>
+                                <t t-else="">At <span t-field="lc.usance_days"/> days</t>
+                                of this <strong t-out="exchange[0]"/> of Exchange (<span t-out="exchange[1]"/> of the same tenor and date being unpaid),
+                                pay to the order of <strong t-out="lc.lien_bank_id.name or '................................'"/>
+                                the sum of <strong t-out="doc._get_amount_in_words()"/>.
+                            </p>
+                            <p>
+                                Value received and drawn under
+                                <span t-out="'Sales Contract' if lc.document_type == 'sales_contract' else 'Export LC'"/> No. <strong t-out="lc.display_name"/>
+                                dated <span t-field="lc.issue_date"/><t t-if="lc.issuing_bank_id"> issued by <span t-field="lc.issuing_bank_id.name"/></t>.
+                            </p>
+                            <table class="w-100 mt-4">
+                                <tr>
+                                    <td class="w-50"><strong>To:</strong><div t-out="payer" t-options='{"widget": "contact", "fields": ["name", "address"], "no_marker": True}'/></td>
+                                    <td class="text-end align-bottom"><span class="border-top pt-1">For <span t-field="doc.company_id.name"/></span></td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_beneficiary_certificate">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout" company="doc.company_id">
+                    <t t-call="srijon_export_lc.export_document_font"/>
+                    <div class="page o_export_document">
+                        <h3 class="text-center mb-3">BENEFICIARY CERTIFICATE</h3>
+                        <t t-call="srijon_export_lc.export_shipment_header"/>
+                        <p>To whom it may concern,</p>
+                        <p>
+                            We, <strong t-field="doc.company_id.name"/>, certify that <span t-field="doc.total_qty"/> pcs / units of goods worth
+                            <strong t-field="doc.amount_total"/> were shipped under invoice <span t-field="doc.commercial_invoice_number"/>,
+                            that the goods conform to the terms of <span t-out="doc.export_lc_id.display_name"/>, and that one set of
+                            non-negotiable documents was sent to the buyer.
+                        </p>
+                        <p t-if="doc.notes" t-field="doc.notes"/>
+                        <div class="text-end mt-5 pt-4" style="page-break-inside: avoid;">
+                            <span>For <strong t-field="doc.company_id.name"/></span><br/><br/><br/>
+                            <span class="border-top pt-1">Authorized Signature</span>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_delivery_challan">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout" company="doc.company_id">
+                    <t t-call="srijon_export_lc.export_document_font"/>
+                    <div class="page o_export_document">
+                        <h3 class="text-center mb-3">DELIVERY CHALLAN / TRUCK RECEIPT</h3>
+                        <t t-call="srijon_export_lc.export_shipment_header"/>
+                        <t t-call="srijon_export_lc.export_shipment_goods" show_price="False"/>
+                        <p t-if="doc.total_cartons"><strong>Cartons / Rolls:</strong> <span t-field="doc.total_cartons"/>, gross weight <span t-field="doc.total_gross_weight"/> kg</p>
+                        <p>The goods above were received in good order and condition.</p>
+                        <div class="row mt-5 pt-4 text-center">
+                            <div class="col-4"><span class="border-top pt-1">Delivered By</span></div>
+                            <div class="col-4"><span class="border-top pt-1">Truck Driver</span></div>
+                            <div class="col-4"><span class="border-top pt-1">Received By (Seal &amp; Signature)</span></div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

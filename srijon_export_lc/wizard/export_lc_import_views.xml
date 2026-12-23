@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="export_lc_import_view_form" model="ir.ui.view">
+        <field name="name">export.lc.import.view.form</field>
+        <field name="model">export.lc.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="is_read" invisible="1"/>
+                <field name="export_lc_id" invisible="1"/>
+                <field name="lc_filename" invisible="1"/>
+                <group>
+                    <field name="lc_file" filename="lc_filename" options="{'accepted_file_extensions': '.pdf'}"/>
+                </group>
+                <p class="text-muted" invisible="is_read or warning_text">Choose the LC (MT700) from your bank. You can check and correct everything before it is saved.</p>
+                <div class="alert alert-warning" role="alert" invisible="not warning_text">
+                    <field name="warning_text" nolabel="1"/>
+                </div>
+                <div invisible="not is_read">
+                    <group>
+                        <group string="Buyer &amp; Value">
+                            <field name="buyer_name" invisible="not buyer_name"/>
+                            <field name="partner_id" required="is_read" readonly="export_lc_id" force_save="1" context="{'default_name': buyer_name, 'default_party_type': 'customer', 'default_is_company': True}"/>
+                            <field name="lc_number" required="is_read"/>
+                            <field name="currency_id" required="is_read"/>
+                            <field name="lc_amount" required="is_read"/>
+                            <field name="tolerance_percent"/>
+                            <field name="lc_type_id" required="is_read"/>
+                            <field name="incoterm_id"/>
+                        </group>
+                        <group string="Dates &amp; Shipment">
+                            <field name="issue_date" required="is_read"/>
+                            <field name="latest_shipment_date" required="is_read"/>
+                            <field name="expiry_date" required="is_read"/>
+                            <field name="presentation_days"/>
+                            <field name="partial_shipment" required="is_read"/>
+                            <field name="allow_transshipment"/>
+                            <field name="final_destination"/>
+                            <field name="transport_issuer"/>
+                            <field name="transport_consignee"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Required Documents" name="documents">
+                            <field name="document_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" width="180px"/>
+                                    <field name="original_count"/>
+                                    <field name="copy_count"/>
+                                    <field name="clause"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Sales Orders" name="orders">
+                            <field name="sale_order_ids">
+                                <list>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="name"/>
+                                    <field name="client_order_ref" string="Buyer PO"/>
+                                    <field name="amount_total" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Terms &amp; Conditions" name="conditions">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </div>
+                <footer>
+                    <button name="action_apply" string="Create Export LC" type="object" class="btn-primary" data-hotkey="q" invisible="not is_read or export_lc_id"/>
+                    <button name="action_apply" string="Fill Export LC" type="object" class="btn-primary" data-hotkey="q" invisible="not is_read or not export_lc_id"/>
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="export_lc_import_action" model="ir.actions.act_window">
+        <field name="name">New Export LC from File</field>
+        <field name="res_model">export.lc.import</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

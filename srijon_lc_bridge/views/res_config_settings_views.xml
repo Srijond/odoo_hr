@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- The same two settings are on the Import & LC page, which drives the shared theme. -->
+    <record id="res_config_settings_view_form_lc_bridge" model="ir.ui.view">
+        <field name="name">res.config.settings.form.srijon.lc.bridge</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="srijon_hr_settings.res_config_settings_view_form_srijon_hr"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='srijon_ui_block']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

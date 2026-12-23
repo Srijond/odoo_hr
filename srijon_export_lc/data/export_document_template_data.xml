@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="document_direct_commercial_invoice" model="export.document.template">
+        <field name="name">Commercial Invoice</field>
+        <field name="export_type">direct</field>
+        <field name="sequence">10</field>
+        <field name="original_count">3</field>
+        <field name="copy_count">5</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_direct_packing_list" model="export.document.template">
+        <field name="name">Packing List</field>
+        <field name="export_type">direct</field>
+        <field name="sequence">20</field>
+        <field name="original_count">3</field>
+        <field name="copy_count">5</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_direct_transport" model="export.document.template">
+        <field name="name">Bill of Lading / Air Waybill</field>
+        <field name="export_type">direct</field>
+        <field name="sequence">30</field>
+        <field name="original_count">3</field>
+        <field name="copy_count">3</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_direct_exp" model="export.document.template">
+        <field name="name">EXP Form</field>
+        <field name="is_always_included" eval="True"/>
+        <field name="export_type">direct</field>
+        <field name="sequence">40</field>
+        <field name="original_count">1</field>
+        <field name="copy_count">2</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_direct_bill_of_exchange" model="export.document.template">
+        <field name="name">Bill of Exchange</field>
+        <field name="export_type">direct</field>
+        <field name="sequence">50</field>
+        <field name="original_count">2</field>
+        <field name="copy_count">0</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_direct_origin" model="export.document.template">
+        <field name="name">Certificate of Origin</field>
+        <field name="export_type">direct</field>
+        <field name="sequence">60</field>
+        <field name="original_count">1</field>
+        <field name="copy_count">2</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_direct_beneficiary" model="export.document.template">
+        <field name="name">Beneficiary Certificate</field>
+        <field name="export_type">direct</field>
+        <field name="sequence">70</field>
+        <field name="original_count">1</field>
+        <field name="copy_count">1</field>
+        <field name="is_required" eval="False"/>
+    </record>
+    <record id="document_direct_inspection" model="export.document.template">
+        <field name="name">Inspection Certificate</field>
+        <field name="export_type">direct</field>
+        <field name="sequence">80</field>
+        <field name="original_count">1</field>
+        <field name="copy_count">1</field>
+        <field name="is_required" eval="False"/>
+    </record>
+    <record id="document_direct_insurance" model="export.document.template">
+        <field name="name">Insurance Certificate</field>
+        <field name="export_type">direct</field>
+        <field name="sequence">90</field>
+        <field name="original_count">1</field>
+        <field name="copy_count">1</field>
+        <field name="is_required" eval="False"/>
+    </record>
+    <record id="document_deemed_commercial_invoice" model="export.document.template">
+        <field name="name">Commercial Invoice</field>
+        <field name="export_type">deemed</field>
+        <field name="sequence">10</field>
+        <field name="original_count">3</field>
+        <field name="copy_count">5</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_deemed_packing_list" model="export.document.template">
+        <field name="name">Packing List</field>
+        <field name="export_type">deemed</field>
+        <field name="sequence">20</field>
+        <field name="original_count">3</field>
+        <field name="copy_count">5</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_deemed_challan" model="export.document.template">
+        <field name="name">Delivery Challan (received by customer)</field>
+        <field name="export_type">deemed</field>
+        <field name="sequence">30</field>
+        <field name="original_count">2</field>
+        <field name="copy_count">3</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_deemed_truck" model="export.document.template">
+        <field name="name">Truck Receipt</field>
+        <field name="export_type">deemed</field>
+        <field name="sequence">40</field>
+        <field name="original_count">1</field>
+        <field name="copy_count">2</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_deemed_bill_of_exchange" model="export.document.template">
+        <field name="name">Bill of Exchange</field>
+        <field name="export_type">deemed</field>
+        <field name="sequence">50</field>
+        <field name="original_count">2</field>
+        <field name="copy_count">0</field>
+        <field name="is_required" eval="True"/>
+    </record>
+    <record id="document_deemed_origin" model="export.document.template">
+        <field name="name">Certificate of Origin (BTMA / BGAPMEA)</field>
+        <field name="export_type">deemed</field>
+        <field name="sequence">60</field>
+        <field name="original_count">1</field>
+        <field name="copy_count">2</field>
+        <field name="is_required" eval="False"/>
+    </record>
+    <record id="document_deemed_beneficiary" model="export.document.template">
+        <field name="name">Beneficiary Certificate</field>
+        <field name="export_type">deemed</field>
+        <field name="sequence">70</field>
+        <field name="original_count">1</field>
+        <field name="copy_count">1</field>
+        <field name="is_required" eval="False"/>
+    </record>
+    <record id="document_deemed_ud" model="export.document.template">
+        <field name="name">Customer UD Copy</field>
+        <field name="export_type">deemed</field>
+        <field name="sequence">80</field>
+        <field name="original_count">1</field>
+        <field name="copy_count">1</field>
+        <field name="is_required" eval="False"/>
+    </record>
+</odoo>

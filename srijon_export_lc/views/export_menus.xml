@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Import and Export share one app -->
+    <record id="lc_flow.menu_lc_flow_root" model="ir.ui.menu">
+        <field name="name">Import &amp; Export LC</field>
+    </record>
+
+    <menuitem id="export_operations_menu"
+        name="Export Operations"
+        parent="lc_flow.menu_lc_flow_root"
+        sequence="15"
+        groups="srijon_export_lc.group_export_user"/>
+
+    <menuitem id="sale_order_export_menu"
+        name="Export Orders"
+        parent="export_operations_menu"
+        action="sale_order_export_action"
+        sequence="10"/>
+
+    <menuitem id="sale_order_all_menu"
+        name="All Sales Orders"
+        parent="export_operations_menu"
+        action="sale.action_orders"
+        sequence="15"/>
+
+    <menuitem id="export_lc_menu"
+        name="Export LCs / Sales Contracts"
+        parent="export_operations_menu"
+        action="export_lc_action"
+        sequence="20"/>
+
+    <menuitem id="export_lc_amendment_menu"
+        name="Export LC Amendments"
+        parent="export_operations_menu"
+        action="export_lc_amendment_action"
+        sequence="30"/>
+
+    <menuitem id="back_to_back_lc_menu"
+        name="Back-to-Back LCs"
+        parent="export_operations_menu"
+        action="back_to_back_lc_action"
+        sequence="40"/>
+
+    <menuitem id="export_utilization_declaration_menu"
+        name="Utilization Declarations (UD)"
+        parent="export_operations_menu"
+        action="export_utilization_declaration_action"
+        sequence="50"/>
+
+    <menuitem id="export_shipment_menu"
+        name="Export Shipments"
+        parent="export_operations_menu"
+        action="export_shipment_action"
+        sequence="60"/>
+
+    <menuitem id="export_bank_submission_menu"
+        name="Bank Submissions"
+        parent="export_operations_menu"
+        action="export_bank_submission_action"
+        sequence="70"/>
+
+    <menuitem id="export_proceeds_realization_menu"
+        name="Proceeds Realization"
+        parent="export_operations_menu"
+        action="export_proceeds_realization_action"
+        sequence="80"/>
+
+    <menuitem id="export_cash_incentive_menu"
+        name="Cash Incentives"
+        parent="export_operations_menu"
+        action="export_cash_incentive_action"
+        sequence="90"/>
+
+    <menuitem id="export_reporting_menu"
+        name="Export Reports"
+        parent="lc_flow.menu_lc_reporting"
+        sequence="50"
+        groups="srijon_export_lc.group_export_user"/>
+
+    <menuitem id="export_lc_position_menu"
+        name="Export LC Position"
+        parent="export_reporting_menu"
+        action="export_lc_position_action"
+        sequence="10"/>
+
+    <menuitem id="export_lc_btb_menu"
+        name="BTB Limit Utilization"
+        parent="export_reporting_menu"
+        action="export_lc_btb_action"
+        sequence="20"/>
+
+    <menuitem id="export_shipment_analysis_menu"
+        name="Shipment Analysis"
+        parent="export_reporting_menu"
+        action="export_shipment_analysis_action"
+        sequence="30"/>
+
+    <menuitem id="export_proceeds_due_menu"
+        name="Proceeds Due"
+        parent="export_reporting_menu"
+        action="export_proceeds_due_action"
+        sequence="40"/>
+
+    <menuitem id="export_realization_analysis_menu"
+        name="Realization Distribution"
+        parent="export_reporting_menu"
+        action="export_realization_analysis_action"
+        sequence="50"/>
+
+    <menuitem id="export_cash_incentive_analysis_menu"
+        name="Cash Incentive Analysis"
+        parent="export_reporting_menu"
+        action="export_cash_incentive_analysis_action"
+        sequence="60"/>
+
+    <menuitem id="export_configuration_menu"
+        name="Export Configuration"
+        parent="lc_flow.menu_lc_configuration"
+        sequence="50"
+        groups="srijon_export_lc.group_export_manager"/>
+
+    <menuitem id="export_realization_head_menu"
+        name="Realization Heads"
+        parent="export_configuration_menu"
+        action="export_realization_head_action"
+        sequence="10"/>
+
+    <menuitem id="export_incentive_scheme_menu"
+        name="Cash Incentive Schemes"
+        parent="export_configuration_menu"
+        action="export_incentive_scheme_action"
+        sequence="20"/>
+
+    <menuitem id="export_document_template_menu"
+        name="Document Checklist"
+        parent="export_configuration_menu"
+        action="export_document_template_action"
+        sequence="30"/>
+</odoo>

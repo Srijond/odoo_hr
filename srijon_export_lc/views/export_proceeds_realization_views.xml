@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="export_proceeds_realization_view_list" model="ir.ui.view">
+        <field name="name">export.proceeds.realization.view.list</field>
+        <field name="model">export.proceeds.realization</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="company_currency_id" column_invisible="True"/>
+                <field name="name"/>
+                <field name="realization_date"/>
+                <field name="submission_id"/>
+                <field name="export_lc_id"/>
+                <field name="partner_id" string="Buyer"/>
+                <field name="prc_number" optional="show"/>
+                <field name="amount_currency"/>
+                <field name="net_realized_amount" optional="show"/>
+                <field name="amount_company" sum="Total"/>
+                <field name="exchange_difference" optional="show" sum="Total"/>
+                <field name="state" widget="badge" decoration-success="state == 'posted'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="export_proceeds_realization_view_form" model="ir.ui.view">
+        <field name="name">export.proceeds.realization.view.form</field>
+        <field name="model">export.proceeds.realization</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_distribute" string="Propose Distribution" type="object" invisible="state != 'draft'"/>
+                    <button name="action_post" string="Post" type="object" class="btn-primary" groups="account.group_account_invoice" invisible="state != 'draft'"/>
+                    <button name="action_create_incentive" string="Claim Cash Incentive" type="object" invisible="state != 'posted' or incentive_ids"/>
+                    <button name="action_cancel" string="Cancel" type="object" groups="account.group_account_invoice" confirm="The journal entry will be cancelled and the invoices reopened. Continue?" invisible="state == 'cancelled'"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="submission_id" readonly="state != 'draft'"/>
+                            <field name="export_lc_id"/>
+                            <field name="partner_id" string="Buyer"/>
+                            <field name="realization_date" readonly="state != 'draft'"/>
+                            <field name="prc_number"/>
+                            <field name="prc_date"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_currency_id" invisible="1"/>
+                            <field name="amount_currency" readonly="state != 'draft'"/>
+                            <field name="exchange_rate" readonly="state != 'draft'"/>
+                            <field name="distributed_amount" decoration-danger="distributed_amount != amount_currency"/>
+                            <field name="net_realized_amount"/>
+                            <field name="amount_company"/>
+                            <field name="exchange_difference" invisible="state != 'posted'"/>
+                            <field name="move_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Distribution" name="distribution">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="company_currency_id" column_invisible="True"/>
+                                    <field name="company_id" column_invisible="True"/>
+                                    <field name="kind" column_invisible="True"/>
+                                    <field name="head_id"/>
+                                    <field name="account_id"/>
+                                    <field name="amount_currency" sum="Total"/>
+                                    <field name="rate"/>
+                                    <field name="amount_company" sum="Total"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Cash Incentives" name="incentives" invisible="not incentive_ids">
+                            <field name="incentive_ids" readonly="1">
+                                <list>
+                                    <field name="company_currency_id" column_invisible="True"/>
+                                    <field name="name"/>
+                                    <field name="scheme_id"/>
+                                    <field name="claim_amount"/>
+                                    <field name="approved_amount"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="export_proceeds_realization_view_search" model="ir.ui.view">
+        <field name="name">export.proceeds.realization.view.search</field>
+        <field name="model">export.proceeds.realization</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="prc_number" string="Reference" filter_domain="['|', ('prc_number', 'ilike', self), ('name', 'ilike', self)]"/>
+                <field name="submission_id"/>
+                <field name="export_lc_id"/>
+                <field name="partner_id"/>
+                <filter name="without_prc" string="PRC Missing" domain="[('state', '=', 'posted'), ('prc_number', '=', False)]"/>
+                <filter name="realization_date" date="realization_date"/>
+                <group>
+                    <filter name="group_buyer" string="Buyer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_month" string="Month" context="{'group_by': 'realization_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="export_proceeds_realization_action" model="ir.actions.act_window">
+        <field name="name">Proceeds Realization</field>
+        <field name="res_model">export.proceeds.realization</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

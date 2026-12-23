@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_export_lc_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout" company="doc.company_id">
+                    <t t-call="srijon_export_lc.export_document_font"/>
+                    <div class="page o_export_document">
+                        <h3 class="text-center mb-3">EXPORT LC STATEMENT</h3>
+                        <div class="row">
+                            <div class="col-6"><table class="table table-sm table-bordered">
+                            <tr><th>LC / Contract No.</th><td><span t-field="doc.display_name"/></td></tr>
+                            <tr><th>Buyer</th><td><span t-field="doc.partner_id.name"/></td></tr>
+                            <tr><th>Issue Date</th><td><span t-field="doc.issue_date"/></td></tr>
+                            <tr><th>Latest Shipment</th><td><span t-field="doc.latest_shipment_date"/></td></tr>
+                            <tr><th>Expiry</th><td><span t-field="doc.expiry_date"/></td></tr>
+                            <tr t-if="doc.lien_bank_id"><th>Our Bank</th><td><span t-field="doc.lien_bank_id.name"/></td></tr>
+                            </table></div>
+                            <div class="col-6"><table class="table table-sm table-bordered">
+                            <tr><th>LC Amount</th><td><span t-field="doc.lc_amount"/></td></tr>
+                            <tr><th>BTB Limit</th><td><span t-field="doc.btb_limit_amount"/></td></tr>
+                            <tr><th>BTB Opened</th><td><span t-field="doc.btb_used_amount"/></td></tr>
+                            <tr><th>BTB Available</th><td><span t-field="doc.btb_available_amount"/></td></tr>
+                            <tr><th>Shipped</th><td><span t-field="doc.shipped_amount"/></td></tr>
+                            <tr><th>Realized</th><td><span t-field="doc.realized_amount"/></td></tr>
+                            <tr><th>Outstanding</th><td><span t-field="doc.outstanding_amount"/></td></tr>
+                            </table></div>
+                        </div>
+                        <t t-if="doc.sale_order_ids">
+                            <h5 class="mt-3">Sales Orders</h5>
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light"><tr><th>Order</th><th>Buyer PO</th><th>Status</th><th class="text-end">Amount</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="doc.sale_order_ids" t-as="line">
+                                        <td><span t-field="line.name"/></td>
+                                        <td><span t-field="line.client_order_ref"/></td>
+                                        <td><span t-field="line.state"/></td>
+                                        <td class="text-end"><span t-field="line.amount_total"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-if="doc.import_lc_ids">
+                            <h5 class="mt-3">Back-to-Back LCs</h5>
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light"><tr><th>Reference</th><th>LC No.</th><th>Supplier</th><th>Status</th><th class="text-end">Amount</th><th class="text-end">Shipped</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="doc.import_lc_ids" t-as="line">
+                                        <td><span t-field="line.name"/></td>
+                                        <td><span t-field="line.lc_number"/></td>
+                                        <td><span t-field="line.partner_id.name"/></td>
+                                        <td><span t-field="line.state"/></td>
+                                        <td class="text-end"><span t-field="line.lc_amount"/></td>
+                                        <td class="text-end"><span t-field="line.shipped_amount"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-if="doc.amendment_ids">
+                            <h5 class="mt-3">Amendments</h5>
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light"><tr><th>Reference</th><th>Date</th><th>Type</th><th>Old</th><th>New</th><th>Status</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="doc.amendment_ids" t-as="line">
+                                        <td><span t-field="line.name"/></td>
+                                        <td><span t-field="line.amendment_date"/></td>
+                                        <td><span t-field="line.amendment_type"/></td>
+                                        <td><span t-field="line.old_value_display"/></td>
+                                        <td><span t-field="line.new_value_display"/></td>
+                                        <td><span t-field="line.state"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-if="doc.shipment_ids">
+                            <h5 class="mt-3">Shipments</h5>
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light"><tr><th>Invoice</th><th>EXP</th><th>Shipment Date</th><th>Status</th><th class="text-end">Qty</th><th class="text-end">Amount</th><th class="text-end">Realized</th><th class="text-end">Outstanding</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="doc.shipment_ids" t-as="line">
+                                        <td><span t-field="line.commercial_invoice_number"/></td>
+                                        <td><span t-field="line.exp_number"/></td>
+                                        <td><span t-field="line.shipment_date"/></td>
+                                        <td><span t-field="line.state"/></td>
+                                        <td class="text-end"><span t-field="line.total_qty"/></td>
+                                        <td class="text-end"><span t-field="line.amount_total"/></td>
+                                        <td class="text-end"><span t-field="line.realized_amount"/></td>
+                                        <td class="text-end"><span t-field="line.outstanding_amount"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-if="doc.submission_ids">
+                            <h5 class="mt-3">Bank Submissions</h5>
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light"><tr><th>Reference</th><th>Submitted</th><th>Maturity</th><th>Status</th><th class="text-end">Amount</th><th class="text-end">Realized</th></tr></thead>
+                                <tbody>
+                                    <tr t-foreach="doc.submission_ids" t-as="line">
+                                        <td><span t-field="line.display_name"/></td>
+                                        <td><span t-field="line.submission_date"/></td>
+                                        <td><span t-field="line.maturity_date"/></td>
+                                        <td><span t-field="line.state"/></td>
+                                        <td class="text-end"><span t-field="line.amount_total"/></td>
+                                        <td class="text-end"><span t-field="line.realized_amount"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="export_packing_import_view_form" model="ir.ui.view">
+        <field name="name">export.packing.import.view.form</field>
+        <field name="model">export.packing.import</field>
+        <field name="arch" type="xml">
+            <form>
+                <field name="shipment_id" invisible="1"/>
+                <field name="shipment_state" invisible="1"/>
+                <field name="available_order_ids" invisible="1"/>
+                <field name="is_read" invisible="1"/>
+                <field name="has_difference" invisible="1"/>
+                <field name="packing_filename" invisible="1"/>
+                <group>
+                    <field name="packing_file" filename="packing_filename" options="{'accepted_file_extensions': '.pdf,.xlsx,.xls,.csv'}"/>
+                    <field name="order_id" string="Order" required="is_read" options="{'no_create': True, 'no_open': True}"/>
+                </group>
+                <p class="text-muted" invisible="is_read or warning_text">Choose the packing list of one order (PDF or Excel). It needs one row per carton, a column per size and a Total column.</p>
+                <div class="alert alert-warning" role="alert" invisible="not warning_text">
+                    <field name="warning_text" nolabel="1"/>
+                </div>
+                <div invisible="not is_read">
+                    <div class="alert alert-warning" role="alert" invisible="not has_difference">
+                        <strong>The packed and invoiced quantities are different.</strong>
+                        <div invisible="shipment_state != 'draft'">
+                            <field name="is_update_invoice_qty"/> <label for="is_update_invoice_qty"/>
+                            <div class="small">Invoice lines that are not packed will be removed.</div>
+                        </div>
+                        <div invisible="shipment_state == 'draft'">Reset the shipment to draft to change the invoice, or correct the packing list.</div>
+                    </div>
+                    <group>
+                        <group string="Totals">
+                            <field name="total_cartons"/>
+                            <field name="total_qty"/>
+                            <field name="total_net_weight"/>
+                            <field name="total_gross_weight"/>
+                        </group>
+                        <group string="Carton Size">
+                            <field name="length"/>
+                            <field name="width"/>
+                            <field name="height"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">The total weight is divided equally over the cartons. You can correct single cartons afterwards.</p>
+                    <field name="item_ids" context="{'no_serial_number': True}">
+                        <list editable="bottom" create="0" delete="0" decoration-warning="difference_qty != 0">
+                            <field name="shipment_id" column_invisible="True"/>
+                            <field name="order_id" column_invisible="True"/>
+                            <field name="color" force_save="1" width="110px"/>
+                            <field name="size" force_save="1" width="90px"/>
+                            <field name="shipment_line_id" width="320px" options="{'no_create': True, 'no_open': True}"/>
+                            <field name="packed_qty" force_save="1" sum="Total" width="90px"/>
+                            <field name="invoiced_qty" width="90px"/>
+                            <field name="difference_qty" width="95px"/>
+                        </list>
+                    </field>
+                </div>
+                <footer>
+                    <button name="action_apply" string="Import Packing List" type="object" class="btn-primary" data-hotkey="q" invisible="not is_read"/>
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

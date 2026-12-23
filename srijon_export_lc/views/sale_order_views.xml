@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="sale_order_view_form" model="ir.ui.view">
+        <field name="name">sale.order.view.form</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_order_form"/>
+        <field name="arch" type="xml">
+            <field name="client_order_ref" position="after">
+                <field name="export_lc_id" groups="srijon_export_lc.group_export_user" readonly="state == 'cancel'"/>
+                <field name="buyer_style_number" invisible="not export_lc_id" groups="srijon_export_lc.group_export_user"/>
+                <field name="buyer_collection" invisible="not export_lc_id" groups="srijon_export_lc.group_export_user"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="sale_order_create_export_lc_action" model="ir.actions.server">
+        <field name="name">Create Export LC</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="binding_model_id" ref="sale.model_sale_order"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[Command.link(ref('srijon_export_lc.group_export_user'))]"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_create_export_lc()</field>
+    </record>
+
+    <record id="sale_order_export_action" model="ir.actions.act_window">
+        <field name="name">Export Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('export_lc_id', '!=', False)]</field>
+    </record>
+</odoo>

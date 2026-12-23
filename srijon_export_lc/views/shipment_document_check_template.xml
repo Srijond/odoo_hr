@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="shipment_document_check">
+        <p class="mb-2">
+            <strong><t t-out="counts['mismatch']"/> to correct</strong>,
+            <t t-out="counts['missing']"/> not entered yet, <t t-out="counts['match']"/> correct
+        </p>
+        <table class="table table-sm mb-3">
+            <thead>
+                <tr><th>Result</th><th>Checked</th><th>On the Document</th><th>Must Be</th><th>What to Do</th></tr>
+            </thead>
+            <tbody>
+                <tr t-foreach="checks" t-as="check" t-attf-class="#{'table-danger' if check['status'] == 'mismatch' else ''}">
+                    <td>
+                        <strong t-if="check['status'] == 'mismatch'">Does not match</strong>
+                        <span t-elif="check['status'] == 'missing'" class="text-muted">Not entered</span>
+                        <span t-else="" class="text-success">Correct</span>
+                    </td>
+                    <td t-out="check['label']"/>
+                    <td t-out="check['found']"/>
+                    <td t-out="check['expected']"/>
+                    <td t-out="check['advice']"/>
+                </tr>
+            </tbody>
+        </table>
+    </template>
+</odoo>

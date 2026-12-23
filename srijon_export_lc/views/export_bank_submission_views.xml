@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="export_bank_submission_view_list" model="ir.ui.view">
+        <field name="name">export.bank.submission.view.list</field>
+        <field name="model">export.bank.submission</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="outstanding_amount &gt; 0 and state != 'draft' and realization_due_date and realization_due_date &lt; current_date">
+                <field name="currency_id" column_invisible="True"/>
+                <field name="name"/>
+                <field name="bank_reference"/>
+                <field name="submission_date"/>
+                <field name="export_lc_id"/>
+                <field name="partner_id" string="Buyer"/>
+                <field name="bank_id" optional="show"/>
+                <field name="maturity_date"/>
+                <field name="realization_due_date"/>
+                <field name="amount_total"/>
+                <field name="realized_amount" optional="show"/>
+                <field name="outstanding_amount"/>
+                <field name="state" widget="badge" decoration-info="state in ('submitted', 'accepted', 'partially_realized')" decoration-success="state == 'realized'" decoration-danger="state == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="export_bank_submission_view_form" model="ir.ui.view">
+        <field name="name">export.bank.submission.view.form</field>
+        <field name="model">export.bank.submission</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit" string="Submit" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_mark_accepted" string="Accepted" type="object" class="btn-primary" invisible="state != 'submitted'"/>
+                    <button name="action_create_realization" string="Record Realization" type="object" class="btn-primary" groups="account.group_account_invoice" invisible="state not in ('submitted', 'accepted', 'partially_realized')"/>
+                    <button name="action_post_bill_purchase" string="Post Bill Purchase" type="object" groups="account.group_account_invoice" invisible="state not in ('submitted', 'accepted') or purchase_move_id or not purchase_amount"/>
+                    <button name="action_cancel" string="Cancel" type="object" groups="srijon_export_lc.group_export_manager" invisible="state not in ('draft', 'submitted', 'accepted')"/>
+                    <button name="action_reset_to_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,accepted,realized"/>
+                </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not discrepancy_count or state != 'draft'">
+                    <strong><field name="discrepancy_count"/> values do not match</strong> between the documents. Open the shipment and see its Document Check tab.
+                </div>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_realizations" type="object" class="oe_stat_button" icon="attach_money" invisible="not realization_count"><field name="realization_count" widget="statinfo" string="Realizations"/></button>
+                    </div>
+                    <div class="oe_title"><h1><field name="name"/></h1></div>
+                    <group>
+                        <group>
+                            <field name="export_lc_id" readonly="state != 'draft' or shipment_ids"/>
+                            <field name="partner_id" string="Buyer"/>
+                            <field name="bank_id" domain="['|', ('party_type', '=', 'bank'), ('party_type', '=', False)]" context="{'default_party_type': 'bank', 'default_is_company': True}"/>
+                            <field name="bank_reference"/>
+                            <field name="submission_date" readonly="state != 'draft'"/>
+                            <field name="presentation_deadline"/>
+                            <field name="acceptance_date" invisible="state == 'draft'"/>
+                            <field name="maturity_date"/>
+                            <field name="realization_due_date"/>
+                        </group>
+                        <group>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="company_currency_id" invisible="1"/>
+                            <field name="company_id" invisible="1"/>
+                            <field name="amount_total"/>
+                            <field name="realized_amount"/>
+                            <field name="outstanding_amount"/>
+                            <field name="is_discrepancy_accepted" readonly="state != 'draft'" invisible="not discrepancy_count and not is_discrepancy_accepted"/>
+                            <field name="discrepancy_note" placeholder="Discrepancies raised by the bank..."/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Shipments" name="shipments">
+                            <field name="shipment_ids" widget="many2many" readonly="state != 'draft'">
+                                <list>
+                                    <field name="currency_id" column_invisible="True"/>
+                                    <field name="commercial_invoice_number"/>
+                                    <field name="exp_number"/>
+                                    <field name="bl_awb_number"/>
+                                    <field name="shipment_date"/>
+                                    <field name="amount_total" sum="Total"/>
+                                    <field name="outstanding_amount" sum="Total"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Bill Purchase (FDBP)" name="bill_purchase">
+                            <group>
+                                <group>
+                                    <field name="purchase_amount" readonly="purchase_move_id"/>
+                                    <field name="purchase_rate" readonly="purchase_move_id"/>
+                                    <field name="purchase_charge" readonly="purchase_move_id"/>
+                                </group>
+                                <group>
+                                    <field name="purchase_date" readonly="purchase_move_id"/>
+                                    <field name="purchase_journal_id" readonly="purchase_move_id"/>
+                                    <field name="purchase_move_id"/>
+                                    <field name="purchase_outstanding_amount"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="export_bank_submission_view_search" model="ir.ui.view">
+        <field name="name">export.bank.submission.view.search</field>
+        <field name="model">export.bank.submission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="bank_reference" string="Reference" filter_domain="['|', ('bank_reference', 'ilike', self), ('name', 'ilike', self)]"/>
+                <field name="export_lc_id"/>
+                <field name="partner_id"/>
+                <field name="bank_id"/>
+                <filter name="outstanding" string="Payment Pending" domain="[('state', 'in', ('submitted', 'accepted', 'partially_realized'))]"/>
+                <filter name="matured" string="Matured" domain="[('state', 'in', ('submitted', 'accepted', 'partially_realized')), ('maturity_date', '&lt;=', 'today')]"/>
+                <filter name="overdue" string="Realization Overdue" domain="[('state', 'in', ('submitted', 'accepted', 'partially_realized')), ('realization_due_date', '&lt;', 'today')]"/>
+                <group>
+                    <filter name="group_bank" string="Bank" context="{'group_by': 'bank_id'}"/>
+                    <filter name="group_buyer" string="Buyer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_maturity" string="Maturity Month" context="{'group_by': 'maturity_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="export_bank_submission_action" model="ir.actions.act_window">
+        <field name="name">Bank Submissions</field>
+        <field name="res_model">export.bank.submission</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

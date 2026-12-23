@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_commercial_invoice" model="ir.actions.report">
+        <field name="name">Commercial Invoice</field>
+        <field name="model">export.shipment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_export_lc.report_commercial_invoice</field>
+        <field name="print_report_name">'Commercial Invoice - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_export_shipment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="paperformat_packing_list" model="report.paperformat">
+        <field name="name">Packing List (A4 Landscape)</field>
+        <field name="format">A4</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">32</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">7</field>
+        <field name="margin_right">7</field>
+        <field name="header_spacing">27</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <record id="action_report_packing_list" model="ir.actions.report">
+        <field name="paperformat_id" ref="paperformat_packing_list"/>
+        <field name="name">Packing List</field>
+        <field name="model">export.shipment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_export_lc.report_packing_list</field>
+        <field name="print_report_name">'Packing List - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_export_shipment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_bill_of_exchange" model="ir.actions.report">
+        <field name="name">Bill of Exchange</field>
+        <field name="model">export.shipment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_export_lc.report_bill_of_exchange</field>
+        <field name="print_report_name">'Bill of Exchange - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_export_shipment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_beneficiary_certificate" model="ir.actions.report">
+        <field name="name">Beneficiary Certificate</field>
+        <field name="model">export.shipment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_export_lc.report_beneficiary_certificate</field>
+        <field name="print_report_name">'Beneficiary Certificate - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_export_shipment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_delivery_challan" model="ir.actions.report">
+        <field name="name">Delivery Challan / Truck Receipt</field>
+        <field name="model">export.shipment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_export_lc.report_delivery_challan</field>
+        <field name="print_report_name">'Delivery Challan - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_export_shipment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_bank_forwarding_letter" model="ir.actions.report">
+        <field name="name">Bank Forwarding Letter</field>
+        <field name="model">export.bank.submission</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_export_lc.report_bank_forwarding_letter</field>
+        <field name="print_report_name">'Bank Forwarding Letter - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_export_bank_submission"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_realization_statement" model="ir.actions.report">
+        <field name="name">Realization Statement</field>
+        <field name="model">export.proceeds.realization</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_export_lc.report_realization_statement</field>
+        <field name="print_report_name">'Realization Statement - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_export_proceeds_realization"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_utilization_declaration" model="ir.actions.report">
+        <field name="name">UD Statement</field>
+        <field name="model">export.utilization.declaration</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_export_lc.report_utilization_declaration</field>
+        <field name="print_report_name">'UD Statement - %s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_export_utilization_declaration"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <record id="action_report_export_lc_statement" model="ir.actions.report">
+        <field name="name">Export LC Statement</field>
+        <field name="model">export.lc</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">srijon_export_lc.report_export_lc_statement</field>
+        <field name="print_report_name">'Export LC Statement - %s' % (object.display_name)</field>
+        <field name="binding_model_id" ref="model_export_lc"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>
