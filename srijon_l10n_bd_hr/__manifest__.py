@@ -1,6 +1,6 @@
 {
     'name': 'Srijon Bangladesh HR Localization',
-    'version': '20.0.2.0.0',
+    'version': '20.0.2.1.0',
     'category': 'Human Resources/Localization',
     'summary': 'Bangladesh HR fields (NID, Bangla name, religion, parents), MFS providers, and BD leave types (CL/SL/EL/ML/LWP)',
     'author': 'Srijon HR / Custom',

@@ -24,6 +24,11 @@ class TestBdLeave(SrijonAttendanceCommon):
             ('employee_id', '=', employee.id), ('work_entry_type_id', '=', self._type(code).id),
             ('state', '=', 'validate')]).mapped('number_of_days'))
 
+    def test_leave_types_offered_in_request(self):
+        leave = self.env['hr.leave'].new({'employee_id': self.rahima.id})
+        for code in ('cl', 'sl', 'el', 'ml', 'lwp'):
+            self.assertIn(self._type(code), leave.allowed_work_entry_type_ids._origin)
+
     def test_yearly_entitlement(self):
         joiner = self._employee('Joiner', '90010', contract_date_start=date(2026, 7, 1), date_version=date(2026, 7, 1))
         Allocation = self.env['hr.leave.allocation']

@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.addons.srijon_hr_attendance_device.tools import SYSTEM_TOKEN
 
 
 class PeriodLocks:
@@ -80,7 +81,7 @@ class SrijonAttendancePeriod(models.Model):
     def write(self, vals):
         if {'date_from', 'date_to', 'department_id', 'company_id'} & vals.keys() and 'locked' in self.mapped('state'):
             raise UserError(self.env._('Unlock the period before changing its dates or department.'))
-        if 'state' in vals and not self.env.context.get('srijon_period_action') and not self.env.su:
+        if 'state' in vals and self.env.context.get('srijon_period_action') is not SYSTEM_TOKEN and not self.env.su:
             raise UserError(self.env._('Use the Lock and Unlock buttons.'))
         return super().write(vals)
 
@@ -152,7 +153,7 @@ class SrijonAttendancePeriod(models.Model):
                         cards=period.missing_card_count, odd=period.incomplete_count,
                         adjustments=period.pending_adjustment_count, leaves=period.pending_leave_count))
                 period.message_post(body=self.env._('Locked with pending work.'))
-            period.with_context(srijon_period_action=True).write({
+            period.with_context(srijon_period_action=SYSTEM_TOKEN).write({
                 'state': 'locked',
                 'locked_by_id': self.env.user.id,
                 'lock_date': fields.Datetime.now(),
@@ -166,7 +167,7 @@ class SrijonAttendancePeriod(models.Model):
                 raise UserError(self.env._('Please enter an Unlock Reason before unlocking this period.'))
             log_line = '%s | %s | %s' % (
                 fields.Datetime.to_string(fields.Datetime.now()), self.env.user.name, period.unlock_reason)
-            period.with_context(srijon_period_action=True).write({
+            period.with_context(srijon_period_action=SYSTEM_TOKEN).write({
                 'state': 'open',
                 'unlock_history': '\n'.join(filter(None, [period.unlock_history, log_line])),
                 'unlock_reason': False,

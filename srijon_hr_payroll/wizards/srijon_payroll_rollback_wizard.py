@@ -77,5 +77,5 @@ class SrijonPayrollRollbackWizard(models.TransientModel):
         for slip in slips:
             new = 'paid' if slip.payment_line_ids.sheet_id.filtered(lambda s: s.state == 'paid') or slip.net_amount > 0 else 'confirmed'
             changes[slip] = ('closed', new)
-            slip.state = new
+            slip._write_workflow({'state': new})
         slips._log(self.reason, changes)

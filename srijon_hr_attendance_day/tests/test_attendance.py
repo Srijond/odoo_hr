@@ -44,6 +44,62 @@ class TestAttendance(SrijonAttendanceCommon):
         self.assertEqual(tuesday.ot_hours, 2.0)
         self.assertFalse(self._day(self.rahima, date(2026, 11, 4)))
 
+    def _last_night(self):
+        self.env['srijon.hr.roster'].create({'employee_id': self.rahima.id, 'date': date(2026, 11, 2), 'shift_id': self.night.id})
+
+    def _assert_night_overtime(self):
+        monday = self._day(self.rahima, date(2026, 11, 2))
+        self.assertEqual(monday.check_out, self._utc('2026-11-03 07:10'))
+        self.assertEqual((monday.status, monday.ot_hours, monday.is_incomplete), ('present', 2.0, False))
+        self.assertNotEqual(self._day(self.rahima, date(2026, 11, 3)).status, 'odd_entry')
+        self.assertEqual(self.env['hr.attendance'].search_count([('employee_id', '=', self.rahima.id)]), 1)
+
+    def test_last_night_overtime_before_general_shift(self):
+        self._last_night()
+        self._punch(('90001', '2026-11-02 19:55'), ('90001', '2026-11-03 07:10'), ('90001', '2026-11-03 07:10:30'),
+                    ('90001', '2026-11-04 07:55'), ('90001', '2026-11-04 17:00'))
+        monday = self._day(self.rahima, date(2026, 11, 2))
+        self.assertEqual((monday.check_out, monday.ot_hours), (self._utc('2026-11-03 07:10'), 2.0))
+        self.assertEqual(self._day(self.rahima, date(2026, 11, 4)).status, 'present')
+
+    def test_last_night_overtime_punches_one_by_one(self):
+        self._last_night()
+        self._punch(('90001', '2026-11-02 19:55'))
+        self._punch(('90001', '2026-11-03 07:10'))
+        self._assert_night_overtime()
+
+    def test_last_night_overtime_out_gate_first(self):
+        self._last_night()
+        self._punch(('90001', '2026-11-03 07:10'))
+        self.assertEqual(self._day(self.rahima, date(2026, 11, 3)).status, 'odd_entry')
+        self._punch(('90001', '2026-11-02 19:55'))
+        self._assert_night_overtime()
+
+    def test_day_after_night_shift_is_worked(self):
+        self._last_night()
+        for moment in ('2026-11-02 19:55', '2026-11-03 07:55', '2026-11-03 17:00'):
+            self._punch(('90001', moment))
+        self.assertEqual(self._day(self.rahima, date(2026, 11, 2)).status, 'odd_entry')
+        tuesday = self._day(self.rahima, date(2026, 11, 3))
+        self.assertEqual((tuesday.status, tuesday.check_in, tuesday.ot_hours), ('present', self._utc('2026-11-03 07:55'), 0.0))
+        self.assertFalse(self._day(self.rahima, date(2026, 11, 2)).ot_hours)
+
+    def test_night_overtime_keeps_manual_attendance(self):
+        self._last_night()
+        self._punch(('90001', '2026-11-03 07:10'))
+        attendance = self.env['hr.attendance'].search([('employee_id', '=', self.rahima.id)])
+        attendance.check_out = self._utc('2026-11-03 16:30')
+        self._punch(('90001', '2026-11-02 19:55'))
+        self.assertTrue(attendance.exists())
+        self.assertEqual(attendance.check_out, self._utc('2026-11-03 16:30'))
+
+    def test_adjustment_title(self):
+        adjustment = self.env['srijon.attendance.adjustment'].new({})
+        self.assertEqual(adjustment.display_name, 'New')
+        adjustment = self.env['srijon.attendance.adjustment'].create({
+            'employee_id': self.rahima.id, 'date': date(2026, 11, 2), 'adjustment_type': 'absent', 'reason': 'x'})
+        self.assertRegex(adjustment.display_name, '^Rahima - .*2026')
+
     def test_overtime_past_midnight_stays_on_the_day(self):
         self._punch(('90001', '2026-11-02 07:55'), ('90001', '2026-11-03 00:35'), ('90001', '2026-11-03 07:58'), ('90001', '2026-11-03 17:01'))
         monday = self._day(self.rahima, date(2026, 11, 2))

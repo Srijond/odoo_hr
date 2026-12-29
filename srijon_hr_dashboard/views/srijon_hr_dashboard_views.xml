@@ -9,10 +9,14 @@
     <menuitem
         id="menu_srijon_hr_dashboard_root"
         name="HR"
-        action="action_srijon_hr_dashboard"
         web_icon="hr,static/description/icon.png"
         sequence="1"
         groups="base.group_user"/>
+
+    <!-- No own action: the app opens the first menu the user may see (Dashboard for HR, Directory for others). -->
+    <record id="menu_srijon_hr_dashboard_root" model="ir.ui.menu">
+        <field name="action" eval="False"/>
+    </record>
 
     <!-- Hide scattered HR root apps from the 9-dot App Switcher -->
     <record id="hr.menu_hr_root" model="ir.ui.menu">
@@ -29,7 +33,7 @@
     </record>
 
     <!-- 1. Dashboard -->
-    <menuitem id="menu_shd_overview" name="Dashboard" parent="menu_srijon_hr_dashboard_root" action="action_srijon_hr_dashboard" sequence="1"/>
+    <menuitem id="menu_shd_overview" name="Dashboard" parent="menu_srijon_hr_dashboard_root" action="action_srijon_hr_dashboard" sequence="1" groups="hr.group_hr_user"/>
 
     <!-- 2. HRM -->
     <menuitem id="menu_shd_hrm" name="HRM" parent="menu_srijon_hr_dashboard_root" sequence="10" groups="base.group_user"/>
@@ -38,7 +42,7 @@
     <menuitem id="menu_shd_departments" name="Departments / Lines" parent="menu_shd_hrm" action="hr.hr_department_kanban_action" sequence="3" groups="base.group_user"/>
     <menuitem id="menu_shd_org_chart" name="Org Chart" parent="menu_shd_hrm" action="hr.action_hr_employee_org_chart" sequence="4" groups="hr.group_hr_user"/>
     <menuitem id="menu_shd_grades" name="Grades" parent="menu_shd_hrm" action="srijon_hr_base.srijon_hr_grade_action" sequence="5" groups="hr.group_hr_user"/>
-    <menuitem id="menu_shd_employee_types" name="Employee Types" parent="menu_shd_hrm" action="hr.hr_contract_type_action" sequence="6" groups="hr.group_hr_user"/>
+    <menuitem id="menu_shd_employee_types" name="Employee Types" parent="menu_shd_hrm" action="hr.hr_contract_type_action" sequence="6" groups="hr.group_hr_manager,-hr.group_hr_user"/>
 
     <!-- 3. Leave & Attendance -->
     <menuitem id="menu_shd_leave_att" name="Leave &amp; Attendance" parent="menu_srijon_hr_dashboard_root" sequence="20" groups="base.group_user"/>

@@ -5,6 +5,8 @@ from zoneinfo import ZoneInfo
 from odoo import api, fields, models
 from odoo.addons.srijon_hr_shift.tools import ShiftMap
 
+from ..tools import SYSTEM_TOKEN
+
 PUNCH_FORMATS = (
     '%Y-%m-%d %H:%M:%S', '%Y-%m-%d %H:%M', '%Y-%m-%dT%H:%M:%S',
     '%d/%m/%Y %H:%M:%S', '%d/%m/%Y %H:%M', '%d-%m-%Y %H:%M:%S', '%d-%m-%Y %H:%M',
@@ -155,11 +157,17 @@ class SrijonAttendancePunch(models.Model):
         dates = todo.mapped('punch_datetime')
         shift_map = ShiftMap(employees, min(dates).date() - timedelta(days=1), max(dates).date() + timedelta(days=1))
         keys, by_date = set(), defaultdict(lambda: self.browse())
-        for punch in todo:
-            employee = punch.employee_id
-            work_date = shift_map.work_date(employee.id, punch.punch_datetime)
+        for punch, work_date in todo._get_work_dates(shift_map).items():
+            employee, old_date = punch.employee_id, punch.work_date
+            locked = self._is_work_date_locked(shift_map, employee, work_date)
+            if old_date and old_date != work_date:
+                if locked or self._is_work_date_locked(shift_map, employee, old_date) or not punch._release_attendance(shift_map):
+                    work_date = old_date
+                    locked = self._is_work_date_locked(shift_map, employee, work_date)
+                else:
+                    keys.add((employee.id, old_date))
             by_date[work_date] |= punch
-            if not self._is_work_date_locked(shift_map, employee, work_date):
+            if not locked:
                 keys.add((employee.id, work_date))
         for work_date, punches in by_date.items():
             punches.write({'work_date': work_date})
@@ -169,8 +177,57 @@ class SrijonAttendancePunch(models.Model):
         self._after_process(keys)
         return len(keys)
 
+    @api.model
+    def _get_duplicate_gap(self):
+        return timedelta(minutes=self.env['ir.config_parameter'].sudo().get_int('srijon_hr.duplicate_punch_minutes', 1))
+
+    def _get_work_dates(self, shift_map):
+        """``{punch: work date}`` of these punches, and of earlier processed ones they move to another date.
+
+        Punches of several gates arrive in any order, so where two shifts meet the neighbours are judged again.
+        """
+        result = {}
+        gap, day = self._get_duplicate_gap(), timedelta(days=1)
+        for employee, punches in self.grouped('employee_id').items():
+            moments = punches.mapped('punch_datetime')
+            dates = {shift_map.work_date(employee.id, moment) for moment in moments}
+            if not any(shift_map.overlaps_previous(employee.id, date + shift) for date in dates for shift in (timedelta(), day)):
+                result.update({punch: shift_map.work_date(employee.id, punch.punch_datetime) for punch in punches})
+                continue
+            first, last = min(moments), max(moments)
+            nearby = punches | self.search([
+                ('employee_id', '=', employee.id),
+                ('state', 'in', ('matched', 'processed', 'duplicate')),
+                ('punch_datetime', '>=', first - 2 * day),
+                ('punch_datetime', '<=', last + 2 * day),
+            ])
+            work_dates = shift_map.work_dates(employee.id, nearby.mapped('punch_datetime'), gap)
+            for punch in nearby:
+                work_date = work_dates[punch.punch_datetime]
+                moved = punch.work_date != work_date and first - day <= punch.punch_datetime <= last + day
+                if punch in punches or (moved and punch.state != 'matched'):
+                    result[punch] = work_date
+        return result
+
+    def _release_attendance(self, shift_map):
+        """Remove the attendance built with this punch on its old work date; the sync builds it again.
+
+        :return: False when someone corrected that attendance by hand, then the punch must stay
+        """
+        self.ensure_one()
+        moment = self.punch_datetime
+        attendances = self.env['hr.attendance'].sudo().with_context(srijon_skip_day_sync=SYSTEM_TOKEN, tracking_disable=True).search([
+            ('employee_id', '=', self.employee_id.id), ('source_attendance_id', '=', False),
+            '|', ('check_in', '=', moment), ('check_out', '=', moment),
+        ]).filtered(lambda a: shift_map.work_date(a.employee_id.id, a.check_in) == self.work_date)
+        times = {time for a in attendances for time in (a.check_in, a.check_out) if time}
+        if times - set(self.search([('employee_id', '=', self.employee_id.id), ('punch_datetime', 'in', list(times))]).mapped('punch_datetime')):
+            return False
+        attendances.unlink()
+        return True
+
     def _sync_hr_attendance(self, shift_map, employees, keys):
-        gap = timedelta(minutes=self.env['ir.config_parameter'].sudo().get_int('srijon_hr.duplicate_punch_minutes', 1))
+        gap = self._get_duplicate_gap()
         work_dates = [key[1] for key in keys]
         day_punches = self.search([
             ('employee_id', 'in', employees.ids),
@@ -180,7 +237,7 @@ class SrijonAttendancePunch(models.Model):
         # skip_time_rules: overtime comes from the job card, and an old attendance without check-out
         # must not block today's punches of the whole factory.
         attendance_model = self.env['hr.attendance'].sudo().with_context(
-            skip_time_rules=True, srijon_skip_day_sync=True, tracking_disable=True)
+            skip_time_rules=True, srijon_skip_day_sync=SYSTEM_TOKEN, tracking_disable=True)
         existing = defaultdict(lambda: attendance_model)
         for att in attendance_model.search([
             ('employee_id', 'in', employees.ids),

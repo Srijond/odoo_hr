@@ -38,11 +38,37 @@ class SrijonPayslipLine(models.Model):
         'account.account', string='Posted Account', readonly=True,
         help='Account used by the journal entry, kept so a rollback reverses exactly what was posted.')
 
+    @api.model_create_multi
+    def create(self, vals_list):
+        lines = super().create(vals_list)
+        lines._check_payslip_open()
+        return lines
+
+    def write(self, vals):
+        self._check_payslip_open()
+        result = super().write(vals)
+        if 'payslip_id' in vals:
+            self._check_payslip_open()
+        return result
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_confirmed(self):
+        self._check_payslip_open()
+
+    def _check_payslip_open(self):
+        """The manager confirmed these amounts: only a manager may still change them."""
+        slips = self.payslip_id
+        if any(slip.state not in EDITABLE_STATES for slip in slips) and not slips._is_manager():
+            raise UserError(self.env._('The amounts of a confirmed payslip cannot be changed. Roll the payslip back first.'))
+
 
 class SrijonPayslip(models.Model):
     _name = 'srijon.payslip'
     _description = 'Employee Payslip'
+    _inherit = ['srijon.payroll.workflow.mixin']
     _order = 'date_from desc, employee_code, id'
+
+    _workflow_fields = frozenset({'state', 'move_id', 'salary_held', 'net_amount'})
 
     name = fields.Char(string='Reference', compute='_compute_name', store=True)
     employee_id = fields.Many2one('hr.employee', string='Employee', required=True, index=True)
@@ -298,7 +324,7 @@ class SrijonPayslip(models.Model):
                 'number_of_days': info['days'], 'number_of_hours': info['hours'],
             } for code, info in worked.items()]
             errors, warnings = slip._get_exceptions(localdict, days, service_days, previous.get(employee.id))
-            slip.write({
+            slip._write_workflow({
                 'version_id': version.id,
                 'department_id': version.department_id.id,
                 'job_id': version.job_id.id,
@@ -420,7 +446,7 @@ class SrijonPayslip(models.Model):
                 'line_ids': move_lines,
             })
             move.action_post()
-            slips.move_id = move
+            slips._write_workflow({'move_id': move.id})
 
     def _reverse_accounting(self, reason):
         """Reverse only the part of these payslips. ``{payslip: reversal move}``"""
@@ -440,10 +466,6 @@ class SrijonPayslip(models.Model):
         return result
 
     # ------------------------------------------------------------ actions
-    def _check_manager(self):
-        if not self.env.su and not self.env.user.has_group('srijon_hr_payroll.group_srijon_payroll_manager'):
-            raise UserError(self.env._('Only Payroll Managers can do this.'))
-
     def action_confirm(self):
         self._check_manager()
         if any(slip.state != 'generated' for slip in self):
@@ -456,13 +478,15 @@ class SrijonPayslip(models.Model):
         self._check_attendance_locked()
         if self._accounting_enabled():
             self._create_accounting_move()
-        self.state = 'confirmed'
+        self._write_workflow({'state': 'confirmed'})
 
     def action_hold(self):
-        self.filtered(lambda s: s.state not in ('paid', 'closed')).salary_held = True
+        self._check_manager()
+        self.filtered(lambda s: s.state not in ('paid', 'closed'))._write_workflow({'salary_held': True})
 
     def action_release(self):
-        self.filtered(lambda s: s.state not in ('paid', 'closed')).salary_held = False
+        self._check_manager()
+        self.filtered(lambda s: s.state not in ('paid', 'closed'))._write_workflow({'salary_held': False})
 
     def action_open_rollback(self):
         return {
@@ -491,12 +515,12 @@ class SrijonPayslip(models.Model):
             confirmed.payment_line_ids.filtered(lambda l: l.sheet_id.state == 'draft').unlink()
             reversals = confirmed._reverse_accounting(reason)
             confirmed.line_ids.account_id = False
-            confirmed.write({'state': 'generated', 'move_id': False})
+            confirmed._write_workflow({'state': 'generated', 'move_id': False})
         if generated:
             generated.input_ids.payslip_id = False
             generated.line_ids.unlink()
             generated.worked_day_ids.unlink()
-            generated.write({'state': 'draft', 'exception_note': False, 'has_error': False})
+            generated._write_workflow({'state': 'draft', 'exception_note': False, 'has_error': False})
         self._log(reason, {**{s: ('confirmed', 'generated') for s in confirmed}, **{s: ('generated', 'draft') for s in generated}}, reversals)
 
     def _log(self, reason, changes, reversals=None):
@@ -511,13 +535,13 @@ class SrijonPayslip(models.Model):
         } for slip, (old, new) in changes.items()])
 
     def _mark_paid(self):
-        self.filtered(lambda s: s.state == 'confirmed').state = 'paid'
+        self.filtered(lambda s: s.state == 'confirmed')._write_workflow({'state': 'paid'})
 
     def _mark_unpaid(self, reason):
         paid = self.filtered(lambda s: s.state == 'paid')
         if len(paid) != len(self):
             raise UserError(self.env._('Closed payslips must be reopened by an administrator first.'))
-        paid.state = 'confirmed'
+        paid._write_workflow({'state': 'confirmed'})
         self._log(reason, {slip: ('paid', 'confirmed') for slip in paid})
 
     # ------------------------------------------------------------ report helpers

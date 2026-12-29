@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
 
+    <t t-name="srijon_ui_theme.NavBar" t-inherit="web.NavBar" t-inherit-mode="extension">
+        <xpath expr="//DropdownItem[contains(@class, 'o_menu_brand')]" position="before">
+            <span t-if="!this.ui.isSmall and this.lcCompanyLogoUrl" class="o_lc_company_logo_wrap d-flex align-items-center me-2">
+                <img t-att-src="this.lcCompanyLogoUrl"
+                     t-att-alt="this.lcCompanyName"
+                     class="o_lc_company_logo"/>
+            </span>
+        </xpath>
+    </t>
+
     <t t-name="srijon_ui_theme.WebClient" t-inherit="web.WebClient" t-inherit-mode="extension">
         <xpath expr="//ActionContainer" position="replace">
             <t t-if="this.lcShowLeftDrawer">

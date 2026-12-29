@@ -4,6 +4,7 @@ from datetime import UTC, datetime, time, timedelta
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 from odoo.tools import float_compare
+from odoo.addons.srijon_hr_attendance_device.tools import SYSTEM_TOKEN
 from odoo.addons.srijon_hr_shift.tools import ShiftMap
 
 MANUAL_FIELDS = {
@@ -85,8 +86,11 @@ class SrijonAttendanceDay(models.Model):
             day.department_id = version.department_id if version else employee.department_id
 
     # ---------------------------------------------------------------- locking
+    def _is_engine(self):
+        return self.env.context.get('srijon_day_engine') is SYSTEM_TOKEN
+
     def _check_not_locked(self):
-        if not self or self.env.context.get('srijon_day_engine'):
+        if not self or self._is_engine():
             return
         dates = self.mapped('date')
         locks = self.env['srijon.attendance.period']._get_locks(min(dates), max(dates))
@@ -103,7 +107,9 @@ class SrijonAttendanceDay(models.Model):
     def write(self, vals):
         self._check_not_locked()
         result = super().write(vals)
-        if MANUAL_FIELDS & vals.keys() and not self.env.context.get('srijon_day_engine') \
+        if {'employee_id', 'date', 'department_id'} & vals.keys():
+            self._check_not_locked()  # the card may have moved into a locked month
+        if MANUAL_FIELDS & vals.keys() and not self._is_engine() \
                 and not self.env.context.get('srijon_skip_recompute'):
             self._recompute()
         return result
@@ -160,7 +166,7 @@ class SrijonAttendanceDay(models.Model):
         date_to = min(date_to, today)
         if not employees or date_from > date_to:
             return 0
-        engine = self.sudo().with_context(srijon_day_engine=True, tracking_disable=True)
+        engine = self.sudo().with_context(srijon_day_engine=SYSTEM_TOKEN, tracking_disable=True)
         data = engine._load(employees.sudo(), date_from, date_to)
         now = fields.Datetime.now()
         to_create, changed = [], 0

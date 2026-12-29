@@ -2,8 +2,10 @@
 
 import { Component, onWillUnmount, proxy, useEffect } from "@odoo/owl";
 import { router, routerBus } from "@web/core/browser/router";
+import { user } from "@web/core/user";
 import { useBus, useService } from "@web/core/utils/hooks";
 import { patch } from "@web/core/utils/patch";
+import { NavBar } from "@web/webclient/navbar/navbar";
 import { WebClient } from "@web/webclient/webclient";
 
 export class LcLeftDrawer extends Component {
@@ -98,5 +100,15 @@ patch(WebClient.prototype, {
                 !this.state.fullscreen &&
                 !this.ui?.isSmall
         );
+    },
+});
+
+patch(NavBar.prototype, {
+    get lcCompanyLogoUrl() {
+        const companyId = user.activeCompany?.id;
+        return companyId ? `/web/image/res.company/${companyId}/logo` : null;
+    },
+    get lcCompanyName() {
+        return user.activeCompany?.name || "";
     },
 });

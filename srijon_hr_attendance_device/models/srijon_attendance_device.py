@@ -1,6 +1,7 @@
 import secrets
 
 from odoo import api, fields, models
+from odoo.exceptions import AccessError
 from odoo.addons.base.models.res_partner import _tz_get
 
 
@@ -50,6 +51,8 @@ class SrijonAttendanceDevice(models.Model):
         return (self and self.tz) or self.company_id.tz or self.env.company.tz or 'UTC'
 
     def action_generate_token(self):
+        if not self.env.su and not self.env.user.has_group('hr.group_hr_manager'):
+            raise AccessError(self.env._('Only HR Managers can create a device token.'))
         for device in self:
             device.api_token = secrets.token_urlsafe(32)
 

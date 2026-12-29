@@ -6,7 +6,7 @@
             <field name="code">BD_CL</field>
             <field name="display_code">CL</field>
             <field name="count_as">absence</field>
-            <field name="country_id" eval="False"/>
+            <field name="country_id" ref="base.bd"/>
             <field name="requires_allocation">True</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
@@ -23,7 +23,7 @@
             <field name="code">BD_SL</field>
             <field name="display_code">SL</field>
             <field name="count_as">absence</field>
-            <field name="country_id" eval="False"/>
+            <field name="country_id" ref="base.bd"/>
             <field name="requires_allocation">True</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
@@ -41,7 +41,7 @@
             <field name="code">BD_EL</field>
             <field name="display_code">EL</field>
             <field name="count_as">absence</field>
-            <field name="country_id" eval="False"/>
+            <field name="country_id" ref="base.bd"/>
             <field name="requires_allocation">True</field>
             <field name="leave_validation_type">both</field>
             <field name="allocation_validation_type">hr</field>
@@ -61,7 +61,7 @@
             <field name="code">BD_ML</field>
             <field name="display_code">ML</field>
             <field name="count_as">absence</field>
-            <field name="country_id" eval="False"/>
+            <field name="country_id" ref="base.bd"/>
             <field name="requires_allocation">False</field>
             <field name="leave_validation_type">hr</field>
             <field name="request_unit">day</field>
@@ -83,7 +83,7 @@
             <field name="code">BD_LWP</field>
             <field name="display_code">LWP</field>
             <field name="count_as">absence</field>
-            <field name="country_id" eval="False"/>
+            <field name="country_id" ref="base.bd"/>
             <field name="requires_allocation">False</field>
             <field name="leave_validation_type">both</field>
             <field name="request_unit">day</field>

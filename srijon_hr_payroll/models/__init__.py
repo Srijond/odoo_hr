@@ -1,3 +1,4 @@
+from . import srijon_workflow_mixin
 from . import srijon_salary_rule
 from . import srijon_payslip_input
 from . import srijon_payslip

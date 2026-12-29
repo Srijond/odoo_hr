@@ -4,7 +4,7 @@
         <div class="o_srijon_hr_dashboard">
             <div class="shd-header">
                 <div>
-                    <h1 class="shd-title">Srijon HR &amp; Payroll Dashboard</h1>
+                    <h1 class="shd-title">Nex HR &amp; Payroll Dashboard</h1>
                     <p class="shd-subtitle">
                         <t t-out="this.state.data.meta.month_label || this.state.month"/> · Updated:
                         <t t-out="this.state.data.meta.generated_at || ''"/>

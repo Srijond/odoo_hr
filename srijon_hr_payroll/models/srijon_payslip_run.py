@@ -264,7 +264,7 @@ class SrijonPayslipRun(models.Model):
             unpaid = run.payslip_ids.filtered(lambda s: s.state == 'confirmed' and s.net_amount > 0)
             if unpaid:
                 raise UserError(self.env._('Held salaries must be paid or rolled back before closing: %s', ', '.join(unpaid.employee_id.mapped('name'))))
-            run.payslip_ids.state = 'closed'
+            run.payslip_ids._write_workflow({'state': 'closed'})
 
     def action_open_rollback(self):
         self.ensure_one()

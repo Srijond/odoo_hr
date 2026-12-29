@@ -1,5 +1,9 @@
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools import format_date
+from odoo.addons.srijon_hr_attendance_device.tools import SYSTEM_TOKEN
+
+APPROVAL_FIELDS = {'state', 'approved_by_id', 'approved_date'}
 
 
 class SrijonAttendanceAdjustment(models.Model):
@@ -43,6 +47,12 @@ class SrijonAttendanceAdjustment(models.Model):
     approved_by_id = fields.Many2one('res.users', string='Approved By', readonly=True, copy=False)
     approved_date = fields.Datetime(string='Approved On', readonly=True, copy=False)
 
+    @api.depends('employee_id', 'date')
+    def _compute_display_name(self):
+        for rec in self:
+            parts = [rec.employee_id.name, rec.date and format_date(self.env, rec.date)]
+            rec.display_name = ' - '.join(filter(None, parts)) or self.env._('New')
+
     @api.constrains('adjustment_type', 'requested_check_in', 'requested_check_out')
     def _check_times(self):
         for rec in self:
@@ -56,13 +66,14 @@ class SrijonAttendanceAdjustment(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         if not self.env.su:
-            for vals in vals_list:
-                vals.pop('state', None)
+            # Set explicitly: a value could also come from a default_* context key.
+            start = {'state': 'draft', 'approved_by_id': False, 'approved_date': False}
+            vals_list = [{**vals, **start} for vals in vals_list]
         return super().create(vals_list)
 
     def write(self, vals):
-        if not self.env.su and not self.env.context.get('srijon_adjustment_action'):
-            if 'state' in vals:
+        if not self.env.su and self.env.context.get('srijon_adjustment_action') is not SYSTEM_TOKEN:
+            if APPROVAL_FIELDS & vals.keys():
                 raise UserError(self.env._('Use the buttons to change the status of an adjustment.'))
             if 'approved' in self.mapped('state'):
                 raise UserError(self.env._('An approved adjustment cannot be changed.'))
@@ -85,7 +96,7 @@ class SrijonAttendanceAdjustment(models.Model):
             raise UserError(self.env._('Only HR can approve or reject adjustments.'))
 
     def _set_state(self, vals):
-        self.with_context(srijon_adjustment_action=True).write(vals)
+        self.with_context(srijon_adjustment_action=SYSTEM_TOKEN).write(vals)
 
     def action_submit(self):
         self._check_not_locked()

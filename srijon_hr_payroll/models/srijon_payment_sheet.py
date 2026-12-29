@@ -5,7 +5,7 @@ from odoo.exceptions import UserError, ValidationError
 class SrijonPaymentSheet(models.Model):
     _name = 'srijon.payment.sheet'
     _description = 'Payroll Payment Sheet'
-    _inherit = ['mail.thread', 'srijon.report.table']
+    _inherit = ['mail.thread', 'srijon.report.table', 'srijon.payroll.workflow.mixin']
     _order = 'id desc'
 
     name = fields.Char(required=True)
@@ -112,7 +112,7 @@ class SrijonPaymentSheet(models.Model):
             if self.env['srijon.payslip']._accounting_enabled():
                 sheet._create_payment_move()
             sources._mark_paid()
-            sheet.state = 'paid'
+            sheet._write_workflow({'state': 'paid'})
 
     def _create_payment_move(self):
         self.ensure_one()
@@ -126,13 +126,14 @@ class SrijonPaymentSheet(models.Model):
         total = round(sum(totals.values()), 2)
         if not total:
             return  # confirmed while accounting was disabled
-        self.move_id = self.env['account.move'].sudo().with_company(self.company_id).create({
+        move = self.env['account.move'].sudo().with_company(self.company_id).create({
             'journal_id': self.journal_id.id, 'date': self.payment_date, 'ref': self.name, 'move_type': 'entry',
             'line_ids': [(0, 0, {'name': self.name, 'account_id': account.id, 'debit': round(amount, 2), 'credit': 0.0})
                          for account, amount in totals.items()]
             + [(0, 0, {'name': self.name, 'account_id': self.journal_id.default_account_id.id, 'debit': 0.0, 'credit': total})],
         })
-        self.move_id.sudo().action_post()
+        move.action_post()
+        self._write_workflow({'move_id': move.id})
 
     def action_open_reverse(self):
         self.ensure_one()
@@ -153,7 +154,7 @@ class SrijonPaymentSheet(models.Model):
                     default_values_list=[{'ref': self.env._('Reversal of %(move)s: %(reason)s', move=sheet.move_id.sudo().name, reason=reason),
                                           'date': sheet.move_id.sudo().date}], cancel=True)
             (sheet.line_ids.payslip_id if sheet.run_id else sheet.line_ids.bonus_line_id)._mark_unpaid(reason)
-            sheet.write({'state': 'draft', 'move_id': False, 'exported_date': False})
+            sheet._write_workflow({'state': 'draft', 'move_id': False, 'exported_date': False})
             sheet.message_post(body=self.env._('Payment reversed: %s', reason))
 
     # ------------------------------------------------------------ report

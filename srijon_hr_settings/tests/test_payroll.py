@@ -372,6 +372,47 @@ class TestPayroll(SrijonAttendanceCommon):
             self.structure.with_user(user).write({'name': 'x'})
         run.action_create_payment_sheets()
 
+    def test_officer_cannot_bypass_the_manager(self):
+        """The same decisions, taken through the API instead of the buttons."""
+        officer = self.env['res.users'].create({
+            'name': 'Officer', 'login': 'srijon_officer_api', 'company_id': self.company.id, 'company_ids': [(6, 0, self.company.ids)],
+            'group_ids': [(6, 0, [self.env.ref('srijon_hr_payroll.group_srijon_payroll_officer').id])]})
+        self._month(self.rahima)
+        run = self._run()
+        slip = run.payslip_ids.with_user(officer)
+
+        def assert_not_writable(record, **vals):
+            for name, value in vals.items():
+                for context in ({}, {'srijon_payroll_workflow': True}):
+                    with self.subTest(model=record._name, field=name, context=context), self.assertRaises(AccessError):
+                        record.with_context(**context).write({name: value})
+
+        for method in ('action_confirm', 'action_hold', 'action_release'):
+            with self.subTest(method=method), self.assertRaises(UserError):
+                getattr(slip, method)()
+        assert_not_writable(slip, state='confirmed', salary_held=True, net_amount=99999, move_id=1)
+        with self.assertRaises(AccessError):
+            slip.create({'employee_id': self.rahima.id, 'structure_id': self.structure.id, 'state': 'paid',
+                         'date_from': date(2026, 12, 1), 'date_to': date(2026, 12, 31)})
+        slip.action_compute_sheet()  # the officer still computes
+        run.action_confirm()
+        net_line = slip.line_ids.filtered(lambda l: l.code == 'NET')
+        for change in (lambda: net_line.write({'amount': 99999}), net_line.unlink,
+                       lambda: net_line.create({'payslip_id': slip.id, 'code': 'X', 'name': 'X', 'amount': 1})):
+            with self.assertRaises(UserError):
+                change()
+        run.with_user(officer).action_create_payment_sheets()
+        sheet = slip.payment_line_ids.sheet_id
+        sheet.journal_id = self.bank_journal
+        assert_not_writable(sheet, state='paid')
+        # Paying a confirmed salary needs no manager, but the officer must be able to read the journal.
+        officer.group_ids = [(4, self.env.ref('account.group_account_invoice').id)]
+        sheet.action_mark_paid()
+        self.assertEqual((sheet.state, slip.state, run.state), ('paid', 'paid', 'paid'))
+        self.assertTrue(sheet.move_id)
+        assert_not_writable(sheet, state='draft', move_id=False)
+        assert_not_writable(slip, state='confirmed')
+
     def test_settings_and_dashboard(self):
         settings = self.env['res.config.settings'].create({'srijon_attendance_bonus_amount': 0.0, 'srijon_require_attendance_lock': False})
         settings.execute()

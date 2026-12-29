@@ -2,6 +2,7 @@ import calendar
 from datetime import date
 
 from odoo import api, fields, models
+from odoo.exceptions import AccessError
 
 
 class SrijonHrDashboard(models.AbstractModel):
@@ -21,6 +22,8 @@ class SrijonHrDashboard(models.AbstractModel):
 
     @api.model
     def get_dashboard_data(self, month=False, department_id=False):
+        if not self.env.user.has_group('hr.group_hr_user'):
+            raise AccessError(self.env._('Only HR can open the HR dashboard.'))
         today = fields.Date.context_today(self)
         if month:
             try:

@@ -1,0 +1,49 @@
+.o_employee_upload {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+
+    .eu-page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 24px 16px 96px;
+    }
+
+    .eu-drop {
+        border: 2px dashed $border-color;
+        border-radius: 12px;
+        padding: 40px 16px;
+        text-align: center;
+
+        &.eu-dragging {
+            border-color: $o-brand-primary;
+            background-color: rgba($o-brand-primary, 0.08);
+        }
+    }
+
+    .eu-progress {
+        height: 24px;
+    }
+
+    .eu-problem {
+        border-left: 4px solid $danger;
+
+        &.eu-warning {
+            border-left-color: $warning;
+        }
+    }
+
+    .eu-input {
+        width: 260px;
+        max-width: 100%;
+    }
+
+    .eu-save-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        padding: 12px 0;
+        background-color: $o-webclient-background-color;
+        border-top: 1px solid $border-color;
+    }
+}

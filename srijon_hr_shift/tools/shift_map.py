@@ -81,3 +81,30 @@ class ShiftMap:
             return min(inside)[1]
         # Outside every window (e.g. overtime past midnight): the last shift that had started.
         return max(started) if started else local
+
+    def overlaps_previous(self, employee_id, date):
+        """Whether the out window of the day before still runs when the shift of ``date`` opens."""
+        previous, window = self.window(employee_id, date - timedelta(days=1)), self.window(employee_id, date)
+        return bool(previous and window and previous[1] >= window[0])
+
+    def work_dates(self, employee_id, moments, gap):
+        """``{moment: work date}`` of all punches of one employee.
+
+        After the last night shift of a roster, an overtime out at 07:10 is closer to the start of the
+        next general shift than to the end of the night. It is the missing out of the night when the
+        night has no out and the next day has no other punch.
+        """
+        moments = sorted(set(moments))
+        dates = {moment: self.work_date(employee_id, moment) for moment in moments}
+        for date in sorted(set(dates.values())):
+            if not self.overlaps_previous(employee_id, date):
+                continue
+            previous = date - timedelta(days=1)
+            own = [m for m in moments if dates[m] == date]
+            before = [m for m in moments if dates[m] == previous]
+            if not before or own[0] > self.window(employee_id, previous)[1] or own[-1] - own[0] > gap:
+                continue
+            start, end = self.bounds(employee_id, previous)
+            if abs(before[-1] - start) < abs(before[-1] - end):
+                dates.update(dict.fromkeys(own, previous))
+        return dates

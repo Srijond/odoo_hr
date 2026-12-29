@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_employee_upload" model="ir.actions.client">
+        <field name="name">Upload Employees</field>
+        <field name="tag">srijon_employee_upload</field>
+        <field name="path">upload-employees</field>
+    </record>
+
+    <menuitem id="menu_employee_upload" name="Upload Employees" parent="srijon_hr_dashboard.menu_shd_hrm"
+              action="action_employee_upload" sequence="1" groups="hr.group_hr_manager"/>
+</odoo>

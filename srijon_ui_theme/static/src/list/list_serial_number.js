@@ -9,7 +9,10 @@ patch(ListRenderer.prototype, {
      * on all list views and inline x2many grids.
      */
     get hasSerialColumn() {
-        return !this.props.list?.context?.no_serial_number;
+        return (
+            !this.props.list?.context?.no_serial_number &&
+            this.constructor.recordRowTemplate === "web.ListRenderer.RecordRow"
+        );
     },
 
     get nbCols() {

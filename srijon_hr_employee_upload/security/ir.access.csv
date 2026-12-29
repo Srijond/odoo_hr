@@ -1,0 +1,5 @@
+id,name,model_id,group_id/id,operation,domain
+access_srijon_employee_upload,Employee Upload: HR Manager,srijon.employee.upload,hr.group_hr_manager,crud,
+rule_srijon_employee_upload_company,Employee Upload: multi company,srijon.employee.upload,,crud,"[('company_id', 'in', company_ids)]"
+access_srijon_employee_upload_line,Employee Upload Row: HR Manager,srijon.employee.upload.line,hr.group_hr_manager,crud,
+rule_srijon_employee_upload_line_company,Employee Upload Row: multi company,srijon.employee.upload.line,,crud,"[('company_id', 'in', company_ids)]"

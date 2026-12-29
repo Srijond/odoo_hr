@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="srijon_hr_employee_upload.EmployeeUpload">
+        <div class="o_employee_upload">
+            <div class="eu-page">
+                <h1 class="h3 mb-3">Upload Employees</h1>
+                <div t-if="this.state.error" class="alert alert-danger" role="alert" style="white-space: pre-line;" t-out="this.state.error"/>
+                <t t-if="this.state.step === 'start'" t-call="srijon_hr_employee_upload.Start"/>
+                <t t-elif="this.state.step === 'running'" t-call="srijon_hr_employee_upload.Running"/>
+                <t t-else="" t-call="srijon_hr_employee_upload.Review"/>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="srijon_hr_employee_upload.Start">
+        <div class="eu-drop" t-att-class="{ 'eu-dragging': this.state.isDragging }"
+             t-on-dragover.prevent="() => this.state.isDragging = true"
+             t-on-dragleave="() => this.state.isDragging = false"
+             t-on-drop.prevent="this.onDrop">
+            <p class="fs-5 mb-3">Drop your Excel file here, or</p>
+            <button type="button" class="btn btn-primary btn-lg" t-on-click="() => this.fileInput().click()">Choose Excel file</button>
+            <input type="file" class="d-none" accept=".xlsx,.xls,.csv" aria-label="Excel file"
+                   t-ref="this.fileInput" t-on-change="this.onFileChosen"/>
+            <p class="text-muted mt-3 mb-0">Nothing is saved until you have seen the result.</p>
+        </div>
+        <p class="mt-3">
+            Your own Excel list works too. No list yet?
+            <a href="/srijon_hr/employee_upload/template">Download the sheet with examples</a>
+        </p>
+        <t t-if="this.state.unfinished.length">
+            <h2 class="h5 mt-4">Not finished yet</h2>
+            <ul class="list-group">
+                <li t-foreach="this.state.unfinished" t-as="upload" t-key="upload.id"
+                    class="list-group-item d-flex flex-wrap align-items-center gap-2">
+                    <div class="flex-grow-1">
+                        <strong t-out="upload.file_name"/>
+                        <div class="text-muted">
+                            <t t-out="upload.date"/>: <t t-out="upload.counts.saved"/> saved,
+                            <t t-out="upload.counts.ready + upload.counts.waiting"/> not saved,
+                            <t t-out="upload.counts.problem"/> to fix
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary" t-on-click="() => this.check(upload.id)">Continue</button>
+                </li>
+            </ul>
+        </t>
+    </t>
+
+    <t t-name="srijon_hr_employee_upload.Running">
+        <div class="py-5" aria-live="polite">
+            <h2 class="h5" t-out="this.state.progress.title"/>
+            <div class="progress eu-progress" role="progressbar" aria-label="Progress"
+                 aria-valuemin="0" aria-valuemax="100" t-att-aria-valuenow="this.percent">
+                <div class="progress-bar progress-bar-striped progress-bar-animated"
+                     t-attf-style="width: {{ this.state.progress.total ? this.percent : 100 }}%;">
+                    <t t-if="this.state.progress.total"><t t-out="this.percent"/>%</t>
+                </div>
+            </div>
+            <div class="d-flex align-items-center mt-2">
+                <span t-if="this.state.progress.total" class="flex-grow-1">
+                    <t t-out="this.state.progress.done"/> of <t t-out="this.state.progress.total"/>
+                    <t t-if="this.timeLeft">, <t t-out="this.timeLeft"/></t>
+                </span>
+                <button t-if="this.state.progress.canStop" type="button" class="btn btn-secondary" t-on-click="() => this.stop()">Pause</button>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="srijon_hr_employee_upload.Review">
+        <t t-set="result" t-value="this.state.result"/>
+        <t t-set="counts" t-value="result.counts"/>
+        <p class="text-muted"><t t-out="result.file_name"/>, <t t-out="counts.total"/> employees</p>
+
+        <div class="d-flex flex-wrap gap-2 mb-3 eu-counts">
+            <span t-if="counts.saved" class="badge text-bg-success fs-6"><i class="oi me-1" data-icon="check"/><t t-out="counts.saved"/> saved</span>
+            <span t-if="counts.ready" class="badge text-bg-info fs-6"><t t-out="counts.ready"/> ready to save</span>
+            <span t-if="counts.problem" class="badge text-bg-danger fs-6"><i class="oi me-1" data-icon="close"/><t t-out="counts.problem"/> to fix</span>
+            <span t-if="counts.exists" class="badge text-bg-secondary fs-6"><t t-out="counts.exists"/> already in the system</span>
+            <span t-if="counts.left_out" class="badge text-bg-secondary fs-6"><t t-out="counts.left_out"/> left out</span>
+        </div>
+
+        <div t-if="!counts.ready and !counts.problem" class="alert alert-success d-flex flex-wrap align-items-center gap-2">
+            <span class="flex-grow-1">
+                <t t-if="counts.saved">All done. <t t-out="counts.saved"/> employees are saved.</t>
+                <t t-else="">Nothing to save. These employees are already in the system.</t>
+            </span>
+            <button type="button" class="btn btn-primary" t-on-click="() => this.openEmployees()">Open employees</button>
+        </div>
+
+        <div t-if="counts.exists or result.update_existing" class="form-check mb-3">
+            <input id="eu_update" type="checkbox" class="form-check-input" t-att-checked="result.update_existing" t-on-change="this.setUpdateExisting"/>
+            <label for="eu_update" class="form-check-label">
+                Also correct the personal data of employees already in the system.
+                <span class="text-muted">Their job and salary are never changed from here.</span>
+            </label>
+        </div>
+
+        <section t-if="this.errors.length" class="mb-4">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <h2 class="h5 mb-0 flex-grow-1">Fix these</h2>
+                <a t-att-href="this.problemFileUrl" class="btn btn-secondary"><i class="oi me-1" data-icon="download"/>Fix in Excel instead</a>
+            </div>
+            <t t-foreach="this.errors" t-as="group" t-key="group.id" t-call="srijon_hr_employee_upload.Problem"/>
+            <p t-if="result.hidden_groups" class="text-muted">
+                <t t-out="result.hidden_groups"/> more problems are not shown here. "Fix in Excel instead" has all of them.
+            </p>
+        </section>
+
+        <section t-if="this.warnings.length" class="mb-4">
+            <h2 class="h5">Please look at these <small class="text-muted">(they can be saved as they are)</small></h2>
+            <t t-foreach="this.warnings" t-as="group" t-key="group.id" t-call="srijon_hr_employee_upload.Problem"/>
+        </section>
+
+        <section t-if="result.notes.length" class="mb-4">
+            <h2 class="h5">Done for you</h2>
+            <ul>
+                <li t-foreach="result.notes" t-as="note" t-key="note_index"><t t-out="note.text"/> (<t t-out="note.count"/> rows)</li>
+            </ul>
+        </section>
+
+        <section class="mb-4">
+            <button type="button" class="btn btn-link px-0" t-att-aria-expanded="this.state.showColumns ? 'true' : 'false'"
+                    t-on-click="() => this.state.showColumns = !this.state.showColumns">
+                <i class="oi me-1" t-att-data-icon="this.state.showColumns ? 'expand_less' : 'expand_more'"/>Columns of your file
+            </button>
+            <span t-if="this.unusedColumns.length" class="ms-2">
+                Not used: <t t-out="this.unusedColumns.map((column) => column.header).join(', ')"/>
+            </span>
+            <table t-if="this.state.showColumns" class="table table-sm align-middle eu-columns">
+                <thead><tr><th>In your file</th><th>Saved as</th></tr></thead>
+                <tbody>
+                    <tr t-foreach="result.columns" t-as="column" t-key="column.position">
+                        <td t-out="column.header or 'Column ' + (column.position + 1)"/>
+                        <td>
+                            <select class="form-select form-select-sm eu-input" t-att-aria-label="column.header" t-on-change="(ev) => this.setColumn(column, ev)">
+                                <option value="" t-att-selected="!column.key">Do not use</option>
+                                <option t-foreach="result.known_columns" t-as="known" t-key="known.key" t-att-value="known.key"
+                                        t-att-selected="known.key === column.key" t-out="known.label"/>
+                            </select>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section t-if="result.preview.rows.length" class="mb-4">
+            <h2 class="h5">First rows, as they will be saved</h2>
+            <div class="table-responsive">
+                <table class="table table-sm text-nowrap">
+                    <thead><tr><th t-foreach="result.preview.headers" t-as="header" t-key="header" t-out="header"/></tr></thead>
+                    <tbody>
+                        <tr t-foreach="result.preview.rows" t-as="row" t-key="row.id">
+                            <td t-foreach="row.cells" t-as="cell" t-key="cell_index" t-out="cell"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="eu-save-bar d-flex flex-wrap align-items-center gap-2">
+            <button t-if="counts.ready" type="button" class="btn btn-primary btn-lg" t-on-click="() => this.save()">
+                Save <t t-out="counts.ready"/> employees
+            </button>
+            <button type="button" class="btn btn-secondary" t-on-click="() => this.goToStart()">Upload another file</button>
+            <span t-if="counts.ready and counts.problem" class="text-muted">
+                The <t t-out="counts.problem"/> rows to fix stay here. You can save them later.
+            </span>
+        </div>
+    </t>
+
+    <t t-name="srijon_hr_employee_upload.Problem">
+        <div class="card eu-problem mb-2" t-att-class="{ 'eu-warning': group.level === 'warning' }">
+            <div class="card-body py-2">
+                <div>
+                    <strong t-out="group.label"/><t t-if="group.value">: <code class="fs-6" t-out="group.value"/></t>
+                </div>
+                <div><t t-out="group.message"/> <t t-out="group.fix"/></div>
+                <div class="text-muted" t-out="this.rowsLabel(group)"/>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-2">
+                    <button t-if="this.needsColumn(group)" type="button" class="btn btn-sm btn-primary" t-on-click="() => this.state.showColumns = true">Choose the column</button>
+                    <button t-elif="!group.column" type="button" class="btn btn-sm btn-primary" t-on-click="() => this.tryAgain(group)">Try again</button>
+                    <t t-else="">
+                        <button t-foreach="group.suggestions" t-as="suggestion" t-key="suggestion" type="button"
+                                class="btn btn-sm btn-primary" t-on-click="() => this.setValue(group, suggestion)">Use "<t t-out="suggestion"/>"</button>
+                        <button t-if="group.can_create" type="button" class="btn btn-sm btn-secondary" t-on-click="() => this.createChoice(group)">Create "<t t-out="group.value"/>"</button>
+                        <form class="d-flex gap-2" t-on-submit.prevent="(ev) => this.fix(group, ev)">
+                            <select t-if="this.state.result.choices[group.column]" name="value" class="form-select form-select-sm eu-input" t-att-aria-label="group.label">
+                                <option value="">Choose…</option>
+                                <option t-foreach="this.state.result.choices[group.column]" t-as="choice" t-key="choice_index" t-att-value="choice" t-out="choice"/>
+                            </select>
+                            <input t-else="" name="value" type="text" class="form-control form-control-sm eu-input" t-att-value="group.value" t-att-aria-label="group.label"/>
+                            <button type="submit" class="btn btn-sm btn-secondary">
+                                <t t-if="group.line_ids.length > 1">Fix <t t-out="group.line_ids.length"/> rows</t><t t-else="">Fix</t>
+                            </button>
+                        </form>
+                        <button t-if="group.value and !group.required and group.level === 'error'" type="button" class="btn btn-sm btn-link" t-on-click="() => this.setValue(group, '')">Leave empty</button>
+                    </t>
+                    <button type="button" class="btn btn-sm btn-link" t-on-click="() => this.leaveOut(group)">
+                        <t t-if="group.line_ids.length > 1">Leave out these <t t-out="group.line_ids.length"/> rows</t><t t-else="">Leave out this row</t>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>
