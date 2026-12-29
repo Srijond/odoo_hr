@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="export_audit_rule_view_list" model="ir.ui.view">
+        <field name="name">export.audit.rule.view.list</field>
+        <field name="model">export.audit.rule</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="stage"/>
+                <field name="category"/>
+                <field name="check_engine" widget="badge"/>
+                <field name="mt700_tags" optional="show"/>
+                <field name="severity" widget="badge"
+                       decoration-danger="severity == 'critical'"
+                       decoration-warning="severity == 'high'"
+                       decoration-info="severity == 'warning'"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="export_audit_rule_view_form" model="ir.ui.view">
+        <field name="name">export.audit.rule.view.form</field>
+        <field name="model">export.audit.rule</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_title">
+                        <label for="code"/>
+                        <h1><field name="code" placeholder="EXP_LC_009"/></h1>
+                        <field name="name" placeholder="Rule title"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="stage"/>
+                            <field name="category"/>
+                            <field name="check_engine"/>
+                        </group>
+                        <group>
+                            <field name="severity"/>
+                            <field name="mt700_tags" placeholder="e.g. 46A, 47A, 43P"/>
+                            <field name="sequence"/>
+                            <field name="active"/>
+                        </group>
+                    </group>
+                    <group string="Expert Judgment (Evals)">
+                        <field name="rubric" placeholder="What a PASS document must satisfy..."/>
+                        <field name="failure_mode" placeholder="Common traps / hidden wording that cause bank discrepancies..."/>
+                        <field name="expert_note" placeholder="Why this matters and how to resolve it..."/>
+                    </group>
+                    <group string="Few-Shot Label Examples">
+                        <field name="pass_example" placeholder="Example of a valid clause/document"/>
+                        <field name="fail_example" placeholder="Example of a discrepant clause/document"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="export_audit_rule_action" model="ir.actions.act_window">
+        <field name="name">Audit Rules (Rubrics &amp; Failure Modes)</field>
+        <field name="res_model">export.audit.rule</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

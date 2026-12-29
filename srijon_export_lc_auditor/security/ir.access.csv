@@ -1,0 +1,9 @@
+id,name,model_id,group_id/id,operation,domain
+access_export_audit_rule_user,export.audit.rule.user,export.audit.rule,srijon_export_lc.group_export_user,r,
+access_export_audit_rule_manager,export.audit.rule.manager,export.audit.rule,srijon_export_lc.group_export_manager,crud,
+access_export_audit_run_user,export.audit.run.user,export.audit.run,srijon_export_lc.group_export_user,cru,
+access_export_audit_run_manager,export.audit.run.manager,export.audit.run,srijon_export_lc.group_export_manager,crud,
+rule_export_audit_run_company,export.audit.run multi-company,export.audit.run,,crud,"[('company_id', 'in', company_ids)]"
+access_export_audit_result_user,export.audit.result.user,export.audit.result,srijon_export_lc.group_export_user,cru,
+access_export_audit_result_manager,export.audit.result.manager,export.audit.result,srijon_export_lc.group_export_manager,crud,
+rule_export_audit_result_company,export.audit.result multi-company,export.audit.result,,crud,"[('run_id.company_id', 'in', company_ids)]"

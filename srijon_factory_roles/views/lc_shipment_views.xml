@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Landed cost is an accounting entry: only show its button to those who can post it. -->
+    <record id="lc_shipment_view_form" model="ir.ui.view">
+        <field name="name">lc.shipment.form.factory.roles</field>
+        <field name="model">lc.shipment</field>
+        <field name="inherit_id" ref="lc_flow.view_lc_shipment_form"/>
+        <field name="arch" type="xml">
+            <button name="action_create_landed_cost" position="attributes">
+                <attribute name="groups">stock.group_stock_manager,srijon_factory_roles.role_accounts</attribute>
+            </button>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="audit_rule_exp_lc_001" model="export.audit.rule">
+        <field name="sequence">10</field>
+        <field name="code">EXP_LC_001</field>
+        <field name="name">Party Name &amp; Address Consistency</field>
+        <field name="stage">lc_vs_pi</field>
+        <field name="category">party</field>
+        <field name="check_engine">llm_judge</field>
+        <field name="mt700_tags">50, 59</field>
+        <field name="severity">critical</field>
+        <field name="rubric">Beneficiary (our factory) and Applicant (buyer) names and addresses on the PI must exactly match Export LC fields 50 and 59.</field>
+        <field name="failure_mode">Spelling mismatch such as 'Ltd.' vs 'Limited', missing 'Pvt.', wrong plot/road number, or buyer brand/warehouse address instead of registered legal name.</field>
+        <field name="expert_note">Banks treat even minor name or address mismatches as discrepancies and charge $50-$120 per presentation. Request an LC amendment before shipment.</field>
+        <field name="pass_example">PI: ABC Knitwear Ltd., Fatullah, Narayanganj | LC 59: ABC Knitwear Ltd., Fatullah, Narayanganj</field>
+        <field name="fail_example">PI: ABC Knitwear Ltd. | LC 59: ABC Knitwear Limited (with wrong plot no. or missing hyphen)</field>
+    </record>
+
+    <record id="audit_rule_exp_lc_002" model="export.audit.rule">
+        <field name="sequence">20</field>
+        <field name="code">EXP_LC_002</field>
+        <field name="name">Amount &amp; Tolerance Check</field>
+        <field name="stage">lc_vs_pi</field>
+        <field name="category">amount_tolerance</field>
+        <field name="check_engine">python</field>
+        <field name="mt700_tags">32B, 39A</field>
+        <field name="severity">high</field>
+        <field name="rubric">LC amount (32B) must cover the ordered/PI amount, and tolerance (39A) should be at least +/- 5% (or the agreed PI tolerance) for garments shipments.</field>
+        <field name="failure_mode">Field 39A omitted (strict 0% tolerance) or LC opened for less than the linked Sales Orders / PI total.</field>
+        <field name="expert_note">In RMG shipments, 2-3% production variance is common. Without tolerance, shipping 5 pcs short or excess triggers a discrepancy.</field>
+        <field name="pass_example">PI: $100,000, +/-5% | LC 32B: $100,000, 39A: 05/05</field>
+        <field name="fail_example">PI: $100,000, +/-5% | LC 32B: $100,000, 39A: missing (strict 0%)</field>
+    </record>
+
+    <record id="audit_rule_exp_lc_003" model="export.audit.rule">
+        <field name="sequence">30</field>
+        <field name="code">EXP_LC_003</field>
+        <field name="name">Shipment-to-Expiry Presentation Buffer</field>
+        <field name="stage">lc_vs_pi</field>
+        <field name="category">dates</field>
+        <field name="check_engine">python</field>
+        <field name="mt700_tags">44C, 48, 31D</field>
+        <field name="severity">critical</field>
+        <field name="rubric">LC Expiry Date (31D) must be at least presentation_days (default 21 days from field 48) after Latest Shipment Date (44C).</field>
+        <field name="failure_mode">Only 5-10 days gap between latest shipment date and expiry date, leaving insufficient time to collect B/L, EXP and submit documents to the bank.</field>
+        <field name="expert_note">Short presentation buffer risks late presentation discrepancy and payment refusal. Request expiry extension immediately.</field>
+        <field name="pass_example">44C: 2027-02-01, 48: 21 days, 31D: 2027-02-22</field>
+        <field name="fail_example">44C: 2027-02-01, 48: 21 days, 31D: 2027-02-10 (only 9 days buffer)</field>
+    </record>
+
+    <record id="audit_rule_exp_lc_004" model="export.audit.rule">
+        <field name="sequence">40</field>
+        <field name="code">EXP_LC_004</field>
+        <field name="name">Partial Shipment &amp; Transshipment Traps</field>
+        <field name="stage">lc_vs_pi</field>
+        <field name="category">clauses_46a_47a</field>
+        <field name="check_engine">llm_judge</field>
+        <field name="mt700_tags">43P, 43T, 47A</field>
+        <field name="severity">high</field>
+        <field name="rubric">Partial shipment (43P) and transshipment (43T) conditions must match the PI and factory delivery plan, with no contradicting restrictions in field 47A.</field>
+        <field name="failure_mode">Field 43P says ALLOWED, but field 47A hides 'Partial shipment not allowed within one PO/order' or transshipment is prohibited on a feeder vessel route.</field>
+        <field name="expert_note">Confirm with merchandising whether split PO shipment is needed; if yes, request amendment to remove the hidden restriction.</field>
+        <field name="pass_example">43P: ALLOWED (matches PI) with no contradicting clause in 47A.</field>
+        <field name="fail_example">43P: ALLOWED, 47A: Partial shipment not allowed within same PO number.</field>
+    </record>
+
+    <record id="audit_rule_exp_lc_005" model="export.audit.rule">
+        <field name="sequence">50</field>
+        <field name="code">EXP_LC_005</field>
+        <field name="name">Buyer-Controlled &amp; Hidden Payment Traps (46A/47A)</field>
+        <field name="stage">lc_vs_pi</field>
+        <field name="category">clauses_46a_47a</field>
+        <field name="check_engine">llm_judge</field>
+        <field name="mt700_tags">46A, 47A</field>
+        <field name="severity">critical</field>
+        <field name="rubric">Fields 46A and 47A must not contain non-documentary or unilateral buyer-controlled conditions that could block payment.</field>
+        <field name="failure_mode">Clauses like 'Inspection certificate must be signed by buyer representative', 'Payment after customs clearance at destination', or 'All bank charges inside and outside issuing bank on Beneficiary'.</field>
+        <field name="expert_note">A signature controlled solely by the buyer is a classic UCP 600 payment trap. Amend to a neutral third party (e.g. SGS/Intertek) or remove non-documentary wording.</field>
+        <field name="pass_example">46A: Inspection Certificate issued by nominated third party (SGS/Intertek).</field>
+        <field name="fail_example">46A: Quality Certificate signed by Mr. X of Buyer Co. (uncontrolled signature).</field>
+    </record>
+
+    <record id="audit_rule_exp_lc_006" model="export.audit.rule">
+        <field name="sequence">60</field>
+        <field name="code">EXP_LC_006</field>
+        <field name="name">Goods Description, HS Code &amp; Incoterm Alignment</field>
+        <field name="stage">lc_vs_pi</field>
+        <field name="category">clauses_46a_47a</field>
+        <field name="check_engine">llm_judge</field>
+        <field name="mt700_tags">45A, 46A, 47A</field>
+        <field name="severity">high</field>
+        <field name="rubric">Goods description, HS Code, Incoterm (FOB/CFR/CIF), and loading/discharge ports must align between PI and LC field 45A/47A.</field>
+        <field name="failure_mode">PI states FOB Chattogram, while LC field 45A states CFR/CIF Hamburg, shifting freight/insurance cost to the factory, or conflicting HS Code digits.</field>
+        <field name="expert_note">Incoterm mismatch directly affects shipment cost and bank negotiation terms. Amend immediately before opening BTB LCs.</field>
+        <field name="pass_example">45A: 100% Cotton Men's T-Shirt, HS 6109.10, FOB Chattogram (matches PI).</field>
+        <field name="fail_example">PI: FOB Chattogram | LC 45A: 100% Cotton T-Shirt, CIF Rotterdam.</field>
+    </record>
+
+    <record id="audit_rule_exp_lc_007" model="export.audit.rule">
+        <field name="sequence">70</field>
+        <field name="code">EXP_LC_007</field>
+        <field name="name">B/L or AWB Consignee, Issuer &amp; Freight Term</field>
+        <field name="stage">pre_shipment</field>
+        <field name="category">transport</field>
+        <field name="check_engine">llm_judge</field>
+        <field name="mt700_tags">46A, 47A</field>
+        <field name="severity">critical</field>
+        <field name="rubric">Draft B/L or AWB must show the exact Consignee, Notify Party, Forwarder/Carrier issuer, and Freight term (Collect vs Prepaid) required by the LC.</field>
+        <field name="failure_mode">LC requires 'Consigned to the order of Issuing Bank' but B/L shows buyer name directly, or Freight Prepaid printed on an FOB shipment.</field>
+        <field name="expert_note">Incorrect consignee or freight term on the transport document is an automatic discrepancy at the negotiating bank.</field>
+        <field name="pass_example">LC: To the order of ABC Bank | B/L: TO THE ORDER OF ABC BANK, Freight Collect (FOB).</field>
+        <field name="fail_example">LC: To the order of ABC Bank | B/L: Buyer Apparel GmbH.</field>
+    </record>
+
+    <record id="audit_rule_exp_lc_008" model="export.audit.rule">
+        <field name="sequence">80</field>
+        <field name="code">EXP_LC_008</field>
+        <field name="name">REX Declaration &amp; UD Validity</field>
+        <field name="stage">pre_shipment</field>
+        <field name="category">customs_ud</field>
+        <field name="check_engine">python</field>
+        <field name="mt700_tags">46A</field>
+        <field name="severity">high</field>
+        <field name="rubric">For EU/UK shipments requiring REX declaration, the company REX number and origin criterion must be present, and shipment date must fall within an approved UD.</field>
+        <field name="failure_mode">REX flag enabled on the LC while company REX number is blank, or shipment date exceeds the latest shipment date on the approved UD.</field>
+        <field name="expert_note">Missing REX declaration causes loss of duty-free GSP benefit for the buyer and triggers chargebacks. Expired UD blocks customs/bond compliance.</field>
+        <field name="pass_example">Invoice includes valid REX number + shipment date within approved UD validity.</field>
+        <field name="fail_example">is_rex_declaration is True but company REX No. is missing or UD expired.</field>
+    </record>
+</odoo>

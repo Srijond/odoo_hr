@@ -1,0 +1,34 @@
+id,sequence,area,name,model,line_models
+document_sale_order,10,orders,Buyer Order,sale.order,sale.order.line
+document_style,11,orders,Style / Product,product.template,product.product
+document_purchase_order,12,orders,Purchase Order,purchase.order,purchase.order.line
+document_indent,20,import,Import Indent,lc.indent,lc.indent.line
+document_proforma,21,import,Proforma Invoice,lc.proforma.invoice,lc.proforma.invoice.line
+document_import_lc,22,import,Import LC,lc.application,
+document_import_amendment,23,import,Import LC Amendment,lc.amendment,
+document_import_shipment,24,import,Import Shipment,lc.shipment,lc.shipment.line
+document_trade_document,25,import,Import Document,lc.document,
+document_customs,26,import,Customs Clearance,lc.customs.clearance,lc.customs.duty.line
+document_export_lc,30,export,Export LC / Sales Contract,export.lc,export.lc.document
+document_export_amendment,31,export,Export LC Amendment,export.lc.amendment,
+document_ud,32,export,Utilization Declaration (UD),export.utilization.declaration,export.utilization.declaration.line export.utilization.declaration.garment export.utilization.declaration.consumption
+document_export_shipment,33,export,Export Shipment,export.shipment,export.shipment.line export.packing.line
+document_export_document,34,export,Export Document,export.document,
+document_bank_submission,35,export,Bank Submission,export.bank.submission,
+document_realization,36,export,Proceeds Realization,export.proceeds.realization,export.proceeds.realization.line
+document_incentive,37,export,Cash Incentive,export.cash.incentive,
+document_account_move,40,accounts,Invoice / Bill / Journal Entry,account.move,account.move.line
+document_payment,41,accounts,Payment,account.payment,
+document_landed_cost,42,accounts,Landed Cost,stock.landed.cost,stock.landed.cost.lines stock.valuation.adjustment.lines
+document_picking,50,store,Stock Receipt / Delivery,stock.picking,stock.move stock.move.line
+document_employee,60,hr,Employee,hr.employee,
+document_leave,61,hr,Leave,hr.leave,
+document_attendance_day,62,hr,Daily Job Card,srijon.attendance.day,
+document_attendance_adjustment,63,hr,Attendance Adjustment,srijon.attendance.adjustment,
+document_attendance_period,64,hr,Attendance Month Lock,srijon.attendance.period,
+document_payslip_run,70,payroll,Payroll Run,srijon.payslip.run,
+document_payslip,71,payroll,Payslip,srijon.payslip,srijon.payslip.line srijon.payslip.worked.day
+document_payslip_input,72,payroll,Advance / Arrear / Deduction,srijon.payslip.input,
+document_bonus,73,payroll,Festival Bonus,srijon.bonus.run,srijon.bonus.run.line
+document_payment_sheet,74,payroll,Payment Sheet,srijon.payment.sheet,srijon.payment.sheet.line
+document_salary_rule,75,payroll,Salary Rule,srijon.salary.rule,

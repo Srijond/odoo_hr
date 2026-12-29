@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="user_access_view_list" model="ir.ui.view">
+        <field name="name">user.access.list</field>
+        <field name="model">res.users</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="User Access" create="0" delete="0">
+                <field name="name"/>
+                <field name="login"/>
+                <field name="factory_role_id"/>
+                <field name="extra_group_ids" widget="many2many_tags"/>
+                <field name="login_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="user_access_view_form" model="ir.ui.view">
+        <field name="name">user.access.form</field>
+        <field name="model">res.users</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="User Access" create="0" delete="0" duplicate="0">
+                <header>
+                    <button name="action_keep_only_role" string="Keep Only the Role" type="object"
+                            groups="base.group_erp_manager"
+                            invisible="not factory_role_id or not extra_group_ids"
+                            confirm="This user will lose all the rights listed under &quot;Rights Outside the Role&quot;. Continue?"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <field name="login" readonly="1"/>
+                    </div>
+                    <group>
+                        <field name="factory_role_id" options="{'no_create': True, 'no_open': True}" placeholder="No role"
+                               domain="[('privilege_id', '=', %(srijon_factory_roles.privilege_factory_role)d)]"
+                               context="{'short_display_name': True}"/>
+                        <field name="extra_group_ids" widget="many2many_tags" invisible="not extra_group_ids"/>
+                        <field name="decision_ids" widget="many2many_tags"/>
+                    </group>
+                    <notebook>
+                        <page string="Documents" name="documents">
+                            <field name="access_line_ids" nolabel="1" readonly="1">
+                                <list create="0" delete="0" limit="100">
+                                    <field name="area"/>
+                                    <field name="document_id"/>
+                                    <field name="can_read"/>
+                                    <field name="can_create"/>
+                                    <field name="can_write"/>
+                                    <field name="can_unlink"/>
+                                    <field name="is_partial" width="150px"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Menus" name="menus">
+                            <field name="visible_menu_ids" nolabel="1" readonly="1">
+                                <list create="0" delete="0" limit="200">
+                                    <field name="display_name" string="Menu"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="History" name="history">
+                            <field name="role_log_ids" nolabel="1" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="user_access_view_search" model="ir.ui.view">
+        <field name="name">user.access.search</field>
+        <field name="model">res.users</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="User Access">
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('login', 'ilike', self)]"/>
+                <field name="group_ids" string="Role or Right"/>
+                <filter name="without_role" string="Without a Role"
+                        domain="[('group_ids', 'not any', [('privilege_id', '=', %(srijon_factory_roles.privilege_factory_role)d)])]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="user_access_action" model="ir.actions.act_window">
+        <field name="name">User Access</field>
+        <field name="res_model">res.users</field>
+        <field name="path">user-access</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('share', '=', False)]</field>
+        <field name="search_view_id" ref="user_access_view_search"/>
+        <field name="view_ids" eval="[
+            Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('user_access_view_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('user_access_view_form')}),
+        ]"/>
+    </record>
+
+    <menuitem id="user_access_menu" parent="base.menu_users" action="user_access_action" sequence="3"/>
+</odoo>

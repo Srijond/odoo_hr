@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="factory_role_view_list" model="ir.ui.view">
+        <field name="name">factory.role.list</field>
+        <field name="model">res.groups</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Factory Roles" default_order="sequence, name">
+                <field name="sequence" widget="handle"/>
+                <field name="name" string="Role" width="190px"/>
+                <field name="comment" string="What This Role Can Do"/>
+                <field name="user_ids" string="Users" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="factory_role_view_form" model="ir.ui.view">
+        <field name="name">factory.role.form</field>
+        <field name="model">res.groups</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <form string="Factory Role">
+                <sheet>
+                    <field name="privilege_id" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name" string="Role"/>
+                        <h1><field name="name" placeholder="e.g. Commercial &amp; Accounts"/></h1>
+                    </div>
+                    <group>
+                        <field name="comment" string="What This Role Can Do"
+                               placeholder="Describe the job in one or two sentences."/>
+                        <field name="implied_ids" string="Includes the Rights Of" widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                        <field name="decision_ids" widget="many2many_tags" invisible="not decision_ids"/>
+                    </group>
+                    <notebook>
+                        <page string="Rights" name="rights" invisible="not id">
+                            <p class="text-muted">
+                                Tick what this role may do in addition. Grey ticks come from "Includes the Rights Of".
+                            </p>
+                            <field name="access_line_ids" nolabel="1">
+                                <list editable="bottom" create="0" delete="0" limit="100">
+                                    <field name="included_operations" column_invisible="1"/>
+                                    <field name="area"/>
+                                    <field name="document_id" options="{'no_open': True}"/>
+                                    <field name="can_read" readonly="'r' in included_operations"/>
+                                    <field name="can_create" readonly="'c' in included_operations"/>
+                                    <field name="can_write" readonly="'u' in included_operations"/>
+                                    <field name="can_unlink" readonly="'d' in included_operations"/>
+                                    <field name="is_partial" width="150px"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Hidden Menus" name="hidden_menus">
+                            <p class="text-muted">
+                                Hide menus this role does not need. This only tidies the screen: the rights decide what a user can open.
+                            </p>
+                            <field name="hidden_menu_ids" nolabel="1" widget="many2many_tags" options="{'no_create': True}"
+                                   placeholder="Choose menus to hide..."/>
+                        </page>
+                        <page string="Users with This Role" name="users">
+                            <field name="user_ids" nolabel="1" domain="[('share', '=', False)]">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="login"/>
+                                    <field name="login_date"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="History" name="history" invisible="not id">
+                            <field name="role_log_ids" nolabel="1" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="factory_role_action" model="ir.actions.act_window">
+        <field name="name">Factory Roles</field>
+        <field name="res_model">res.groups</field>
+        <field name="path">factory-roles</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain" eval="[('privilege_id', '=', ref('privilege_factory_role'))]"/>
+        <field name="context" eval="{'default_privilege_id': ref('privilege_factory_role')}"/>
+        <field name="view_ids" eval="[
+            Command.clear(),
+            Command.create({'view_mode': 'list', 'view_id': ref('factory_role_view_list')}),
+            Command.create({'view_mode': 'form', 'view_id': ref('factory_role_view_form')}),
+        ]"/>
+    </record>
+
+    <menuitem id="factory_role_menu" parent="base.menu_users" action="factory_role_action" sequence="2"/>
+</odoo>

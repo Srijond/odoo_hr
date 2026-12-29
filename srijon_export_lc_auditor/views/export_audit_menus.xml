@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="export_audit_run_menu"
+              name="AI Document Audits"
+              parent="srijon_export_lc.export_operations_menu"
+              action="export_audit_run_action"
+              sequence="25"/>
+
+    <menuitem id="export_audit_rule_menu"
+              name="Audit Rules (Rubrics)"
+              parent="srijon_export_lc.export_configuration_menu"
+              action="export_audit_rule_action"
+              sequence="40"/>
+
+    <menuitem id="export_audit_feedback_menu"
+              name="Expert Feedback Review"
+              parent="srijon_export_lc.export_configuration_menu"
+              action="export_audit_feedback_action"
+              sequence="50"/>
+</odoo>

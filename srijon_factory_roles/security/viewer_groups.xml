@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Read-only access; the existing modules only know "User" and "Manager". -->
+    <record id="group_lc_viewer" model="res.groups">
+        <field name="name">Import &amp; Export LC: Read Only</field>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="comment">Sees LCs, shipments, bank documents and orders. Cannot change anything.</field>
+    </record>
+
+    <record id="group_payroll_viewer" model="res.groups">
+        <field name="name">Payroll &amp; Attendance: Read Only</field>
+        <field name="implied_ids" eval="[Command.link(ref('base.group_user'))]"/>
+        <field name="comment">Sees job cards, payslips, bonuses and payment sheets. Cannot change anything.</field>
+    </record>
+</odoo>

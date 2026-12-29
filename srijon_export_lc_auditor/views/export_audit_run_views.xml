@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="export_audit_run_view_list" model="ir.ui.view">
+        <field name="name">export.audit.run.view.list</field>
+        <field name="model">export.audit.run</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="overall_status == 'fail_discrepancy'"
+                  decoration-warning="overall_status == 'needs_review'"
+                  decoration-success="overall_status == 'pass'">
+                <field name="name"/>
+                <field name="audit_date"/>
+                <field name="stage"/>
+                <field name="export_lc_id"/>
+                <field name="shipment_id" optional="show"/>
+                <field name="partner_id"/>
+                <field name="pass_count"/>
+                <field name="fail_count"/>
+                <field name="critical_fail_count"/>
+                <field name="disagree_count" optional="show"/>
+                <field name="overall_status" widget="badge"
+                       decoration-success="overall_status == 'pass'"
+                       decoration-warning="overall_status == 'needs_review'"
+                       decoration-danger="overall_status == 'fail_discrepancy'"
+                       decoration-info="overall_status == 'pending'"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="export_audit_run_view_form" model="ir.ui.view">
+        <field name="name">export.audit.run.view.form</field>
+        <field name="model">export.audit.run</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_run_audit" string="Run AI Audit" type="object"
+                            class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_run_audit" string="Re-Run AI Audit" type="object"
+                            class="btn-secondary" invisible="state != 'done'"/>
+                    <button name="action_export_feedback_jsonl" string="Export Feedback JSONL" type="object"
+                            class="btn-secondary" groups="srijon_export_lc.group_export_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <div class="alert alert-danger" role="alert" invisible="state != 'error'">
+                        <strong>Audit Error: </strong><field name="error_message" nolabel="1"/>
+                    </div>
+                    <group>
+                        <group string="Target">
+                            <field name="stage"/>
+                            <field name="export_lc_id"/>
+                            <field name="shipment_id" invisible="stage != 'pre_shipment'"/>
+                            <field name="partner_id"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Summary">
+                            <field name="audit_date"/>
+                            <field name="overall_status" widget="badge"
+                                   decoration-success="overall_status == 'pass'"
+                                   decoration-warning="overall_status == 'needs_review'"
+                                   decoration-danger="overall_status == 'fail_discrepancy'"
+                                   decoration-info="overall_status == 'pending'"/>
+                            <field name="pass_count"/>
+                            <field name="fail_count"/>
+                            <field name="critical_fail_count"/>
+                            <field name="disagree_count"/>
+                        </group>
+                    </group>
+                    <group string="Documents to Audit (PDF / Image)">
+                        <field name="source_attachment_ids" widget="many2many_binary" nolabel="1"/>
+                    </group>
+                    <div invisible="not summary_text"
+                         class="mb-3 p-3 px-4"
+                         style="width: 100%; background: linear-gradient(135deg, #f3e8ff 0%, #faf5ff 45%, #ffffff 100%); border: 1px solid #d8b4fe; border-left: 5px solid #7c3aed; border-radius: 10px; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.08);">
+                        <div class="d-flex align-items-center mb-2" style="color: #6d28d9; font-weight: 700; font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase;">
+                            <i class="fa fa-magic me-2"/>Executive Summary
+                        </div>
+                        <field name="summary_text" nolabel="1" readonly="1"
+                               style="display: block; width: 100%; color: #2e1065; font-size: 0.96rem; line-height: 1.6; white-space: pre-wrap;"/>
+                    </div>
+                    <notebook>
+                        <page string="Rule Verdicts &amp; Critique Shadowing" name="results">
+                            <field name="result_ids">
+                                <list editable="bottom"
+                                      decoration-danger="ai_verdict == 'fail' and severity == 'critical'"
+                                      decoration-warning="ai_verdict == 'fail' and severity != 'critical'"
+                                      decoration-success="ai_verdict == 'pass'"
+                                      create="0" delete="0">
+                                    <field name="rule_code"/>
+                                    <field name="rule_id" column_invisible="True"/>
+                                    <field name="engine_used" widget="badge" optional="show"/>
+                                    <field name="severity" widget="badge"
+                                           decoration-danger="severity == 'critical'"
+                                           decoration-warning="severity == 'high'"
+                                           decoration-info="severity == 'warning'"/>
+                                    <field name="ai_verdict" widget="badge"
+                                           decoration-success="ai_verdict == 'pass'"
+                                           decoration-danger="ai_verdict == 'fail'"
+                                           decoration-muted="ai_verdict == 'not_applicable'"/>
+                                    <field name="ai_reason"/>
+                                    <field name="evidence_trace" optional="show"/>
+                                    <field name="suggested_action" optional="show"/>
+                                    <field name="human_override" widget="badge"
+                                           decoration-success="human_override == 'agree'"
+                                           decoration-danger="human_override == 'disagree'"/>
+                                    <field name="human_note"/>
+                                    <button name="action_agree" string="Agree" type="object"
+                                            class="btn-sm btn-outline-success" icon="fa-thumbs-up"/>
+                                    <button name="action_disagree" string="Disagree" type="object"
+                                            class="btn-sm btn-outline-danger" icon="fa-thumbs-down"/>
+                                    <field name="reviewed_by" optional="hide"/>
+                                    <field name="reviewed_date" optional="hide"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Audited Payload JSON" name="raw_json">
+                            <field name="raw_extracted_json" nolabel="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="export_audit_result_view_list" model="ir.ui.view">
+        <field name="name">export.audit.result.view.list</field>
+        <field name="model">export.audit.result</field>
+        <field name="arch" type="xml">
+            <list editable="bottom" create="0" delete="0">
+                <field name="run_id"/>
+                <field name="partner_id"/>
+                <field name="rule_code"/>
+                <field name="ai_verdict" widget="badge"
+                       decoration-success="ai_verdict == 'pass'"
+                       decoration-danger="ai_verdict == 'fail'"/>
+                <field name="ai_reason"/>
+                <field name="evidence_trace" optional="show"/>
+                <field name="human_override" widget="badge"
+                       decoration-success="human_override == 'agree'"
+                       decoration-danger="human_override == 'disagree'"/>
+                <field name="human_note"/>
+                <field name="reviewed_by" optional="show"/>
+                <field name="reviewed_date" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="export_audit_run_action" model="ir.actions.act_window">
+        <field name="name">AI Audit Runs</field>
+        <field name="res_model">export.audit.run</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="export_audit_feedback_action" model="ir.actions.act_window">
+        <field name="name">Expert Feedback Review</field>
+        <field name="res_model">export.audit.result</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('human_override', '=', 'disagree')]</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No expert overrides yet</p>
+            <p>When a Senior Commercial Manager clicks Disagree and writes a reason on an audit verdict, it appears here to help refine your Rubrics &amp; Failure Modes.</p>
+        </field>
+    </record>
+</odoo>

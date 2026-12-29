@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Open the menus of the LC and HR apps to the read-only groups. -->
+    <record id="lc_flow.menu_lc_flow_root" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('group_lc_viewer'))]"/>
+    </record>
+    <record id="srijon_export_lc.export_operations_menu" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('group_lc_viewer'))]"/>
+    </record>
+    <record id="srijon_export_lc.export_reporting_menu" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('group_lc_viewer'))]"/>
+    </record>
+    <record id="lc_flow.menu_lc_accounting" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('account.group_account_readonly'))]"/>
+    </record>
+
+    <record id="srijon_hr_dashboard.menu_shd_job_card" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('group_payroll_viewer'))]"/>
+    </record>
+    <record id="srijon_hr_dashboard.menu_shd_adjustments" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('group_payroll_viewer'))]"/>
+    </record>
+    <record id="srijon_hr_dashboard.menu_shd_periods" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('group_payroll_viewer'))]"/>
+    </record>
+    <record id="srijon_hr_dashboard.menu_shd_payroll_group" model="ir.ui.menu">
+        <field name="group_ids" eval="[Command.link(ref('group_payroll_viewer'))]"/>
+    </record>
+</odoo>

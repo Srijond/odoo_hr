@@ -1,0 +1,10 @@
+id,sequence,area,name,group_id/id,document_id/id
+decision_import_lc,10,import,"Open, amend and close import LC",lc_flow.group_lc_manager,document_import_lc
+decision_import_post,11,import,"Post LC margin, duty and settlement",account.group_account_invoice,document_import_lc
+decision_export_lc,20,export,"Activate, amend and close export LC",srijon_export_lc.group_export_manager,document_export_lc
+decision_export_post,21,export,Post export proceeds,account.group_account_invoice,document_realization
+decision_account_post,30,accounts,Post invoices and bills,account.group_account_invoice,document_account_move
+decision_stock,40,store,Validate stock receipts,stock.group_stock_user,document_picking
+decision_attendance_lock,50,hr,Lock the attendance month,hr.group_hr_manager,document_attendance_period
+decision_payroll,60,payroll,"Confirm, hold and pay salaries",srijon_hr_payroll.group_srijon_payroll_manager,document_payslip_run
+decision_users,70,settings,Manage users and roles,base.group_erp_manager,

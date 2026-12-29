@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- noupdate: the factory may change its roles, an update of the module must not undo that. -->
+    <record id="module_category_factory" model="ir.module.category">
+        <field name="name">Factory</field>
+        <field name="sequence">1</field>
+    </record>
+
+    <!-- The groups of one privilege are shown as one dropdown on the user form. -->
+    <record id="privilege_factory_role" model="res.groups.privilege">
+        <field name="name">Factory Role</field>
+        <field name="description">The job of this user. It gives all the rights the job needs.</field>
+        <field name="placeholder">No role</field>
+        <field name="sequence">1</field>
+        <field name="category_id" ref="module_category_factory"/>
+    </record>
+
+    <record id="role_merchandiser" model="res.groups">
+        <field name="name">Merchandiser</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="privilege_factory_role"/>
+        <field name="implied_ids" eval="[
+            Command.link(ref('sales_team.group_sale_salesman_all_leads')),
+            Command.link(ref('product.group_product_manager')),
+            Command.link(ref('group_lc_viewer')),
+        ]"/>
+        <field name="comment">Creates buyer orders and styles. Sees LCs and shipments, but cannot change them.</field>
+    </record>
+
+    <record id="role_commercial_officer" model="res.groups">
+        <field name="name">Commercial Officer</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="privilege_factory_role"/>
+        <field name="implied_ids" eval="[Command.link(ref('srijon_export_lc.group_export_user'))]"/>
+        <field name="comment">Prepares import and export LCs, shipments, UDs and bank documents. Cannot approve, close or post.</field>
+    </record>
+
+    <record id="role_commercial_manager" model="res.groups">
+        <field name="name">Commercial Manager</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="privilege_factory_role"/>
+        <field name="implied_ids" eval="[Command.link(ref('srijon_export_lc.group_export_manager'))]"/>
+        <field name="comment">Everything of the Commercial Officer, and opens, amends, closes and cancels LCs. Cannot post accounting entries.</field>
+    </record>
+
+    <record id="role_accounts" model="res.groups">
+        <field name="name">Accounts</field>
+        <field name="sequence">40</field>
+        <field name="privilege_id" ref="privilege_factory_role"/>
+        <field name="implied_ids" eval="[
+            Command.link(ref('account.group_account_invoice')),
+            Command.link(ref('account.group_account_readonly')),
+            Command.link(ref('group_lc_viewer')),
+        ]"/>
+        <field name="comment">Posts invoices, bills, LC margin, settlement, customs duty, proceeds and cash incentive. Cannot create or approve LCs.</field>
+    </record>
+
+    <record id="role_store" model="res.groups">
+        <field name="name">Store / QC</field>
+        <field name="sequence">50</field>
+        <field name="privilege_id" ref="privilege_factory_role"/>
+        <field name="implied_ids" eval="[Command.link(ref('stock.group_stock_user'))]"/>
+        <field name="comment">Receives, moves and delivers stock. Prices and costs are hidden.</field>
+    </record>
+
+    <record id="role_payroll_officer" model="res.groups">
+        <field name="name">HR &amp; Payroll Officer</field>
+        <field name="sequence">60</field>
+        <field name="privilege_id" ref="privilege_factory_role"/>
+        <field name="implied_ids" eval="[
+            Command.link(ref('srijon_hr_payroll.group_srijon_payroll_officer')),
+            Command.link(ref('hr_attendance.group_hr_attendance_user')),
+            Command.link(ref('hr_holidays.group_hr_holidays_user')),
+        ]"/>
+        <field name="comment">Manages employees, attendance and leave, and prepares payslips. Cannot confirm salaries.</field>
+    </record>
+
+    <record id="role_payroll_manager" model="res.groups">
+        <field name="name">Payroll Manager</field>
+        <field name="sequence">70</field>
+        <field name="privilege_id" ref="privilege_factory_role"/>
+        <field name="implied_ids" eval="[
+            Command.link(ref('role_payroll_officer')),
+            Command.link(ref('srijon_hr_payroll.group_srijon_payroll_manager')),
+            Command.link(ref('hr.group_hr_manager')),
+        ]"/>
+        <field name="comment">Everything of the HR &amp; Payroll Officer, and locks attendance, confirms, holds and pays salaries.</field>
+    </record>
+
+    <record id="role_auditor" model="res.groups">
+        <field name="name">Auditor</field>
+        <field name="sequence">80</field>
+        <field name="privilege_id" ref="privilege_factory_role"/>
+        <field name="implied_ids" eval="[
+            Command.link(ref('account.group_account_readonly')),
+            Command.link(ref('group_lc_viewer')),
+            Command.link(ref('group_payroll_viewer')),
+        ]"/>
+        <field name="comment">Sees LCs, orders, accounting, attendance and payroll. Cannot change anything.</field>
+    </record>
+</odoo>

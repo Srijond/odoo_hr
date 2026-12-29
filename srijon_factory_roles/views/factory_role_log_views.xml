@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="factory_role_log_view_list" model="ir.ui.view">
+        <field name="name">factory.role.log.list</field>
+        <field name="model">factory.role.log</field>
+        <field name="arch" type="xml">
+            <list string="Role History" create="0" edit="0" delete="0">
+                <field name="create_date"/>
+                <field name="create_uid" width="150px"/>
+                <field name="subject"/>
+                <field name="change"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="factory_role_log_view_search" model="ir.ui.view">
+        <field name="name">factory.role.log.search</field>
+        <field name="model">factory.role.log</field>
+        <field name="arch" type="xml">
+            <search string="Role History">
+                <field name="subject"/>
+                <field name="change"/>
+                <field name="create_uid"/>
+                <filter name="users" string="Users" domain="[('user_id', '!=', False)]"/>
+                <filter name="roles" string="Roles" domain="[('role_id', '!=', False)]"/>
+                <separator/>
+                <filter name="date" string="Date" date="create_date"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="factory_role_log_action" model="ir.actions.act_window">
+        <field name="name">Role History</field>
+        <field name="res_model">factory.role.log</field>
+        <field name="path">role-history</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No changes yet</p>
+            <p>Every change of a role, or of the rights of a user, appears here.</p>
+        </field>
+    </record>
+
+    <menuitem id="factory_role_log_menu" parent="base.menu_users" action="factory_role_log_action" sequence="4"/>
+</odoo>

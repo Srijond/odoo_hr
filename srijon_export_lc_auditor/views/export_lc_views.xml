@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="export_lc_view_form_auditor" model="ir.ui.view">
+        <field name="name">export.lc.view.form.auditor</field>
+        <field name="model">export.lc</field>
+        <field name="inherit_id" ref="srijon_export_lc.export_lc_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_run_ai_audit" string="Run AI Audit (LC vs PI)" type="object"
+                        class="btn-secondary" invisible="state == 'cancelled'"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_audit_runs" type="object" class="oe_stat_button"
+                        icon="fa-shield" invisible="not audit_run_count">
+                    <field name="audit_run_count" widget="statinfo" string="AI Audits"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="AI Audits" name="ai_audits">
+                    <field name="audit_run_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="audit_date"/>
+                            <field name="stage"/>
+                            <field name="pass_count"/>
+                            <field name="fail_count"/>
+                            <field name="critical_fail_count"/>
+                            <field name="overall_status" widget="badge"
+                                   decoration-success="overall_status == 'pass'"
+                                   decoration-warning="overall_status == 'needs_review'"
+                                   decoration-danger="overall_status == 'fail_discrepancy'"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
