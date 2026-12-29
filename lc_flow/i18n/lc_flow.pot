@@ -5344,12 +5344,6 @@ msgid ""
 msgstr ""
 
 #. module: lc_flow
-#. odoo-python
-#: code:addons/lc_flow/models/lc_shipment.py:0
-msgid "Only an Import & LC Manager can approve document mismatches."
-msgstr ""
-
-#. module: lc_flow
 #. odoo-javascript
 #: code:addons/lc_flow/static/src/doc_check/doc_check.xml:0
 msgid "Only issues"
@@ -8484,4 +8478,16 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/lc_flow/static/src/doc_check/doc_check.xml:0
 msgid "— None (compare with full PI) —"
+msgstr ""
+
+#. module: lc_flow
+#. odoo-python
+#: code:addons/lc_flow/models/mixins.py:0
+msgid "You cannot change %(fields)s directly. Use the buttons of the document, or ask %(group)s."
+msgstr ""
+
+#. module: lc_flow
+#. odoo-python
+#: code:addons/lc_flow/models/mixins.py:0
+msgid "Only %s can do this."
 msgstr ""

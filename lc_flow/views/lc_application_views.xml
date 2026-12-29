@@ -38,12 +38,12 @@
                     <button name="action_create_shipment" string="Create Shipment" type="object" class="btn-primary" invisible="state not in ('opened', 'partial_shipped', 'fully_shipped')"/>
                     <button name="action_create_amendment" string="New Amendment" type="object" class="btn-secondary" invisible="state not in ('opened', 'partial_shipped', 'fully_shipped')"/>
                     <field name="is_fully_settled" invisible="1"/>
-                    <button name="action_post_margin_charges" string="Post Margin &amp; Charges" type="object" class="btn-secondary" groups="lc_flow.group_lc_manager" invisible="state in ('draft', 'cancelled') or margin_move_id"/>
-                    <button name="action_release_margin" string="Release Margin" type="object" class="btn-secondary" groups="lc_flow.group_lc_manager" confirm="The remaining margin will be posted back to the bank account. Continue?" invisible="margin_balance &lt;= 0"/>
-                    <button name="action_open_settlement_wizard" string="Settle LC / LTR &amp; FX" type="object" class="btn-secondary" groups="lc_flow.group_lc_manager" invisible="state not in ('opened', 'partial_shipped', 'fully_shipped', 'closed') or is_fully_settled"/>
+                    <button name="action_post_margin_charges" string="Post Margin &amp; Charges" type="object" class="btn-secondary" groups="account.group_account_invoice" invisible="state in ('draft', 'cancelled') or margin_move_id"/>
+                    <button name="action_release_margin" string="Release Margin" type="object" class="btn-secondary" groups="account.group_account_invoice" confirm="The remaining margin will be posted back to the bank account. Continue?" invisible="margin_balance &lt;= 0"/>
+                    <button name="action_open_settlement_wizard" string="Settle LC / LTR &amp; FX" type="object" class="btn-secondary" groups="account.group_account_invoice" invisible="state not in ('opened', 'partial_shipped', 'fully_shipped', 'closed') or is_fully_settled"/>
                     <button name="%(lc_flow.action_report_lc_summary)d" string="Print Financial Summary" type="action" class="btn-secondary"/>
                     <button name="action_close" string="Close LC" type="object" groups="lc_flow.group_lc_manager" invisible="state not in ('opened', 'partial_shipped', 'fully_shipped')"/>
-                    <button name="action_cancel" string="Cancel" type="object" invisible="state not in ('draft', 'submitted', 'opened')"/>
+                    <button name="action_cancel" string="Cancel" type="object" groups="lc_flow.group_lc_manager" invisible="state not in ('draft', 'submitted', 'opened')"/>
                     <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,submitted,opened,partial_shipped,fully_shipped,closed"/>
                 </header>
@@ -88,11 +88,11 @@
                             <field name="currency_id" readonly="state not in ('draft', 'submitted')"/>
                             <field name="lc_amount" readonly="state not in ('draft', 'submitted')"/>
                             <field name="lc_amount_company" groups="base.group_multi_currency"/>
-                            <field name="tolerance_percent"/>
+                            <field name="tolerance_percent" readonly="state not in ('draft', 'submitted')"/>
                             <field name="application_date" readonly="state != 'draft'"/>
-                            <field name="issue_date"/>
-                            <field name="latest_shipment_date"/>
-                            <field name="expiry_date"/>
+                            <field name="issue_date" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="latest_shipment_date" readonly="state not in ('draft', 'submitted')"/>
+                            <field name="expiry_date" readonly="state not in ('draft', 'submitted')"/>
                         </group>
                     </group>
                     <notebook>

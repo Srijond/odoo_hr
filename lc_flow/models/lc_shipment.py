@@ -17,6 +17,7 @@ class LcShipment(models.Model):
     _order = 'shipment_date desc, id desc'
 
     _sequence_code = 'lc.shipment'
+    _workflow_fields = frozenset({'state', 'mismatch_approved', 'mismatch_approved_by'})
 
     lc_id = fields.Many2one(
         'lc.application',
@@ -170,6 +171,7 @@ class LcShipment(models.Model):
     vendor_bill_count = fields.Integer(
         string='Vendor Bills Count',
         compute='_compute_phase3_counts',
+        compute_sudo=True,
     )
     landed_cost_ids = fields.One2many(
         'stock.landed.cost',
@@ -179,6 +181,7 @@ class LcShipment(models.Model):
     landed_cost_count = fields.Integer(
         string='Landed Costs Count',
         compute='_compute_phase3_counts',
+        compute_sudo=True,
     )
 
     # Financial Cost Breakdown (Company Currency BDT)
@@ -227,18 +230,21 @@ class LcShipment(models.Model):
     billed_acquisition_cost_bdt = fields.Monetary(
         string='Posted Acquisition Bills (BDT)',
         compute='_compute_clearing_reconciliation',
+        compute_sudo=True,
         currency_field='company_currency_id',
         help='Posted non-supplier Vendor Bills (Freight, Insurance, C&F, Duty, Other) plus duty paid directly at customs.',
     )
     posted_landed_cost_bdt = fields.Monetary(
         string='Posted Landed Costs (BDT)',
         compute='_compute_clearing_reconciliation',
+        compute_sudo=True,
         currency_field='company_currency_id',
         help='Total validated Stock Landed Costs posted to Inventory for this shipment.',
     )
     clearing_variance_bdt = fields.Monetary(
         string='Unreconciled Clearing Balance (BDT)',
         compute='_compute_clearing_reconciliation',
+        compute_sudo=True,
         currency_field='company_currency_id',
         help='Difference between Posted Acquisition Bills and Validated Landed Costs (0 = fully reconciled).',
     )
@@ -478,10 +484,9 @@ class LcShipment(models.Model):
             )
 
     def action_approve_mismatch(self):
-        if not self.env.user.has_group('lc_flow.group_lc_manager'):
-            raise UserError(_('Only an Import & LC Manager can approve document mismatches.'))
+        self._check_user_group()
         for rec in self:
-            rec.write({
+            rec._write_workflow({
                 'mismatch_approved': True,
                 'mismatch_approved_by': self.env.user.id,
             })
@@ -552,10 +557,10 @@ class LcShipment(models.Model):
 
     def write(self, vals):
         lcs_before = self.mapped('lc_id')
-        if 'line_ids' in vals and 'mismatch_approved' not in vals:
-            vals['mismatch_approved'] = False
-            vals['mismatch_approved_by'] = False
         res = super().write(vals)
+        if 'line_ids' in vals and 'mismatch_approved' not in vals:
+            self.filtered('mismatch_approved')._write_workflow(
+                {'mismatch_approved': False, 'mismatch_approved_by': False})
         if any(k in vals for k in ('state', 'line_ids', 'lc_id')):
             (lcs_before | self.mapped('lc_id'))._update_shipment_state()
         return res
@@ -580,7 +585,7 @@ class LcShipment(models.Model):
         for rec in self:
             if not rec.line_ids:
                 raise UserError(_('Add at least one product line before booking the shipment.'))
-        self.write({'state': 'booked'})
+        self._set_state('booked')
         self._check_latest_shipment_date()
 
     def action_mark_in_transit(self):
@@ -591,21 +596,21 @@ class LcShipment(models.Model):
                 raise UserError(_('Add at least one product line before marking In Transit.'))
             if not rec.bl_awb_number:
                 raise UserError(_('Please enter the BL / AWB Number before marking In Transit.'))
-        self.write({'state': 'in_transit'})
+        self._set_state('in_transit')
         self._check_latest_shipment_date()
 
     def action_mark_arrived(self):
         self._ensure_state('in_transit', _('mark as Arrived'))
         for rec in self:
-            vals = {'state': 'arrived'}
+            vals = {}
             if not rec.actual_arrival_date:
                 vals['actual_arrival_date'] = fields.Date.context_today(rec)
-            rec.write(vals)
+            rec._set_state('arrived', **vals)
 
     def action_mark_cleared(self):
         self._ensure_state('arrived', _('mark as Customs Cleared'))
         self._check_mismatch_policy()
-        self.write({'state': 'cleared'})
+        self._set_state('cleared')
 
     def _get_received_pickings(self):
         """Validated receipts of this shipment.
@@ -655,7 +660,7 @@ class LcShipment(models.Model):
         self._ensure_state(('arrived', 'cleared'), _('mark as Goods Received'))
         self._check_mismatch_policy()
         self._sync_received_qty_from_pickings(overwrite=False)
-        self.write({'state': 'received'})
+        self._set_state('received')
 
     def action_create_customs_clearance(self):
         self.ensure_one()
@@ -876,11 +881,11 @@ class LcShipment(models.Model):
 
     def action_cancel(self):
         self._ensure_state(('draft', 'booked', 'in_transit'), _('cancel'))
-        self.write({'state': 'cancelled'})
+        self._set_state('cancelled')
 
     def action_reset_draft(self):
         self._ensure_state('cancelled', _('reset to draft'))
-        self.write({'state': 'draft'})
+        self._set_state('draft')
 
 
 class LcShipmentLine(models.Model):

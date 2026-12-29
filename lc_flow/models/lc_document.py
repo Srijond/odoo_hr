@@ -16,6 +16,7 @@ class LcDocument(models.Model):
     _order = 'date desc, id desc'
 
     _sequence_code = 'lc.doc'
+    _workflow_fields = frozenset()  # a checklist without a manager decision
 
     document_type = fields.Selection(
         [

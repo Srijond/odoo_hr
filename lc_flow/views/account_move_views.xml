@@ -43,7 +43,7 @@
         <field name="name">lc.account.account.balance.list</field>
         <field name="model">account.account</field>
         <field name="arch" type="xml">
-            <list string="Accounts &amp; Balances" create="1" delete="0" decoration-muted="not active">
+            <list string="Accounts &amp; Balances" delete="0" decoration-muted="not active">
                 <field name="code" string="Number"/>
                 <field name="name" string="Account Name"/>
                 <field name="account_type" string="Type"/>

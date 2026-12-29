@@ -88,13 +88,13 @@ class LcIndent(models.Model):
         for rec in self:
             if not rec.line_ids:
                 raise UserError(_('Add at least one product line before confirming the Indent.'))
-        self.write({'state': 'confirmed'})
+        self._set_state('confirmed')
 
     def action_create_pi(self):
         self._ensure_state(('confirmed', 'pi_created'), _('create a Proforma Invoice'))
         self.ensure_one()
         pi = self.env['lc.proforma.invoice'].create(self._prepare_pi_vals())
-        self.write({'state': 'pi_created'})
+        self._set_state('pi_created')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Proforma Invoice'),
@@ -122,11 +122,11 @@ class LcIndent(models.Model):
 
     def action_cancel(self):
         self._ensure_state(('draft', 'confirmed'), _('cancel'))
-        self.write({'state': 'cancelled'})
+        self._set_state('cancelled')
 
     def action_reset_draft(self):
         self._ensure_state('cancelled', _('reset to draft'))
-        self.write({'state': 'draft'})
+        self._set_state('draft')
 
     def action_view_pis(self):
         self.ensure_one()

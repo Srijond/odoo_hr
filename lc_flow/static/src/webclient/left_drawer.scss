@@ -1,3 +1,23 @@
+// Company logo pill in top navbar
+.o_main_navbar {
+    .o_lc_company_logo_wrap {
+        background: #ffffff;
+        border-radius: 6px;
+        padding: 2px 8px;
+        height: 30px;
+        flex-shrink: 0;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .o_lc_company_logo {
+        max-height: 24px;
+        max-width: 110px;
+        width: auto;
+        object-fit: contain;
+        display: block;
+    }
+}
+
 // Hide horizontal section menus in top navbar when Left Drawer mode is active
 body.o_lc_left_drawer_mode {
     .o_main_navbar .o_menu_sections {

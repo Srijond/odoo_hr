@@ -134,6 +134,7 @@ class LcSettlementWizard(models.TransientModel):
             )
 
     def action_confirm(self):
+        self.lc_id._check_user_group('account.group_account_invoice')
         self.ensure_one()
         self._check_settlement_limits()
         lc = self.lc_id

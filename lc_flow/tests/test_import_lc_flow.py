@@ -70,7 +70,7 @@ class TestImportLcFlow(ImportLcCommon):
         lc = self.env['lc.application'].with_user(user).browse(pi.action_create_lc()['res_id'])
         lc.write({'lc_number': 'Z', 'issue_date': '2026-02-10', 'expiry_date': '2026-05-20'})
         lc.action_submit()
-        lc.action_open()
+        lc.sudo().action_open()
         pi.action_create_purchase_order()
         shipment = self.env['lc.shipment'].with_user(user).browse(lc.action_create_shipment()['res_id'])
         shipment.bl_awb_number = 'B'

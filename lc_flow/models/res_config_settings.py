@@ -135,6 +135,7 @@ class ResConfigSettings(models.TransientModel):
 
     def action_auto_setup_lc_accounts(self):
         """Find or create standard Bangladesh Import & LC accounts for the active company."""
+        self.env['lc.application']._check_user_group()
         self.ensure_one()
         company = self.company_id or self.env.company
         Account = self.env['account.account'].with_company(company)

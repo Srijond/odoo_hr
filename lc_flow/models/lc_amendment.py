@@ -16,6 +16,8 @@ class LcAmendment(models.Model):
     _order = 'amendment_date desc, id desc'
 
     _sequence_code = 'lc.amendment'
+    # What the manager approved is what will be applied.
+    _locked_terms = frozenset({'lc_id', 'amendment_type', 'new_date', 'new_amount', 'new_terms'})
 
     lc_id = fields.Many2one(
         'lc.application',
@@ -191,15 +193,17 @@ class LcAmendment(models.Model):
         return super().create(vals_list)
 
     def action_approve(self):
+        self._check_user_group()
         self._ensure_state('draft', _('approve'))
         handlers = self._get_amendment_handlers()
         for rec in self:
             handler = handlers[rec.amendment_type]
             if not rec[handler['new_field']]:
                 raise UserError(_('Please specify the new amended value before approving.'))
-        self.write({'state': 'approved'})
+        self._set_state('approved')
 
     def action_apply(self):
+        self._check_user_group()
         self._ensure_state('approved', _('apply'))
         handlers = self._get_amendment_handlers()
         for rec in self:
@@ -223,8 +227,9 @@ class LcAmendment(models.Model):
                     'reason': rec.reason,
                 }
             )
-            rec.state = 'applied'
+            rec._set_state('applied')
 
     def action_reject(self):
+        self._check_user_group()
         self._ensure_state(('draft', 'approved'), _('reject'))
-        self.write({'state': 'rejected'})
+        self._set_state('rejected')

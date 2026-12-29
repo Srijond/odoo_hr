@@ -5480,12 +5480,6 @@ msgstr ""
 "করা যায়।"
 
 #. module: lc_flow
-#. odoo-python
-#: code:addons/lc_flow/models/lc_shipment.py:0
-msgid "Only an Import & LC Manager can approve document mismatches."
-msgstr "শুধু একজন Import & LC ম্যানেজার ডকুমেন্টের অমিল অনুমোদন করতে পারেন।"
-
-#. module: lc_flow
 #. odoo-javascript
 #: code:addons/lc_flow/static/src/doc_check/doc_check.xml:0
 msgid "Only issues"
@@ -8691,3 +8685,15 @@ msgstr "বাংলা"
 #: code:addons/lc_flow/static/src/doc_check/doc_check.xml:0
 msgid "— None (compare with full PI) —"
 msgstr "— কোনোটি না (পুরো PI-এর সাথে মেলান) —"
+
+#. module: lc_flow
+#. odoo-python
+#: code:addons/lc_flow/models/mixins.py:0
+msgid "You cannot change %(fields)s directly. Use the buttons of the document, or ask %(group)s."
+msgstr "%(fields)s সরাসরি বদলানো যাবে না। ডকুমেন্টের বাটন ব্যবহার করুন, অথবা %(group)s-কে বলুন।"
+
+#. module: lc_flow
+#. odoo-python
+#: code:addons/lc_flow/models/mixins.py:0
+msgid "Only %s can do this."
+msgstr "শুধু %s এটি করতে পারেন।"

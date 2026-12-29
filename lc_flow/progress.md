@@ -245,3 +245,29 @@ This document serves as the single source of truth for **business context, archi
 - **Why:** Odoo matches column widths by position and did not know the "#" header, so every width went to the next column.
 - **What Changed:** The column width hook is called with the "#" column included.
 - **Files:** `static/src/list/list_serial_number.js`.
+
+### `Pending` — 2026-12-24
+**Title:** `fix(security): enforce manager decisions on the server`
+- **Why:** Manager buttons were only hidden. An LC User could open, close or amend an LC, or post and settle money, by calling the method or writing `state` through the API.
+- **What Changed:**
+  - `lc.state.guard.mixin`: `_check_user_group()` for decisions; `_workflow_fields` change only through `_set_state()` / `_write_workflow()`; `_locked_terms` (e.g. the LC amount) are fixed once the document left draft.
+  - The mark of a workflow write is a Python object in the context, which a client cannot send.
+  - Managers may still write these fields directly, e.g. to import running LCs.
+  - `lc.document` has no manager decision and is not restricted.
+- **Files:** `models/*`, `tests/test_access_rights.py`, `tests/test_import_lc_flow.py`, `i18n/*`.
+
+### `Pending` — 2026-12-24
+**Title:** `feat(lc_flow): posting belongs to Accounts, and LC forms open without stock manager rights`
+- **Why (Problem):** The new Factory Roles (`srijon_factory_roles`) separate the person who approves an LC from the person who posts its entries, but only LC Managers could post. Testing each role also showed that an LC User without Inventory Administrator rights could not open any LC form: the progress bar searched `stock.landed.cost` with the rights of the user.
+- **What Changed:**
+  - Margin & charges, margin release, settlement and duty posting now need `account.group_account_invoice` instead of `group_lc_manager` (button and server check). An LC Manager who also posts needs the Invoicing right.
+  - Cancelling an LC now needs `group_lc_manager` (button and server check).
+  - Progress flags, landed cost counters and clearing totals are computed with `sudo`; they show no record a user may not open.
+  - Accounts & Balances list: the New button follows the user's rights.
+- **Files:** `models/lc_application.py`, `models/lc_customs_clearance.py`, `models/lc_settlement_wizard.py`, `models/lc_shipment.py`, `views/lc_application_views.xml`, `views/lc_customs_clearance_views.xml`, `views/account_move_views.xml`, `tests/test_access_rights.py`.
+
+### `Pending` — 2026-12-24
+**Title:** `fix(security): opened LC terms change only through an amendment`
+- **Why:** Only the LC amount was fixed after opening. An LC User could still move the expiry or shipment date, tolerance or issue date of an opened LC without an amendment.
+- **What Changed:** `_locked_terms` of `lc.application` now holds beneficiary, currency, amount, tolerance, issue date, latest shipment date and expiry date. The form shows them read-only once the LC is opened. LC Managers can still write them through the API, e.g. to import running LCs.
+- **Files:** `models/lc_application.py`, `views/lc_application_views.xml`, `tests/test_access_rights.py`.

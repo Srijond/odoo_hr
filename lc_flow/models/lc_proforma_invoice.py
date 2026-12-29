@@ -138,14 +138,14 @@ class LcProformaInvoice(models.Model):
                 raise UserError(_('Please enter the Supplier PI No. before confirming.'))
             if not rec.line_ids:
                 raise UserError(_('Add at least one product line before confirming the PI.'))
-        self.write({'state': 'confirmed'})
+        self._set_state('confirmed')
 
     def action_create_purchase_order(self):
         self._ensure_state(('confirmed', 'po_created', 'lc_opened'), _('create a Purchase Order'))
         self.ensure_one()
         po = self.env['purchase.order'].create(self._prepare_purchase_order_vals())
         if self.state == 'confirmed':
-            self.write({'state': 'po_created'})
+            self._set_state('po_created')
         return {
             'type': 'ir.actions.act_window',
             'name': _('Purchase Order'),
@@ -208,11 +208,11 @@ class LcProformaInvoice(models.Model):
 
     def action_cancel(self):
         self._ensure_state(('draft', 'confirmed', 'po_created'), _('cancel'))
-        self.write({'state': 'cancelled'})
+        self._set_state('cancelled')
 
     def action_reset_draft(self):
         self._ensure_state('cancelled', _('reset to draft'))
-        self.write({'state': 'draft'})
+        self._set_state('draft')
 
     def action_view_purchase_orders(self):
         self.ensure_one()

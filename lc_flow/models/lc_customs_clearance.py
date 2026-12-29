@@ -16,6 +16,7 @@ class LcCustomsClearance(models.Model):
     _order = 'be_date desc, id desc'
 
     _sequence_code = 'lc.customs'
+    _workflow_fields = frozenset({'state', 'vat_ait_move_id', 'duty_move_id', 'duty_posted_amount'})
 
     shipment_id = fields.Many2one(
         'lc.shipment',
@@ -238,7 +239,7 @@ class LcCustomsClearance(models.Model):
         for rec in self:
             if not rec.be_number or not rec.be_date:
                 raise UserError(_('Please specify both B/E Number and B/E Date.'))
-        self.write({'state': 'be_submitted'})
+        self._set_state('be_submitted')
 
     def action_mark_assessed(self):
         self._ensure_state(('draft', 'be_submitted'), _('mark assessed'))
@@ -264,7 +265,7 @@ class LcCustomsClearance(models.Model):
                         for dtype, dname in default_duties
                     ]
                 })
-        self.write({'state': 'assessed'})
+        self._set_state('assessed')
 
     def action_mark_duty_paid(self):
         self._ensure_state('assessed', _('mark duty paid'))
@@ -273,34 +274,34 @@ class LcCustomsClearance(models.Model):
                 raise UserError(_('Please record the Duty Payment Challan / Reference.'))
             if not rec.duty_payment_date:
                 rec.duty_payment_date = fields.Date.context_today(rec)
-        self.write({'state': 'duty_paid'})
+        self._set_state('duty_paid')
 
     def action_release(self):
         self._ensure_state('duty_paid', _('mark released'))
         for rec in self:
-            vals = {'state': 'released'}
+            vals = {}
             if not rec.release_date:
                 vals['release_date'] = fields.Date.context_today(rec)
-            rec.write(vals)
+            rec._set_state('released', **vals)
             # Notify / progress shipment
             if rec.shipment_id.state in ('arrived', 'in_transit'):
-                rec.shipment_id.write({'state': 'cleared'})
+                rec.shipment_id._set_state('cleared')
 
     def action_deliver(self):
         self._ensure_state('released', _('mark delivered'))
         for rec in self:
-            vals = {'state': 'delivered'}
+            vals = {}
             if not rec.delivery_date:
                 vals['delivery_date'] = fields.Date.context_today(rec)
-            rec.write(vals)
+            rec._set_state('delivered', **vals)
 
     def action_cancel(self):
         self._ensure_state(('draft', 'be_submitted', 'assessed'), _('cancel'))
-        self.write({'state': 'cancelled'})
+        self._set_state('cancelled')
 
     def action_reset_draft(self):
         self._ensure_state('cancelled', _('reset to draft'))
-        self.write({'state': 'draft'})
+        self._set_state('draft')
 
     def _get_duty_payment_components(self):
         """Amounts paid at customs that still need a journal entry: [(kind, account field, label, amount)]."""
@@ -329,6 +330,7 @@ class LcCustomsClearance(models.Model):
 
     def action_post_vat_ait_entry(self):
         """Post the customs payment: VAT and AIT as assets, non-recoverable duty to the landed cost clearing account."""
+        self._check_user_group('account.group_account_invoice')
         self.ensure_one()
         components = self._get_duty_payment_components()
         if not components:
@@ -375,9 +377,9 @@ class LcCustomsClearance(models.Model):
 
         amounts = {kind: amount for kind, __, __, amount in components}
         if 'vat' in amounts or 'ait' in amounts:
-            self.vat_ait_move_id = move
+            self._write_workflow({'vat_ait_move_id': move.id})
         if 'duty' in amounts:
-            self.write({'duty_move_id': move.id, 'duty_posted_amount': round_amount(amounts['duty'])})
+            self._write_workflow({'duty_move_id': move.id, 'duty_posted_amount': round_amount(amounts['duty'])})
         self.message_post(
             body=_('Posted Customs Payment %(entry)s (Duty: %(duty)s, VAT: %(vat)s, AIT: %(ait)s).')
             % {

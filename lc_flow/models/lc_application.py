@@ -18,6 +18,12 @@ class LcApplication(models.Model):
     _order = 'application_date desc, id desc'
 
     _sequence_code = 'lc.application'
+    _workflow_fields = frozenset({'state', 'margin_move_id'})
+    # What the bank opened. Later changes go through an LC Amendment.
+    _locked_terms = frozenset({
+        'partner_id', 'currency_id', 'lc_amount', 'tolerance_percent', 'issue_date', 'latest_shipment_date', 'expiry_date',
+    })
+    _editable_terms_states = ('draft', 'submitted')
 
     lc_number = fields.Char(
         string='Bank LC Number',
@@ -334,8 +340,9 @@ class LcApplication(models.Model):
         'document_ids.state', 'utilization_rate',
     )
     def _compute_mandatory_progress(self):
-        LandedCost = self.env['stock.landed.cost']
-        AccountMove = self.env['account.move']
+        # Only yes/no flags are shown, so users without stock or accounting access see them too.
+        LandedCost = self.env['stock.landed.cost'].sudo()
+        AccountMove = self.env['account.move'].sudo()
         for rec in self:
             active_pis = rec.pi_ids.filtered(lambda p: p.state != 'cancelled')
             active_pos = rec.purchase_order_ids.filtered(lambda po: po.state != 'cancel')
@@ -463,28 +470,29 @@ class LcApplication(models.Model):
                 continue
             active_shipments = rec.shipment_ids.filtered(lambda s: s.state != 'cancelled')
             if not active_shipments:
-                rec.state = 'opened'
+                rec._set_state('opened')
                 continue
             rounding = rec.currency_id.rounding or 0.01
             if float_compare(rec.shipped_amount, rec.lc_amount, precision_rounding=rounding) >= 0:
-                rec.state = 'fully_shipped'
+                rec._set_state('fully_shipped')
             else:
-                rec.state = 'partial_shipped'
+                rec._set_state('partial_shipped')
 
     def action_submit(self):
         self._ensure_state('draft', _('submit to bank'))
-        self.write({'state': 'submitted'})
+        self._set_state('submitted')
 
     def action_open(self):
+        self._check_user_group()
         self._ensure_state(('draft', 'submitted'), _('mark as opened'))
         for rec in self:
             if not rec.lc_number:
                 raise UserError(_('Please enter the Bank LC Number before marking the LC as opened.'))
             if not rec.issue_date or not rec.expiry_date:
                 raise UserError(_('Please set both LC Issue Date and Expiry Date before opening.'))
-        self.write({'state': 'opened'})
+        self._set_state('opened')
         for rec in self:
-            rec.pi_ids.filtered(lambda p: p.state in ('confirmed', 'po_created')).write({'state': 'lc_opened'})
+            rec.pi_ids.filtered(lambda p: p.state in ('confirmed', 'po_created'))._set_state('lc_opened')
             if rec.purchase_order_ids:
                 rec.purchase_order_ids.write({'lc_ids': [Command.link(rec.id)]})
 
@@ -545,10 +553,12 @@ class LcApplication(models.Model):
         }
 
     def action_close(self):
+        self._check_user_group()
         self._ensure_state(('opened', 'partial_shipped', 'fully_shipped'), _('close'))
-        self.write({'state': 'closed'})
+        self._set_state('closed')
 
     def action_cancel(self):
+        self._check_user_group()
         self._ensure_state(('draft', 'submitted', 'opened'), _('cancel'))
         for rec in self:
             if rec.shipment_ids.filtered(lambda s: s.state != 'cancelled'):
@@ -559,11 +569,11 @@ class LcApplication(models.Model):
                       'Click "Release Margin" before cancelling this LC.')
                     % {'lc': rec.display_name, 'amount': rec.company_currency_id.format(rec.margin_balance)}
                 )
-        self.write({'state': 'cancelled'})
+        self._set_state('cancelled')
 
     def action_reset_draft(self):
         self._ensure_state('cancelled', _('reset to draft'))
-        self.write({'state': 'draft'})
+        self._set_state('draft')
 
     def _open_related_records(self, title, model, domain, extra_ctx=None):
         self.ensure_one()
@@ -675,6 +685,7 @@ class LcApplication(models.Model):
 
     def action_post_margin_charges(self):
         """Post Journal Entry for LC Margin Deposit and Bank Charges."""
+        self._check_user_group('account.group_account_invoice')
         self.ensure_one()
         if self.margin_move_id and self.margin_move_id.state == 'posted':
             raise UserError(_('Margin & Bank Charges journal entry (%s) is already posted.') % self.margin_move_id.name)
@@ -729,12 +740,13 @@ class LcApplication(models.Model):
             'line_ids': line_vals,
         })
         move.action_post()
-        self.margin_move_id = move.id
+        self._write_workflow({'margin_move_id': move.id})
         self.message_post(body=_('Posted Margin & Bank Charges Journal Entry: <b>%s</b> (%s BDT).') % (move.name, total))
         return True
 
     def action_release_margin(self):
         """Post the margin that the bank gives back (LC cancelled, closed or margin no longer needed)."""
+        self._check_user_group('account.group_account_invoice')
         self.ensure_one()
         amount = self.margin_balance
         if self.company_currency_id.compare_amounts(amount, 0.0) <= 0:
@@ -799,6 +811,7 @@ class LcApplication(models.Model):
 
     def action_open_settlement_wizard(self):
         """Open wizard to settle LC via Margin, LTR Loan, or Cash and record FX Gain/Loss."""
+        self._check_user_group('account.group_account_invoice')
         self.ensure_one()
         company = self.company_id or self.env.company
         bank_journal = self.bank_journal_id or self.env['account.journal'].search(
