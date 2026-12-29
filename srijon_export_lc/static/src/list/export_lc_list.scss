@@ -1,0 +1,24 @@
+.o_list_table {
+    td.o_data_cell.o_export_lc_ref_link {
+        color: $link-color;
+        font-weight: 500;
+        cursor: pointer !important;
+
+        &:hover {
+            color: darken($link-color, 10%);
+            text-decoration: underline;
+        }
+    }
+
+    tr.text-muted td.o_data_cell.o_export_lc_ref_link {
+        color: rgba($link-color, 0.72);
+
+        &:hover {
+            color: $link-color;
+        }
+    }
+
+    td.o_data_cell.o_export_lc_non_link_cell {
+        cursor: default !important;
+    }
+}

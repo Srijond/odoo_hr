@@ -1,1 +1,2 @@
+from . import test_access_rights
 from . import test_export_document_check, test_export_lc_flow, test_export_lc_import, test_export_packing_import, test_export_utilization_declaration

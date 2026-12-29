@@ -12,15 +12,15 @@
         groups="srijon_export_lc.group_export_user"/>
 
     <menuitem id="sale_order_export_menu"
-        name="Export Orders"
+        name="Foreign Sales Orders"
         parent="export_operations_menu"
         action="sale_order_export_action"
         sequence="10"/>
 
     <menuitem id="sale_order_all_menu"
-        name="All Sales Orders"
+        name="Local Sales Orders"
         parent="export_operations_menu"
-        action="sale.action_orders"
+        action="sale_order_local_action"
         sequence="15"/>
 
     <menuitem id="export_lc_menu"

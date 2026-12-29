@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form_export_double_check" model="ir.ui.view">
+        <field name="name">res.partner.view.form.export.double.check</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="lc_flow.view_partner_form_inherit_lc_flow"/>
+        <field name="arch" type="xml">
+            <field name="party_type" position="after">
+                <field name="export_require_double_check"
+                       invisible="party_type not in ('customer', False)"
+                       groups="srijon_export_lc.group_export_user"/>
+            </field>
+        </field>
+    </record>
+</odoo>

@@ -4,7 +4,7 @@
         <field name="name">export.lc.view.list</field>
         <field name="model">export.lc</field>
         <field name="arch" type="xml">
-            <list decoration-muted="state == 'cancelled'">
+            <list js_class="export_lc_list" decoration-muted="state == 'cancelled'">
                 <header>
                     <button name="%(srijon_export_lc.export_lc_import_action)d" string="New from LC File" type="action" display="always"/>
                 </header>

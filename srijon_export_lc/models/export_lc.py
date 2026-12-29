@@ -20,6 +20,12 @@ class ExportLc(models.Model):
     _rec_names_search = ['name', 'lc_number', 'contract_number']
 
     _sequence_code = 'export.lc'
+    _manager_group = 'srijon_export_lc.group_export_manager'
+    _workflow_fields = frozenset({'state', 'is_btb_over_limit_approved'})
+    _locked_terms = frozenset({
+        'lc_amount', 'currency_id', 'tolerance_percent', 'issue_date', 'latest_shipment_date', 'expiry_date',
+        'btb_limit_percent',
+    })
 
     document_type = fields.Selection(
         [('export_lc', 'Export / Master LC'), ('sales_contract', 'Sales Contract')],
@@ -263,6 +269,7 @@ class ExportLc(models.Model):
 
     # ------------------------------------------------------------------ workflow
     def action_activate(self):
+        self._check_user_group()
         self._ensure_state('draft', _('activate'))
         for lc in self:
             if lc.document_type == 'export_lc' and not lc.lc_number:
@@ -271,7 +278,7 @@ class ExportLc(models.Model):
                 raise UserError(_('Enter the Sales Contract No. first.'))
             if not (lc.issue_date and lc.latest_shipment_date and lc.expiry_date):
                 raise UserError(_('Enter the issue, latest shipment and expiry dates first.'))
-        self.state = 'opened'
+        self._set_state('opened')
 
     def action_convert_to_lc(self):
         """The buyer replaced the Sales Contract with an LC; orders, BTB LCs and shipments stay linked."""
@@ -282,26 +289,30 @@ class ExportLc(models.Model):
         self.document_type = 'export_lc'
 
     def action_approve_btb_over_limit(self):
-        self.is_btb_over_limit_approved = True
+        self._check_user_group()
+        self._write_workflow({'is_btb_over_limit_approved': True})
 
     def action_close(self):
+        self._check_user_group()
         self._ensure_state('opened', _('close'))
-        self.state = 'closed'
+        self._set_state('closed')
 
     def action_reopen(self):
+        self._check_user_group()
         self._ensure_state('closed', _('reopen'))
-        self.state = 'opened'
+        self._set_state('opened')
 
     def action_cancel(self):
+        self._check_user_group()
         self._ensure_state(('draft', 'opened'), _('cancel'))
         for lc in self:
             if lc._has_active_transactions():
                 raise UserError(_('Cancel the shipments and back-to-back LCs of %s first.', lc.display_name))
-        self.state = 'cancelled'
+        self._set_state('cancelled')
 
     def action_reset_to_draft(self):
         self._ensure_state('cancelled', _('reset to draft'))
-        self.state = 'draft'
+        self._set_state('draft')
 
     def _has_active_transactions(self):
         self.ensure_one()

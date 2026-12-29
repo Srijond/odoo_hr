@@ -9,6 +9,7 @@ class ExportLcAmendment(models.Model):
     _inherit = ['lc.amendment']
 
     _sequence_code = 'export.lc.amendment'
+    _manager_group = 'srijon_export_lc.group_export_manager'
 
     lc_id = fields.Many2one(
         'export.lc', string='Export LC', required=True, ondelete='cascade', index=True, tracking=True)

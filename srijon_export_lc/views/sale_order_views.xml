@@ -6,10 +6,20 @@
         <field name="inherit_id" ref="sale.view_order_form"/>
         <field name="arch" type="xml">
             <field name="client_order_ref" position="after">
-                <field name="export_lc_id" groups="srijon_export_lc.group_export_user" readonly="state == 'cancel'"/>
-                <field name="buyer_style_number" invisible="not export_lc_id" groups="srijon_export_lc.group_export_user"/>
-                <field name="buyer_collection" invisible="not export_lc_id" groups="srijon_export_lc.group_export_user"/>
+                <field name="order_type" groups="srijon_export_lc.group_export_user"/>
+                <field name="export_lc_id" invisible="order_type != 'foreign'" groups="srijon_export_lc.group_export_user" readonly="state == 'cancel'"/>
+                <field name="buyer_style_number" invisible="order_type != 'foreign'" groups="srijon_export_lc.group_export_user"/>
+                <field name="buyer_collection" invisible="order_type != 'foreign'" groups="srijon_export_lc.group_export_user"/>
             </field>
+            <xpath expr="//field[@name='order_line']//list//field[@name='product_uom_qty']" position="attributes">
+                <attribute name="sum">Total Qty</attribute>
+            </xpath>
+            <xpath expr="//group[@name='sale_total']/field[@name='tax_totals']" position="before">
+                <div colspan="2" class="d-flex justify-content-end align-items-baseline gap-4 pe-1 mb-0">
+                    <span class="o_form_label text-muted fw-semibold mb-0">Total Quantity</span>
+                    <field name="total_qty" nolabel="1" readonly="1" class="fw-bold text-end mb-0" style="min-width: 112px;"/>
+                </div>
+            </xpath>
         </field>
     </record>
 
@@ -24,9 +34,18 @@
     </record>
 
     <record id="sale_order_export_action" model="ir.actions.act_window">
-        <field name="name">Export Orders</field>
+        <field name="name">Foreign Sales Orders</field>
         <field name="res_model">sale.order</field>
         <field name="view_mode">list,form</field>
-        <field name="domain">[('export_lc_id', '!=', False)]</field>
+        <field name="domain">[('order_type', '=', 'foreign')]</field>
+        <field name="context">{'default_order_type': 'foreign'}</field>
+    </record>
+
+    <record id="sale_order_local_action" model="ir.actions.act_window">
+        <field name="name">Local Sales Orders</field>
+        <field name="res_model">sale.order</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('order_type', '=', 'local')]</field>
+        <field name="context">{'default_order_type': 'local'}</field>
     </record>
 </odoo>

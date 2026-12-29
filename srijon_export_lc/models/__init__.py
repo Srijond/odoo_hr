@@ -1,6 +1,7 @@
 from . import (
     res_company,
     res_config_settings,
+    res_partner,
     export_config,
     export_lc,
     export_lc_amendment,

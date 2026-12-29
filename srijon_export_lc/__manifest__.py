@@ -47,10 +47,17 @@ Export side of Import & LC, for Bangladesh garments exporters:
         'views/export_lc_views.xml',
         'views/export_analysis_views.xml',
         'views/sale_order_views.xml',
+        'views/res_partner_views.xml',
         'views/lc_application_views.xml',
         'views/stock_picking_views.xml',
         'views/res_config_settings_views.xml',
         'views/export_menus.xml',
     ],
+    'assets': {
+        'web.assets_backend': [
+            'srijon_export_lc/static/src/list/export_lc_list.js',
+            'srijon_export_lc/static/src/list/export_lc_list.scss',
+        ],
+    },
     'installable': True,
 }

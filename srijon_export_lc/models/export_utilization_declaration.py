@@ -18,6 +18,7 @@ class ExportUtilizationDeclaration(models.Model):
     _order = 'ud_date desc, id desc'
 
     _sequence_code = 'export.utilization.declaration'
+    _manager_group = 'srijon_export_lc.group_export_manager'
 
     export_lc_id = fields.Many2one(
         'export.lc', string='Export LC', required=True, ondelete='restrict', index=True, tracking=True)
@@ -142,7 +143,7 @@ class ExportUtilizationDeclaration(models.Model):
         for declaration in self:
             if not declaration.line_ids:
                 raise UserError(_('Add at least one material to the UD first.'))
-        self.state = 'submitted'
+        self._set_state('submitted')
 
     def action_approve(self):
         self._ensure_state('submitted', _('approve'))
@@ -154,18 +155,19 @@ class ExportUtilizationDeclaration(models.Model):
                 if not (declaration.amendment_reference and declaration.amendment_date):
                     raise UserError(_('Enter the Amendment No. and Amendment Date first.'))
                 previous._ensure_state('approved', _('replace'))
-                previous.state = 'superseded'
-        self.state = 'approved'
+                previous._set_state('superseded')
+        self._set_state('approved')
 
     def action_cancel(self):
         """Cancelling an approved amendment makes the version before valid again."""
+        self._check_user_group()
         self._ensure_state(('draft', 'submitted', 'approved'), _('cancel'))
-        self.filtered(lambda ud: ud.state == 'approved').previous_id.state = 'approved'
-        self.state = 'cancelled'
+        self.filtered(lambda ud: ud.state == 'approved').previous_id._set_state('approved')
+        self._set_state('cancelled')
 
     def action_reset_to_draft(self):
         self._ensure_state('cancelled', _('reset to draft'))
-        self.state = 'draft'
+        self._set_state('draft')
 
     # ------------------------------------------------------------------ amendments
     def action_create_amendment(self):

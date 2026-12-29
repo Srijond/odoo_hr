@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <record id="lc_application_view_list" model="ir.ui.view">
+        <field name="name">lc.application.view.list.ref_link</field>
+        <field name="model">lc.application</field>
+        <field name="inherit_id" ref="lc_flow.view_lc_application_list"/>
+        <field name="arch" type="xml">
+            <list position="attributes">
+                <attribute name="js_class">export_lc_list</attribute>
+            </list>
+        </field>
+    </record>
+
     <record id="lc_application_view_form" model="ir.ui.view">
         <field name="name">lc.application.view.form</field>
         <field name="model">lc.application</field>

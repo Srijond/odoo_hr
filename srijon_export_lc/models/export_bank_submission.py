@@ -14,6 +14,16 @@ class ExportBankSubmission(models.Model):
     _rec_names_search = ['name', 'bank_reference']
 
     _sequence_code = 'export.bank.submission'
+    _manager_group = 'srijon_export_lc.group_export_manager'
+    _workflow_fields = frozenset({
+        'state',
+        'purchase_move_id',
+        'review_state',
+        'prepared_by_id',
+        'prepared_date',
+        'checked_by_id',
+        'checked_date',
+    })
 
     export_lc_id = fields.Many2one(
         'export.lc', string='Export LC', required=True, ondelete='restrict', index=True, tracking=True)
@@ -49,6 +59,30 @@ class ExportBankSubmission(models.Model):
         help='Tick when the buyer or the bank agreed to accept the documents as they are.',
     )
     discrepancy_note = fields.Text(tracking=True)
+
+    # Maker–Checker (double check) for sensitive buyers
+    require_double_check = fields.Boolean(
+        string='Double Check Required',
+        related='partner_id.export_require_double_check',
+        store=True,
+    )
+    review_state = fields.Selection(
+        [
+            ('draft', 'Not Sent'),
+            ('pending', 'Waiting for Check'),
+            ('approved', 'Approved'),
+        ],
+        string='Review Status',
+        default='draft',
+        required=True,
+        copy=False,
+        readonly=True,
+        tracking=True,
+    )
+    prepared_by_id = fields.Many2one('res.users', string='Prepared By (Maker)', readonly=True, copy=False, tracking=True)
+    prepared_date = fields.Datetime(string='Sent for Check On', readonly=True, copy=False)
+    checked_by_id = fields.Many2one('res.users', string='Checked By (Checker)', readonly=True, copy=False, tracking=True)
+    checked_date = fields.Datetime(string='Checked On', readonly=True, copy=False)
 
     # Bill purchase (FDBP): the bank advances money against the documents
     purchase_date = fields.Date(copy=False, tracking=True)
@@ -149,12 +183,63 @@ class ExportBankSubmission(models.Model):
         self._ensure_state(('draft', 'cancelled'), _('delete'))
 
     # ------------------------------------------------------------------ workflow
+    def action_send_for_check(self):
+        """Send a draft bank submission to a second user for double-checking."""
+        self._ensure_state('draft', _('send for check'))
+        now = fields.Datetime.now()
+        for submission in self:
+            if not submission.shipment_ids:
+                raise UserError(_('Add at least one shipment before sending for check.'))
+            if submission.review_state != 'draft':
+                raise UserError(_('%s is already sent for check or approved.', submission.display_name))
+            submission._write_workflow({
+                'review_state': 'pending',
+                'prepared_by_id': self.env.user.id,
+                'prepared_date': now,
+                'checked_by_id': False,
+                'checked_date': False,
+            })
+            submission.message_post(body=_('Sent for double check by %s.', self.env.user.name))
+
+    def action_approve_check(self):
+        """Approve a double-check request. The checker must be different from the maker."""
+        self._ensure_state('draft', _('approve the check'))
+        now = fields.Datetime.now()
+        for submission in self:
+            if submission.review_state != 'pending':
+                raise UserError(_('Send %s for check first.', submission.display_name))
+            if submission.prepared_by_id == self.env.user:
+                raise UserError(_(
+                    'You cannot check a submission you prepared yourself. '
+                    'Ask another user to review and approve %s.',
+                    submission.display_name,
+                ))
+            submission._write_workflow({
+                'review_state': 'approved',
+                'checked_by_id': self.env.user.id,
+                'checked_date': now,
+            })
+            submission.message_post(body=_('Double-checked and approved by %s.', self.env.user.name))
+
+    def action_return_for_correction(self):
+        """Reset review status so the maker can correct documents and resubmit for check."""
+        self._ensure_state('draft', _('return for correction'))
+        for submission in self:
+            if submission.review_state == 'draft':
+                continue
+            submission._write_workflow({
+                'review_state': 'draft',
+                'checked_by_id': False,
+                'checked_date': False,
+            })
+            submission.message_post(body=_('Returned for correction by %s.', self.env.user.name))
+
     def action_submit(self):
         self._ensure_state('draft', _('submit'))
         for submission in self:
             submission._check_ready_to_submit()
-        self.state = 'submitted'
-        self.shipment_ids.state = 'submitted'
+        self._set_state('submitted')
+        self.shipment_ids._set_state('submitted')
 
     def _check_ready_to_submit(self):
         self.ensure_one()
@@ -179,30 +264,51 @@ class ExportBankSubmission(models.Model):
         if not_posted:
             raise UserError(_('Accounting must post the customer invoice of %s first.',
                               ', '.join(not_posted.mapped('display_name'))))
+        if self.require_double_check:
+            if self.review_state != 'approved' or not self.checked_by_id:
+                raise UserError(_(
+                    'This buyer requires double checking (Maker–Checker). '
+                    'Click "Send for Check" and have another user approve %s before submitting to the bank.',
+                    self.display_name,
+                ))
+            if self.checked_by_id == self.prepared_by_id:
+                raise UserError(_(
+                    'The person who prepared %s cannot also be the checker. Ask another user to approve it.',
+                    self.display_name,
+                ))
 
     def action_mark_accepted(self):
         self._ensure_state('submitted', _('mark as accepted'))
         for submission in self:
             submission.acceptance_date = submission.acceptance_date or fields.Date.context_today(submission)
-        self.state = 'accepted'
+        self._set_state('accepted')
 
     def action_cancel(self):
+        self._check_user_group()
         self._ensure_state(('draft', 'submitted', 'accepted'), _('cancel'))
         for submission in self:
             if not submission.currency_id.is_zero(submission.purchase_outstanding_amount):
                 raise UserError(_('Reverse the bill purchase of %s first.', submission.display_name))
         shipments = self.shipment_ids
-        shipments.filtered(lambda shipment: shipment.state == 'submitted').state = 'shipped'
+        shipments.filtered(lambda shipment: shipment.state == 'submitted')._set_state('shipped')
         shipments.submission_id = False
-        self.state = 'cancelled'
+        self._set_state('cancelled')
 
     def action_reset_to_draft(self):
         self._ensure_state('cancelled', _('reset to draft'))
-        self.state = 'draft'
+        self._write_workflow({
+            'state': 'draft',
+            'review_state': 'draft',
+            'prepared_by_id': False,
+            'prepared_date': False,
+            'checked_by_id': False,
+            'checked_date': False,
+        })
 
     # ------------------------------------------------------------------ bill purchase
     def action_post_bill_purchase(self):
         """Dr bank (net) and charges, Cr bill purchase loan."""
+        self._check_user_group('account.group_account_invoice')
         self.ensure_one()
         self._ensure_state(('submitted', 'accepted'), _('purchase the bill'))
         company, currency = self.company_id, self.company_currency_id
@@ -227,7 +333,7 @@ class ExportBankSubmission(models.Model):
             (company.export_bill_purchase_account_id, -gross),
         ]
         self.purchase_date = self.purchase_date or fields.Date.context_today(self)
-        self.purchase_move_id = self.env['account.move'].create({
+        move = self.env['account.move'].create({
             'move_type': 'entry',
             'date': self.purchase_date,
             'journal_id': (company.lc_default_journal_id or self.purchase_journal_id).id,
@@ -242,10 +348,12 @@ class ExportBankSubmission(models.Model):
                 for account, balance in lines if not currency.is_zero(balance)
             ],
         })
-        self.purchase_move_id.action_post()
+        move.action_post()
+        self._write_workflow({'purchase_move_id': move.id})
 
     # ------------------------------------------------------------------ realization
     def action_create_realization(self):
+        self._check_user_group('account.group_account_invoice')
         self.ensure_one()
         self._ensure_state(('submitted', 'accepted', 'partially_realized'), _('realize'))
         realization = self.realization_ids.filtered(lambda r: r.state == 'draft')[:1]
@@ -273,13 +381,13 @@ class ExportBankSubmission(models.Model):
         for submission in self:
             for shipment in submission.shipment_ids:
                 is_realized = shipment.currency_id.is_zero(shipment.outstanding_amount)
-                shipment.state = 'realized' if is_realized else 'submitted'
+                shipment._set_state('realized' if is_realized else 'submitted')
             if submission.currency_id.is_zero(submission.outstanding_amount):
-                submission.state = 'realized'
+                submission._set_state('realized')
             elif submission.realization_ids.filtered(lambda r: r.state == 'posted'):
-                submission.state = 'partially_realized'
+                submission._set_state('partially_realized')
             else:
-                submission.state = 'accepted' if submission.acceptance_date else 'submitted'
+                submission._set_state('accepted' if submission.acceptance_date else 'submitted')
 
     def _get_document_summary(self):
         """Documents of all shipments with their total originals and copies, for the forwarding letter."""

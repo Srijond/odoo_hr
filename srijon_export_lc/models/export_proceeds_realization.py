@@ -12,6 +12,8 @@ class ExportProceedsRealization(models.Model):
     _rec_names_search = ['name', 'prc_number']
 
     _sequence_code = 'export.proceeds.realization'
+    _manager_group = 'srijon_export_lc.group_export_manager'
+    _workflow_fields = frozenset({'state', 'move_id', 'exchange_difference'})
 
     submission_id = fields.Many2one(
         'export.bank.submission', string='Bank Submission', required=True, ondelete='restrict', index=True)
@@ -99,6 +101,7 @@ class ExportProceedsRealization(models.Model):
     # ------------------------------------------------------------------ posting
     def action_post(self):
         """Post the distribution, match the customer invoices and book the exchange difference."""
+        self._check_user_group('account.group_account_invoice')
         for realization in self:
             realization._ensure_state('draft', _('post'))
             realization._check_before_posting()
@@ -121,7 +124,7 @@ class ExportProceedsRealization(models.Model):
             # One by one: Odoo would otherwise spread the amount over the invoices in its own order.
             for invoice_line, payment_line in zip(invoice_lines, move.line_ids.sorted('id')):
                 (invoice_line + payment_line).reconcile()
-            realization.write({'move_id': move.id, 'exchange_difference': difference, 'state': 'posted'})
+            realization._set_state('posted', move_id=move.id, exchange_difference=difference)
             realization.submission_id._update_realization_state()
 
     def _check_before_posting(self):
@@ -192,18 +195,19 @@ class ExportProceedsRealization(models.Model):
 
     def action_cancel(self):
         """Undo a posted realization; the customer invoices become open again."""
+        self._check_user_group('account.group_account_invoice')
         self._ensure_state(('draft', 'posted'), _('cancel'))
         if self.incentive_ids.filtered(lambda incentive: incentive.state not in ('draft', 'rejected')):
             raise UserError(_('A cash incentive was already claimed on this realization.'))
         moves = self.move_id.filtered(lambda move: move.state == 'posted')
         moves.button_draft()
         moves.button_cancel()
-        self.write({'state': 'cancelled', 'exchange_difference': 0.0})
+        self._set_state('cancelled', exchange_difference=0.0)
         self.submission_id._update_realization_state()
 
     def action_reset_to_draft(self):
         self._ensure_state('cancelled', _('reset to draft'))
-        self.write({'state': 'draft', 'move_id': False})
+        self._set_state('draft', move_id=False)
 
     def action_create_incentive(self):
         self.ensure_one()

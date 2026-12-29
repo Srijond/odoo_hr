@@ -15,6 +15,7 @@ class ExportShipment(models.Model):
     _rec_names_search = ['name', 'commercial_invoice_number', 'bl_awb_number', 'exp_number']
 
     _sequence_code = 'export.shipment'
+    _manager_group = 'srijon_export_lc.group_export_manager'
 
     export_lc_id = fields.Many2one(
         'export.lc', string='Export LC', required=True, ondelete='restrict', index=True, tracking=True,
@@ -286,7 +287,7 @@ class ExportShipment(models.Model):
                 raise UserError(_('Add at least one invoice line first.'))
             siblings = shipment.export_lc_id.shipment_ids.filtered(lambda s: s.state not in ('draft', 'cancelled'))
             shipment._check_partial_shipment(siblings)
-        self.state = 'confirmed'
+        self._set_state('confirmed')
         self.export_lc_id._check_shipped_amount()
         self.line_ids._check_ordered_qty()
         self._create_document_checklist()
@@ -319,7 +320,7 @@ class ExportShipment(models.Model):
             if shipment.export_type == 'direct' and not shipment.exp_number:
                 raise UserError(_('Enter the EXP No. first. It is mandatory for direct export.'))
         self._link_deliveries()
-        self.state = 'shipped'
+        self._set_state('shipped')
         for shipment in self:
             shipment.invoice_id.sudo().write(shipment._prepare_invoice_dates())
         if self.env.user.has_group('account.group_account_invoice'):
@@ -327,17 +328,18 @@ class ExportShipment(models.Model):
 
     def action_post_invoice(self):
         """Post the customer invoices; done automatically at shipment when the user has accounting rights."""
+        self._check_user_group('account.group_account_invoice')
         self.invoice_id.filtered(lambda invoice: invoice.state == 'draft').action_post()
 
     def action_cancel(self):
         self._ensure_state(('draft', 'confirmed'), _('cancel'))
         self._delete_draft_invoice()
-        self.state = 'cancelled'
+        self._set_state('cancelled')
 
     def action_reset_to_draft(self):
         self._ensure_state(('confirmed', 'cancelled'), _('reset to draft'))
         self._delete_draft_invoice()
-        self.state = 'draft'
+        self._set_state('draft')
 
     # ------------------------------------------------------------------ customer invoice
     def _create_customer_invoice(self):

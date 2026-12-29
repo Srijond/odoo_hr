@@ -13,6 +13,8 @@ class ExportCashIncentive(models.Model):
     _order = 'claim_deadline, id desc'
 
     _sequence_code = 'export.cash.incentive'
+    _manager_group = 'srijon_export_lc.group_export_manager'
+    _workflow_fields = frozenset({'state', 'approval_move_id', 'receipt_move_id'})
 
     realization_id = fields.Many2one(
         'export.proceeds.realization', string='Realization', required=True, ondelete='restrict', index=True,
@@ -99,10 +101,11 @@ class ExportCashIncentive(models.Model):
             incentive.claim_date = incentive.claim_date or fields.Date.context_today(incentive)
             if incentive.claim_date > incentive.claim_deadline:
                 raise UserError(_('The claim deadline was %s.', incentive.claim_deadline))
-        self.state = 'claimed'
+        self._set_state('claimed')
 
     def action_approve(self):
         """Dr incentive receivable, Cr incentive income."""
+        self._check_user_group('account.group_account_invoice')
         self._ensure_state('claimed', _('approve'))
         for incentive in self:
             company = incentive.company_id
@@ -113,14 +116,16 @@ class ExportCashIncentive(models.Model):
                 'approved_amount': amount,
                 'approval_date': incentive.approval_date or fields.Date.context_today(incentive),
             })
-            incentive.approval_move_id = incentive._post_entry(incentive.approval_date, [
+            move = incentive._post_entry(incentive.approval_date, [
                 (company.export_incentive_receivable_account_id, amount),
                 (company.export_incentive_income_account_id, -amount),
             ])
-        self.state = 'approved'
+            incentive._write_workflow({'approval_move_id': move.id})
+        self._set_state('approved')
 
     def action_receive(self):
         """Dr bank and source tax, Cr incentive receivable."""
+        self._check_user_group('account.group_account_invoice')
         self._ensure_state('approved', _('receive'))
         for incentive in self:
             if not incentive.journal_id.default_account_id:
@@ -134,20 +139,21 @@ class ExportCashIncentive(models.Model):
                 'received_date': incentive.received_date or fields.Date.context_today(incentive),
             })
             company = incentive.company_id
-            incentive.receipt_move_id = incentive._post_entry(incentive.received_date, [
+            move = incentive._post_entry(incentive.received_date, [
                 (incentive.journal_id.default_account_id, incentive.approved_amount - tax),
                 (company.lc_ait_receivable_account_id, tax),
                 (company.export_incentive_receivable_account_id, -incentive.approved_amount),
             ])
-        self.state = 'received'
+            incentive._write_workflow({'receipt_move_id': move.id})
+        self._set_state('received')
 
     def action_reject(self):
         self._ensure_state(('draft', 'claimed'), _('reject'))
-        self.state = 'rejected'
+        self._set_state('rejected')
 
     def action_reset_to_draft(self):
         self._ensure_state(('claimed', 'rejected'), _('reset to draft'))
-        self.state = 'draft'
+        self._set_state('draft')
 
     def _post_entry(self, date, amounts):
         """Post one entry from (account, balance) pairs; zero amounts are skipped."""

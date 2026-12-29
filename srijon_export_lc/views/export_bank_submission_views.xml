@@ -17,6 +17,9 @@
                 <field name="amount_total"/>
                 <field name="realized_amount" optional="show"/>
                 <field name="outstanding_amount"/>
+                <field name="review_state" widget="badge" optional="show"
+                       decoration-warning="review_state == 'pending'"
+                       decoration-success="review_state == 'approved'"/>
                 <field name="state" widget="badge" decoration-info="state in ('submitted', 'accepted', 'partially_realized')" decoration-success="state == 'realized'" decoration-danger="state == 'cancelled'"/>
             </list>
         </field>
@@ -28,7 +31,16 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_submit" string="Submit" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="require_double_check" invisible="1"/>
+                    <field name="review_state" invisible="1"/>
+                    <button name="action_send_for_check" string="Send for Check" type="object" class="btn-primary"
+                            invisible="state != 'draft' or not require_double_check or review_state != 'draft'"/>
+                    <button name="action_approve_check" string="Approve Check" type="object" class="btn-primary"
+                            invisible="state != 'draft' or review_state != 'pending'"/>
+                    <button name="action_return_for_correction" string="Return for Correction" type="object"
+                            invisible="state != 'draft' or review_state == 'draft'"/>
+                    <button name="action_submit" string="Submit" type="object" class="btn-primary"
+                            invisible="state != 'draft' or (require_double_check and review_state != 'approved')"/>
                     <button name="action_mark_accepted" string="Accepted" type="object" class="btn-primary" invisible="state != 'submitted'"/>
                     <button name="action_create_realization" string="Record Realization" type="object" class="btn-primary" groups="account.group_account_invoice" invisible="state not in ('submitted', 'accepted', 'partially_realized')"/>
                     <button name="action_post_bill_purchase" string="Post Bill Purchase" type="object" groups="account.group_account_invoice" invisible="state not in ('submitted', 'accepted') or purchase_move_id or not purchase_amount"/>
@@ -38,6 +50,12 @@
                 </header>
                 <div class="alert alert-danger mb-0" role="alert" invisible="not discrepancy_count or state != 'draft'">
                     <strong><field name="discrepancy_count"/> values do not match</strong> between the documents. Open the shipment and see its Document Check tab.
+                </div>
+                <div class="alert alert-info mb-0" role="alert" invisible="state != 'draft' or not require_double_check or review_state != 'pending'">
+                    <strong>Waiting for double check:</strong> Prepared by <field name="prepared_by_id" readonly="1" class="d-inline"/>. Another user must review and click <strong>Approve Check</strong> before submitting to the bank.
+                </div>
+                <div class="alert alert-success mb-0" role="alert" invisible="state != 'draft' or review_state != 'approved'">
+                    <strong>Double check approved:</strong> Checked by <field name="checked_by_id" readonly="1" class="d-inline"/>. Ready to submit to the bank.
                 </div>
                 <sheet>
                     <div class="oe_button_box" name="button_box">
@@ -65,6 +83,19 @@
                             <field name="outstanding_amount"/>
                             <field name="is_discrepancy_accepted" readonly="state != 'draft'" invisible="not discrepancy_count and not is_discrepancy_accepted"/>
                             <field name="discrepancy_note" placeholder="Discrepancies raised by the bank..."/>
+                        </group>
+                    </group>
+                    <group string="Double Check (Maker–Checker)" invisible="not require_double_check and review_state == 'draft'">
+                        <group>
+                            <field name="review_state" widget="badge"
+                                   decoration-warning="review_state == 'pending'"
+                                   decoration-success="review_state == 'approved'"/>
+                            <field name="prepared_by_id"/>
+                            <field name="prepared_date"/>
+                        </group>
+                        <group>
+                            <field name="checked_by_id"/>
+                            <field name="checked_date"/>
                         </group>
                     </group>
                     <notebook>
